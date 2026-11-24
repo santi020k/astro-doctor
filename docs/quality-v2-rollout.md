@@ -57,6 +57,12 @@ its required Node 22.23.4 minimum; root/docs development engines and CI minimum
 are aligned, while published CLI/plugin Node contracts remain unchanged.
 These changes require no persistent data or secret migration.
 
+The Wrangler development consumer now resolves Undici 7.30.2 within its existing
+major version. An installed-consumer regression verifies that whitespace around
+integrity metadata does not allow modified content through, while valid content
+still loads. The same regression fails on 7.30.1. See the
+[Undici security release](https://github.com/nodejs/undici/releases/tag/v7.30.2).
+
 A scoped pnpm package extension supplies `@emnapi/runtime` 1.11.3 to
 `@astrojs/astro2tsx` 0.1.1, matching its declared core 1.11.3. Without that
 missing dependency, the new bundler's separate runtime 2 beta can satisfy the
