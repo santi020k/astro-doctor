@@ -72,9 +72,7 @@ pnpm add -D @santi020k/eslint-plugin-astro-doctor
 // eslint.config.js
 import astroDoctorPlugin from '@santi020k/eslint-plugin-astro-doctor'
 
-export default [
-  astroDoctorPlugin.configs.recommended,
-]
+export default [astroDoctorPlugin.configs.recommended]
 ```
 
 ### 3. Install agent skills
@@ -112,7 +110,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0   # required for diff mode
+          fetch-depth: 0 # required for diff mode
       - uses: santi020k/astro-doctor@v1
 ```
 
@@ -317,14 +315,14 @@ Or in JSON:
 ```yaml
 - uses: santi020k/astro-doctor@v1
   with:
-    working-directory: '.'      # directory to scan
-    fail-on: 'error'            # error | warning | off
-    min-score: '0'              # minimum passing health score (0–100)
-    comment: 'true'             # post sticky PR summary comment
-    diff-only: 'true'           # on PRs, report only newly introduced diagnostics
-    json-report: ''             # path to write JSON report (optional)
-    sarif-report: ''            # path to write SARIF 2.1.0 (optional)
-    upload-sarif: 'false'       # upload to GitHub Code Scanning
+    working-directory: "." # directory to scan
+    fail-on: "error" # error | warning | off
+    min-score: "0" # minimum passing health score (0–100)
+    comment: "true" # post sticky PR summary comment
+    diff-only: "true" # on PRs, report only newly introduced diagnostics
+    json-report: "" # path to write JSON report (optional)
+    sarif-report: "" # path to write SARIF 2.1.0 (optional)
+    upload-sarif: "false" # upload to GitHub Code Scanning
 ```
 
 Set `security-events: write` in the workflow permissions when `upload-sarif` is enabled.
@@ -413,7 +411,7 @@ parallel checks, cache boundaries and release qualification.
 pnpm install    # Install dependencies
 pnpm run build  # Build all packages
 pnpm run test   # Run tests (TDD: tests were written before implementations)
-pnpm run lint   # Run ESLint + CSpell + Knip
+pnpm run lint   # Pawl: semantic ESLint + Biome formatting
 pnpm run ok     # Full check: build + test + lint + typecheck
 ```
 

@@ -22,13 +22,15 @@ describe('baseline snapshot cleanup', () => {
       throw new Error('Revision extraction failed')
     })
 
-    await expect(scanBaseline({
-      repositoryDirectory: '/project',
-      projectDirectory: '/project',
-      files: [],
-      baseRevision: 'missing',
-      scanOptions: {}
-    })).rejects.toThrow('Revision extraction failed')
+    await expect(
+      scanBaseline({
+        repositoryDirectory: '/project',
+        projectDirectory: '/project',
+        files: [],
+        baseRevision: 'missing',
+        scanOptions: {},
+      }),
+    ).rejects.toThrow('Revision extraction failed')
 
     expect(snapshotDirectory).not.toBe('')
     expect(existsSync(snapshotDirectory)).toBe(false)

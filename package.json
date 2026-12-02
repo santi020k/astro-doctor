@@ -4,36 +4,42 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "turbo run dev",
     "build": "turbo run build",
-    "typecheck": "turbo run typecheck",
-    "clean": "turbo run clean && rm -rf node_modules",
-    "test": "turbo run test && pnpm run check:dependency-security",
-    "test:coverage": "turbo run test:coverage && pnpm run check:dependency-security && pnpm run test:ci",
+    "changeset": "changeset",
+    "check:dependency-security": "node --test scripts/check-dependency-security.mjs",
+    "check:exports": "turbo run check:exports",
+    "check:packed-install": "node scripts/check-packed-install.mjs",
     "ci:check": "node scripts/ci-affected.mjs",
     "ci:plan": "node scripts/ci-affected.mjs --plan",
-    "test:ci": "node --test scripts/ci-affected.test.mjs scripts/task-cache.node-test.mjs scripts/registry-verification.node-test.mjs scripts/release-metadata.node-test.mjs",
-    "lint": "pnpm run lint:repo && turbo run lint",
-    "lint:repo": "eslint . --cache --no-warn-ignored --max-warnings=0",
-    "lint:fix": "pnpm run lint:repo:fix && turbo run lint:fix",
-    "lint:repo:fix": "eslint . --cache --fix --no-warn-ignored --max-warnings=0",
-    "lint:spell": "cspell \"**\" --gitignore --cache --show-suggestions --show-context",
+    "clean": "turbo run clean && rm -rf node_modules",
+    "commit": "commitprompt",
+    "dev": "turbo run dev",
+    "lint": "pawl check",
+    "lint:fix": "pawl fix",
     "lint:knip": "knip",
-    "check:packed-install": "node scripts/check-packed-install.mjs",
-    "ok": "pnpm install --reporter=silent && turbo run build && pnpm run test && pnpm run lint:repo && turbo run lint && turbo run typecheck",
-    "changeset": "changeset",
-    "version-packages": "changeset version",
-    "release": "turbo run build && pnpm run check:packed-install && node scripts/publish-packages.mjs",
-    "check:exports": "turbo run check:exports",
-    "prepare": "husky",
+    "lint:repo": "pawl check",
+    "lint:repo:fix": "pawl fix",
+    "lint:spell": "cspell \"**\" --gitignore --cache --show-suggestions --show-context",
+    "ok": "pnpm install --reporter=silent && turbo run build && pnpm run test && pnpm run lint && turbo run typecheck",
     "pre-commit": "lint-staged && pnpm run typecheck && pnpm run lint:spell",
     "pre-push": "pnpm install --frozen-lockfile && pnpm run typecheck && pnpm run lint && pnpm run build && pnpm run test:coverage && pnpm run lint:knip && pnpm run check:exports",
-    "commit": "commitprompt",
-    "check:dependency-security": "node --test scripts/check-dependency-security.mjs",
-    "version-packages:validated": "pnpm run version-packages && bash scripts/check-validated-commit.sh --require-current",
-    "release:validated": "pnpm run release && bash scripts/check-validated-commit.sh --require-current"
+    "prepare": "husky",
+    "release": "turbo run build && pnpm run check:packed-install && node scripts/publish-packages.mjs",
+    "release:validated": "pnpm run release && bash scripts/check-validated-commit.sh --require-current",
+    "test": "turbo run test && pnpm run check:dependency-security",
+    "test:ci": "node --test scripts/pawl-policy.node-test.mjs scripts/ci-affected.test.mjs scripts/task-cache.node-test.mjs scripts/registry-verification.node-test.mjs scripts/release-metadata.node-test.mjs",
+    "test:coverage": "turbo run test:coverage && pnpm run check:dependency-security && pnpm run test:ci",
+    "typecheck": "turbo run typecheck",
+    "version-packages": "changeset version",
+    "version-packages:validated": "pnpm run version-packages && bash scripts/check-validated-commit.sh --require-current"
+  },
+  "lint-staged": {
+    "*.{js,ts,mjs,mts,astro}": [
+      "pawl fix --max-warnings 0"
+    ]
   },
   "devDependencies": {
+    "@biomejs/biome": "catalog:",
     "@changesets/changelog-github": "catalog:",
     "@changesets/cli": "catalog:",
     "@santi020k/commitprompt": "catalog:",
@@ -44,9 +50,12 @@
     "@santi020k/eslint-config-libraries": "catalog:",
     "@santi020k/eslint-config-testing": "catalog:",
     "@santi020k/eslint-config-tools": "catalog:",
+    "@santi020k/pawl": "catalog:",
+    "@santi020k/pawl-policy": "catalog:",
     "@types/node": "catalog:",
     "cspell": "catalog:",
     "eslint": "catalog:",
+    "eslint-import-resolver-typescript": "catalog:",
     "husky": "catalog:",
     "knip": "catalog:",
     "lint-staged": "catalog:",
@@ -56,13 +65,8 @@
     "typescript": "catalog:",
     "wrangler": "catalog:"
   },
-  "lint-staged": {
-    "*.{js,ts,mjs,mts,astro}": [
-      "eslint --fix --no-warn-ignored --max-warnings=0"
-    ]
-  },
+  "packageManager": "pnpm@10.34.6",
   "engines": {
     "node": "^22.23.4 || ^24.16.0 || >=26.3.0"
-  },
-  "packageManager": "pnpm@10.34.6"
+  }
 }

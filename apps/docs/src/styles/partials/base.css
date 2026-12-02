@@ -81,7 +81,10 @@
   }
 
   /* Headings */
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     letter-spacing: -0.02em;
     font-weight: 500;
     line-height: 1.2;

@@ -6,7 +6,7 @@ import type * as vscode from 'vscode'
 import { NODE_RESOLUTION_TIMEOUT_MILLISECONDS } from '../constants'
 
 const resolveNodeFromShell = (shellPath: string): Promise<null | string> =>
-  new Promise((resolve) => {
+  new Promise(resolve => {
     execFile(
       shellPath,
       ['-ilc', 'command -v node'],
@@ -23,9 +23,9 @@ const resolveNodeFromShell = (shellPath: string): Promise<null | string> =>
 
         const nodeCommand = standardOutput
           .split(/\r?\n/)
-          .map((outputLine) => outputLine.trim())
+          .map(outputLine => outputLine.trim())
           .reverse()
-          .find((outputLine) => path.isAbsolute(outputLine))
+          .find(outputLine => path.isAbsolute(outputLine))
 
         resolve(nodeCommand ?? null)
       },

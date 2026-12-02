@@ -17,7 +17,7 @@ import {
   personSchema,
   serializeJsonLd,
   softwareApplicationSchema,
-  webSiteSchema
+  webSiteSchema,
 } from '@santi020k/og/schema'
 import { defineSite } from '@santi020k/og/site'
 
@@ -30,7 +30,8 @@ import {
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_URL,
-  TWITTER_HANDLE } from '@/site.config'
+  TWITTER_HANDLE,
+} from '@/site.config'
 
 interface Props {
   title: string
@@ -41,18 +42,11 @@ interface Props {
   noIndex?: boolean
 }
 
-const {
-  title,
-  description = SITE_DESCRIPTION,
-  ogImage,
-  ogImageAlt,
-  ogType = 'website',
-  noIndex = false
-} = Astro.props
+const { title, description = SITE_DESCRIPTION, ogImage, ogImageAlt, ogType = 'website', noIndex = false } = Astro.props
 
-const resolvedOgImage = ogImage ?
-  new URL(ogImage, Astro.site ?? SITE_URL).href :
-  new URL(getOgImagePath(Astro.url.pathname), Astro.site ?? SITE_URL).href
+const resolvedOgImage = ogImage
+  ? new URL(ogImage, Astro.site ?? SITE_URL).href
+  : new URL(getOgImagePath(Astro.url.pathname), Astro.site ?? SITE_URL).href
 
 const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE_URL).href
 const fullTitle = title === SITE_NAME ? title : `${title} · ${SITE_NAME}`
@@ -64,7 +58,7 @@ const site = defineSite({
   locale: 'en_US',
   siteName: SITE_NAME,
   siteUrl: Astro.site ?? SITE_URL,
-  titleTemplate: title === SITE_NAME ? '%s' : `%s · ${SITE_NAME}`
+  titleTemplate: title === SITE_NAME ? '%s' : `%s · ${SITE_NAME}`,
 })
 
 const page = site.page({
@@ -75,82 +69,105 @@ const page = site.page({
   robots: { follow: !noIndex, index: !noIndex },
   title,
   twitter: { creator: TWITTER_HANDLE, site: TWITTER_HANDLE },
-  type: ogType
+  type: ogType,
 })
 
 const pathnameSegments = Astro.url.pathname.split('/').filter(Boolean)
 
-const breadcrumbs = pathnameSegments.length > 0 ?
-  [
-    {
-      name: 'Home',
-      url: new URL('/', Astro.site ?? SITE_URL).href
-    },
-    ...pathnameSegments.map((segment, index) => ({
-      name: index === pathnameSegments.length - 1 ?
-        title :
-        segment
-          .split('-')
-          .map(word => `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
-          .join(' '),
-      url: new URL(`/${pathnameSegments.slice(0, index + 1).join('/')}/`, Astro.site ?? SITE_URL).href
-    }))
-  ] :
-  []
+const breadcrumbs =
+  pathnameSegments.length > 0
+    ? [
+        {
+          name: 'Home',
+          url: new URL('/', Astro.site ?? SITE_URL).href,
+        },
+        ...pathnameSegments.map((segment, index) => ({
+          name:
+            index === pathnameSegments.length - 1
+              ? title
+              : segment
+                  .split('-')
+                  .map(word => `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
+                  .join(' '),
+          url: new URL(`/${pathnameSegments.slice(0, index + 1).join('/')}/`, Astro.site ?? SITE_URL).href,
+        })),
+      ]
+    : []
 
 const authorSchema = personSchema({ name: AUTHOR, url: AUTHOR_URL })
 
-const websiteJsonLd = serializeJsonLd(webSiteSchema({
-  id: `${SITE_URL}/#website`,
-  name: SITE_NAME,
-  url: `${SITE_URL}/`,
-  description: SITE_DESCRIPTION,
-  inLanguage: 'en-US'
-}, { author: authorSchema }))
+const websiteJsonLd = serializeJsonLd(
+  webSiteSchema(
+    {
+      id: `${SITE_URL}/#website`,
+      name: SITE_NAME,
+      url: `${SITE_URL}/`,
+      description: SITE_DESCRIPTION,
+      inLanguage: 'en-US',
+    },
+    { author: authorSchema },
+  ),
+)
 
-const softwareJsonLd = serializeJsonLd(softwareApplicationSchema({
-  id: `${SITE_URL}/#software`,
-  name: SITE_NAME,
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Any',
-  description: 'ESLint plugin, CLI, and GitHub Action for diagnosing Astro codebases.',
-  url: `${SITE_URL}/`,
-  downloadUrl: NPM_URL,
-  author: authorSchema,
-  offers: {
-    '@type': 'Offer',
-    price: FREE_SOFTWARE_PRICE_USD,
-    priceCurrency: 'USD'
-  }
-}, {
-  codeRepository: GITHUB_URL,
-  license: 'https://opensource.org/licenses/MIT',
-  softwareHelp: `${SITE_URL}/docs/`
-}))
+const softwareJsonLd = serializeJsonLd(
+  softwareApplicationSchema(
+    {
+      id: `${SITE_URL}/#software`,
+      name: SITE_NAME,
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Any',
+      description: 'ESLint plugin, CLI, and GitHub Action for diagnosing Astro codebases.',
+      url: `${SITE_URL}/`,
+      downloadUrl: NPM_URL,
+      author: authorSchema,
+      offers: {
+        '@type': 'Offer',
+        price: FREE_SOFTWARE_PRICE_USD,
+        priceCurrency: 'USD',
+      },
+    },
+    {
+      codeRepository: GITHUB_URL,
+      license: 'https://opensource.org/licenses/MIT',
+      softwareHelp: `${SITE_URL}/docs/`,
+    },
+  ),
+)
 
-const articleJsonLd = ogType === 'article' ?
-serializeJsonLd(articleSchema({
-  id: `${canonical}#article`,
-  name: fullTitle,
-  description: metadataDescription,
-  url: canonical,
-  image: resolvedOgImage,
-  inLanguage: 'en-US',
-  author: authorSchema,
-  publisher: authorSchema,
-  type: 'TechArticle'
-}, {
-  isPartOf: { '@id': `${SITE_URL}/#website`, '@type': 'WebSite' },
-  mainEntityOfPage: { '@id': canonical, '@type': 'WebPage' }
-})) :
-null
+const articleJsonLd =
+  ogType === 'article'
+    ? serializeJsonLd(
+        articleSchema(
+          {
+            id: `${canonical}#article`,
+            name: fullTitle,
+            description: metadataDescription,
+            url: canonical,
+            image: resolvedOgImage,
+            inLanguage: 'en-US',
+            author: authorSchema,
+            publisher: authorSchema,
+            type: 'TechArticle',
+          },
+          {
+            isPartOf: { '@id': `${SITE_URL}/#website`, '@type': 'WebSite' },
+            mainEntityOfPage: { '@id': canonical, '@type': 'WebPage' },
+          },
+        ),
+      )
+    : null
 
-const breadcrumbsJsonLd = breadcrumbs.length > 0 ?
-  serializeJsonLd(breadcrumbSchema(breadcrumbs.map(breadcrumb => ({
-    name: breadcrumb.name,
-    url: breadcrumb.url
-  })))) :
-  null
+const breadcrumbsJsonLd =
+  breadcrumbs.length > 0
+    ? serializeJsonLd(
+        breadcrumbSchema(
+          breadcrumbs.map(breadcrumb => ({
+            name: breadcrumb.name,
+            url: breadcrumb.url,
+          })),
+        ),
+      )
+    : null
 ---
 
 <!doctype html>

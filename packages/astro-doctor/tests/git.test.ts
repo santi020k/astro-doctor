@@ -5,7 +5,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { getDiffAstroFiles, getStagedAstroFiles } from '../src/git.js'
 
 vi.mock('node:child_process', () => ({
-  execFileSync: vi.fn()
+  execFileSync: vi.fn(),
 }))
 
 const mockExec = vi.mocked(execFileSync)
@@ -80,7 +80,7 @@ describe('getStagedAstroFiles', () => {
     const [, args] = mockExec.mock.calls[0]
 
     expect(args).toEqual(
-      expect.arrayContaining(['diff', '--cached', '--relative', '--name-only', '-z', '--diff-filter=ACMR'])
+      expect.arrayContaining(['diff', '--cached', '--relative', '--name-only', '-z', '--diff-filter=ACMR']),
     )
   })
 
@@ -145,7 +145,7 @@ describe('getDiffAstroFiles', () => {
     const [, args] = mockExec.mock.calls[mockExec.mock.calls.length - 1]
 
     expect(args).toEqual(
-      expect.arrayContaining(['diff', '--relative', '--name-only', '-z', '--diff-filter=ACMR', 'main', 'HEAD'])
+      expect.arrayContaining(['diff', '--relative', '--name-only', '-z', '--diff-filter=ACMR', 'main', 'HEAD']),
     )
   })
 
@@ -160,9 +160,7 @@ describe('getDiffAstroFiles', () => {
 
   test('auto-detects the base branch when none is provided', () => {
     // First call: rev-parse main (succeeds), second call: git diff
-    mockExec
-      .mockReturnValueOnce('abc123')
-      .mockReturnValueOnce(nulDelimited(['src/pages/index.astro']))
+    mockExec.mockReturnValueOnce('abc123').mockReturnValueOnce(nulDelimited(['src/pages/index.astro']))
 
     const result = getDiffAstroFiles('/project')
 

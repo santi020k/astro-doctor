@@ -1,9 +1,7 @@
 ---
-import type { CodeLanguage } from 'astro'
-
 import { Code as HighlightedCode } from 'astro:components'
-
 import { Code } from '@santi020k/lumen-astro'
+import type { CodeLanguage } from 'astro'
 
 interface Props {
   class?: string
@@ -24,14 +22,14 @@ const {
   language = 'text',
   theme = 'auto',
   variant = 'block',
-  wrap = true
+  wrap = true,
 } = Astro.props
 
 const languageLabel = typeof language === 'string' ? language : language.name
 
 const themes: Record<'dark' | 'light', 'catppuccin-mocha' | 'github-light-high-contrast'> = {
   dark: 'catppuccin-mocha',
-  light: 'github-light-high-contrast'
+  light: 'github-light-high-contrast',
 }
 ---
 

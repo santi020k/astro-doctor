@@ -10,9 +10,10 @@ import { Badge, Icon, Link } from '@santi020k/lumen-astro'
 
 import { ALL_RULES, CATEGORY_LABELS, PROJECT_AUDITS, RULE_BY_SLUG, RULES } from '@/data/rules'
 
-export const getStaticPaths = (() => ALL_RULES.map(ruleDefinition => ({
-  params: { slug: ruleDefinition.slug }
-}))) satisfies GetStaticPaths
+export const getStaticPaths = (() =>
+  ALL_RULES.map(ruleDefinition => ({
+    params: { slug: ruleDefinition.slug },
+  }))) satisfies GetStaticPaths
 
 const { slug } = Astro.params
 
@@ -29,9 +30,9 @@ if (!rule) {
 const isEslintRule = RULES.some(candidateRule => candidateRule.slug === rule.slug)
 const projectAuditRule = PROJECT_AUDITS.find(candidateRule => candidateRule.slug === rule.slug)
 
-const relatedRules = ALL_RULES.filter(candidateRule => (
-  candidateRule.category === rule.category && candidateRule.slug !== rule.slug
-))
+const relatedRules = ALL_RULES.filter(
+  candidateRule => candidateRule.category === rule.category && candidateRule.slug !== rule.slug,
+)
 ---
 
 <Docs

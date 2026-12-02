@@ -1,9 +1,8 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-
-import { getGithubWorkflow } from './utils/get-github-workflow.js'
 import type { PresetName } from './presets.js'
 import { isPresetName } from './presets.js'
+import { getGithubWorkflow } from './utils/get-github-workflow.js'
 
 interface InitFile {
   readonly path: string
@@ -39,30 +38,32 @@ const getPreset = (argv: readonly string[]): PresetName | undefined => {
 
   if (isPresetName(presetValue)) return presetValue
 
-  console.error('\nUnknown preset "' + presetValue + '". Valid values: recommended, strict, ci, all\n')
+  console.error(`\nUnknown preset "${presetValue}". Valid values: recommended, strict, ci, all\n`)
 
   process.exitCode = 1
 
   return undefined
 }
 
-const getDoctorConfig = (preset: PresetName): string => [
-  'import type { AstroDoctorConfig } from \'@santi020k/astro-doctor\'',
-  '',
-  'export default {',
-  `  preset: '${preset}',`,
-  '} satisfies AstroDoctorConfig',
-  ''
-].join('\n')
+const getDoctorConfig = (preset: PresetName): string =>
+  [
+    "import type { AstroDoctorConfig } from '@santi020k/astro-doctor'",
+    '',
+    'export default {',
+    `  preset: '${preset}',`,
+    '} satisfies AstroDoctorConfig',
+    '',
+  ].join('\n')
 
-const getEslintConfig = (): string => [
-  'import astroDoctorPlugin from \'@santi020k/eslint-plugin-astro-doctor\'',
-  '',
-  'export default [',
-  '  astroDoctorPlugin.configs.recommended,',
-  ']',
-  ''
-].join('\n')
+const getEslintConfig = (): string =>
+  [
+    "import astroDoctorPlugin from '@santi020k/eslint-plugin-astro-doctor'",
+    '',
+    'export default [',
+    '  astroDoctorPlugin.configs.recommended,',
+    ']',
+    '',
+  ].join('\n')
 
 const getInitFiles = (preset: PresetName, directory: string): InitFile[] => {
   const hasEslintConfig = ESLINT_CONFIG_FILE_NAMES.some(fileName => existsSync(resolve(directory, fileName)))
@@ -70,20 +71,20 @@ const getInitFiles = (preset: PresetName, directory: string): InitFile[] => {
   return [
     {
       path: 'doctor.config.ts',
-      content: getDoctorConfig(preset)
+      content: getDoctorConfig(preset),
     },
-    ...(hasEslintConfig ?
-      [] :
-      [
-        {
-          path: 'eslint.config.js',
-          content: getEslintConfig()
-        }
-      ]),
+    ...(hasEslintConfig
+      ? []
+      : [
+          {
+            path: 'eslint.config.js',
+            content: getEslintConfig(),
+          },
+        ]),
     {
       path: '.github/workflows/astro-doctor.yml',
-      content: getGithubWorkflow()
-    }
+      content: getGithubWorkflow(),
+    },
   ]
 }
 

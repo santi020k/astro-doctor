@@ -10,9 +10,7 @@ const MODULE_DIRECTORY = dirname(fileURLToPath(import.meta.url))
 const resolveSkillSourceFile = (): string => {
   const packagedSkillPath = resolve(MODULE_DIRECTORY, '../skills/SKILL.md')
 
-  return existsSync(packagedSkillPath) ?
-    packagedSkillPath :
-    resolve(MODULE_DIRECTORY, '../../../skills/SKILL.md')
+  return existsSync(packagedSkillPath) ? packagedSkillPath : resolve(MODULE_DIRECTORY, '../../../skills/SKILL.md')
 }
 
 const SKILL_SOURCE_FILE = resolveSkillSourceFile()
@@ -36,8 +34,8 @@ const SKILL_TARGETS: SkillTarget[] = [
     sourceFile: SKILL_SOURCE_FILE,
     destDir: 'skills',
     destFile: 'astro-doctor.md',
-    label: 'Astro Doctor rules (skills/astro-doctor.md)'
-  }
+    label: 'Astro Doctor rules (skills/astro-doctor.md)',
+  },
 ]
 
 // Agent hook directories that support a skills/ convention
@@ -46,25 +44,26 @@ const AGENT_HOOK_TARGETS: SkillTarget[] = [
     sourceFile: SKILL_SOURCE_FILE,
     destDir: '.claude/skills',
     destFile: 'astro-doctor.md',
-    label: 'Claude Code hook (.claude/skills/astro-doctor.md)'
+    label: 'Claude Code hook (.claude/skills/astro-doctor.md)',
   },
   {
     sourceFile: SKILL_SOURCE_FILE,
     destDir: '.cursor/rules',
     destFile: 'astro-doctor.mdc',
-    label: 'Cursor rule (.cursor/rules/astro-doctor.mdc)'
-  }
+    label: 'Cursor rule (.cursor/rules/astro-doctor.mdc)',
+  },
 ]
 
-const prompt = (question: string): Promise<string> => new Promise(resolve => {
-  const rl = createInterface({ input: process.stdin, output: process.stdout })
+const prompt = (question: string): Promise<string> =>
+  new Promise(_resolve => {
+    const rl = createInterface({ input: process.stdin, output: process.stdout })
 
-  rl.question(question, answer => {
-    rl.close()
+    rl.question(question, answer => {
+      rl.close()
 
-    resolve(answer.trim().toLowerCase())
+      _resolve(answer.trim().toLowerCase())
+    })
   })
-})
 
 const confirm = async (question: string, yes: boolean): Promise<boolean> => {
   if (yes) return true
@@ -134,11 +133,7 @@ const tryInstallTarget = (target: SkillTarget, projectRoot: string, dryRun: bool
   }
 }
 
-const installAllTargets = (
-  targets: readonly SkillTarget[],
-  projectRoot: string,
-  dryRun: boolean
-): boolean => {
+const installAllTargets = (targets: readonly SkillTarget[], projectRoot: string, dryRun: boolean): boolean => {
   let allSucceeded = true
 
   for (const target of targets) {
@@ -168,9 +163,7 @@ const installHooksIfRequested = async (options: InstallOptions): Promise<boolean
   const shouldInstallHooks =
     options.agentHooks ||
     (detectedAgents.length > 0 &&
-      (await confirm(
-        `Detected ${detectedAgents.join(', ')} — install native agent hooks?`, options.yes
-      )))
+      (await confirm(`Detected ${detectedAgents.join(', ')} — install native agent hooks?`, options.yes)))
 
   if (!shouldInstallHooks) return true
 
@@ -193,15 +186,12 @@ const reportInstallOutcome = (allTargetsSucceeded: boolean): void => {
   console.log('Tip: re-run after upgrading astro-doctor to get the latest skill updates.\n')
 }
 
-export const runInstall = async (
-  argv: string[] = [],
-  projectRoot = process.cwd()
-): Promise<void> => {
+export const runInstall = async (argv: string[] = [], projectRoot = process.cwd()): Promise<void> => {
   const options: InstallOptions = {
     yes: argv.includes('-y') || argv.includes('--yes'),
     dryRun: argv.includes('--dry-run'),
     agentHooks: argv.includes('--agent-hooks'),
-    projectRoot
+    projectRoot,
   }
 
   console.log('\nAstro Doctor — Interactive Setup\n')

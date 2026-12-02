@@ -43,14 +43,14 @@ Measured on 2026-10-25, macOS ARM64, Node 22.23.1, pnpm 10.34.6. The source base
 `cf4cc7b684f151afc569a4dc97cdcf93205bb995`, with the rollout working copy copied
 into temporary Git snapshot `d735525a3d0f291b630e1e145b1a8ae7c60763de`.
 
-| Scenario | Cache | Full checks | Affected checks | Reduction |
-| --- | --- | --- | --- | --- |
-| Documentation page | Cold Turbo | 43.28 s | 17.07 s | 60.5% |
-| Documentation page | Warm Turbo | 10.81 s | 6.71 s | 37.9% |
-| ESLint plugin source | Cold Turbo | 34.35 s | 23.34 s | 32.1% |
-| ESLint plugin source | Warm Turbo | 12.59 s | 12.47 s | 1.0% |
-| Shared Turbo configuration | Cold Turbo | 40.23 s | 41.34 s | Full fallback |
-| Shared Turbo configuration | Warm Turbo | 10.95 s | 10.54 s | Full fallback |
+| Scenario                   | Cache      | Full checks | Affected checks | Reduction     |
+| -------------------------- | ---------- | ----------- | --------------- | ------------- |
+| Documentation page         | Cold Turbo | 43.28 s     | 17.07 s         | 60.5%         |
+| Documentation page         | Warm Turbo | 10.81 s     | 6.71 s          | 37.9%         |
+| ESLint plugin source       | Cold Turbo | 34.35 s     | 23.34 s         | 32.1%         |
+| ESLint plugin source       | Warm Turbo | 12.59 s     | 12.47 s         | 1.0%          |
+| Shared Turbo configuration | Cold Turbo | 40.23 s     | 41.34 s         | Full fallback |
+| Shared Turbo configuration | Warm Turbo | 10.95 s     | 10.54 s         | Full fallback |
 
 These are local code-check timings, including plan creation. Dependency
 installation, the live audit (1.16 s), and browser suite (45.09 s; 13 passed) were

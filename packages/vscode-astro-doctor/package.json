@@ -3,52 +3,53 @@
   "displayName": "Astro Doctor",
   "version": "1.8.0",
   "private": true,
-  "sponsor": {
-    "url": "https://github.com/sponsors/santi020k"
-  },
-  "funding": {
-    "type": "github",
-    "url": "https://github.com/sponsors/santi020k"
-  },
-  "icon": "resources/icon.png",
-  "galleryBanner": {
-    "color": "#f97316",
-    "theme": "light"
-  },
   "description": "Astro Doctor diagnostics, hovers, and quick fixes in your editor.",
   "categories": [
     "Linters",
     "Programming Languages"
   ],
+  "keywords": [
+    "astro",
+    "diagnostics",
+    "lint",
+    "lsp",
+    "astro-doctor",
+    "performance",
+    "accessibility",
+    "security"
+  ],
+  "homepage": "https://doctor.santi020k.com",
+  "bugs": {
+    "url": "https://github.com/santi020k/astro-doctor/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/santi020k/astro-doctor.git",
+    "directory": "packages/vscode-astro-doctor"
+  },
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/santi020k"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Santiago Molina",
+    "url": "https://santi020k.com"
+  },
   "publisher": "santi020k",
   "main": "./dist/extension.js",
   "scripts": {
     "build": "node scripts/build.cjs",
-    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist",
     "dev": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js --watch=forever",
     "package": "pnpm run build && node scripts/vsce-package.cjs",
     "publish:ext": "pnpm run package && pnpm run publish:vsce && pnpm run publish:ovsx",
-    "publish:vsce": "pnpm dlx @vscode/vsce publish -i astro-doctor.vsix --skip-duplicate --pat \"$VSCE_PAT\"",
     "publish:ovsx": "pnpm dlx ovsx --pat \"$OVSX_PAT\" publish astro-doctor.vsix --skip-duplicate",
+    "publish:vsce": "pnpm dlx @vscode/vsce publish -i astro-doctor.vsix --skip-duplicate --pat \"$VSCE_PAT\"",
     "test": "pnpm run build && vitest run --config vitest.config.mts",
     "test:coverage": "pnpm run build && vitest run --config vitest.config.mts --coverage",
     "test:watch": "vitest --config vitest.config.mts",
-    "clean": "rm -rf dist"
-  },
-  "dependencies": {
-    "vscode-languageclient": "catalog:"
-  },
-  "devDependencies": {
-    "@astrojs/compiler-binding-wasm32-wasi": "catalog:",
-    "@santi020k/astro-doctor": "workspace:*",
-    "@santi020k/eslint-plugin-astro-doctor": "workspace:*",
-    "@types/node": "catalog:",
-    "@types/vscode": "catalog:",
-    "@vitest/coverage-v8": "catalog:",
-    "astro-eslint-parser": "catalog:",
-    "esbuild": "catalog:",
-    "typescript": "catalog:",
-    "vitest": "catalog:"
+    "typecheck": "tsc --noEmit"
   },
   "contributes": {
     "commands": [
@@ -115,15 +116,6 @@
         }
       }
     },
-    "viewsContainers": {
-      "activitybar": [
-        {
-          "id": "astro-doctor",
-          "title": "Astro Doctor",
-          "icon": "resources/icon.svg"
-        }
-      ]
-    },
     "views": {
       "astro-doctor": [
         {
@@ -133,37 +125,45 @@
           "icon": "resources/icon.svg"
         }
       ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "astro-doctor",
+          "title": "Astro Doctor",
+          "icon": "resources/icon.svg"
+        }
+      ]
     }
   },
   "activationEvents": [
     "onLanguage:astro"
   ],
+  "dependencies": {
+    "vscode-languageclient": "catalog:"
+  },
+  "devDependencies": {
+    "@astrojs/compiler-binding-wasm32-wasi": "catalog:",
+    "@santi020k/astro-doctor": "workspace:*",
+    "@santi020k/eslint-plugin-astro-doctor": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/vscode": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "astro-eslint-parser": "catalog:",
+    "esbuild": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
   "engines": {
     "node": "^22.22.3 || ^24.16.0 || >=26.3.0",
     "vscode": "^1.125.0"
   },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/santi020k/astro-doctor.git",
-    "directory": "packages/vscode-astro-doctor"
+  "icon": "resources/icon.png",
+  "galleryBanner": {
+    "color": "#f97316",
+    "theme": "light"
   },
-  "homepage": "https://doctor.santi020k.com",
-  "bugs": {
-    "url": "https://github.com/santi020k/astro-doctor/issues"
-  },
-  "keywords": [
-    "astro",
-    "diagnostics",
-    "lint",
-    "lsp",
-    "astro-doctor",
-    "performance",
-    "accessibility",
-    "security"
-  ],
-  "author": {
-    "name": "Santiago Molina",
-    "url": "https://santi020k.com"
-  },
-  "license": "MIT"
+  "sponsor": {
+    "url": "https://github.com/sponsors/santi020k"
+  }
 }

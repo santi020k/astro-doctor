@@ -1,13 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -32,53 +24,32 @@ try {
   const tarballsByPackage = new Map()
 
   for (const packageDirectory of packageDirectories) {
-    const packageManifest = JSON.parse(
-      readFileSync(join(packageDirectory, 'package.json'), 'utf8'),
-    )
+    const packageManifest = JSON.parse(readFileSync(join(packageDirectory, 'package.json'), 'utf8'))
 
     const existingTarballs = new Set(readdirSync(tarballDirectory))
 
-    execFileSync(
-      process.execPath,
-      [
-        packageManagerExecutable,
-        'pack',
-        '--pack-destination',
-        tarballDirectory,
-      ],
-      {
-        cwd: packageDirectory,
-        stdio: 'pipe',
-      },
-    )
+    execFileSync(process.execPath, [packageManagerExecutable, 'pack', '--pack-destination', tarballDirectory], {
+      cwd: packageDirectory,
+      stdio: 'pipe',
+    })
 
-    const tarballName = readdirSync(tarballDirectory)
-      .find(fileName => !existingTarballs.has(fileName))
+    const tarballName = readdirSync(tarballDirectory).find(fileName => !existingTarballs.has(fileName))
 
     if (!tarballName) {
       throw new Error(`pnpm pack did not create a tarball for ${packageManifest.name}`)
     }
 
-    tarballsByPackage.set(
-      packageManifest.name,
-      join(tarballDirectory, tarballName),
-    )
+    tarballsByPackage.set(packageManifest.name, join(tarballDirectory, tarballName))
   }
 
   const tarballDependencies = Object.fromEntries(
-    [...tarballsByPackage]
-      .map(([packageName, tarball]) => [packageName, `file:${tarball}`]),
+    [...tarballsByPackage].map(([packageName, tarball]) => [packageName, `file:${tarball}`]),
   )
 
   const manifest = {
     dependencies: {
       ...tarballDependencies,
-      eslint: JSON.parse(
-        readFileSync(
-          join(rootDirectory, 'node_modules/eslint/package.json'),
-          'utf8',
-        ),
-      ).version,
+      eslint: JSON.parse(readFileSync(join(rootDirectory, 'node_modules/eslint/package.json'), 'utf8')).version,
     },
     name: 'astro-doctor-packed-install',
     pnpm: {
@@ -89,10 +60,7 @@ try {
     version: '0.0.0',
   }
 
-  writeFileSync(
-    join(temporaryDirectory, 'package.json'),
-    `${JSON.stringify(manifest, null, 2)}\n`,
-  )
+  writeFileSync(join(temporaryDirectory, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`)
 
   execFileSync(
     process.execPath,
@@ -111,13 +79,7 @@ try {
   )
 
   const pluginManifest = JSON.parse(
-    readFileSync(
-      join(
-        temporaryDirectory,
-        'node_modules/@santi020k/eslint-plugin-astro-doctor/package.json',
-      ),
-      'utf8',
-    ),
+    readFileSync(join(temporaryDirectory, 'node_modules/@santi020k/eslint-plugin-astro-doctor/package.json'), 'utf8'),
   )
 
   execFileSync(
@@ -163,29 +125,19 @@ try {
   )
 
   const astroDoctorManifest = JSON.parse(
-    readFileSync(
-      join(temporaryDirectory, 'node_modules/@santi020k/astro-doctor/package.json'),
-      'utf8',
-    ),
+    readFileSync(join(temporaryDirectory, 'node_modules/@santi020k/astro-doctor/package.json'), 'utf8'),
   )
 
-  const astroDoctorBinPath = join(
-    temporaryDirectory,
-    'node_modules/@santi020k/astro-doctor/dist/bin/astro-doctor.js',
-  )
+  const astroDoctorBinPath = join(temporaryDirectory, 'node_modules/@santi020k/astro-doctor/dist/bin/astro-doctor.js')
 
   const installTargetDirectory = join(temporaryDirectory, 'install-target')
 
   mkdirSync(installTargetDirectory, { recursive: true })
 
-  execFileSync(
-    process.execPath,
-    [astroDoctorBinPath, 'install', '-y', '--agent-hooks'],
-    {
-      cwd: installTargetDirectory,
-      stdio: 'pipe',
-    },
-  )
+  execFileSync(process.execPath, [astroDoctorBinPath, 'install', '-y', '--agent-hooks'], {
+    cwd: installTargetDirectory,
+    stdio: 'pipe',
+  })
 
   const installedSkillFiles = [
     join(installTargetDirectory, 'skills/astro-doctor.md'),
@@ -198,21 +150,21 @@ try {
       throw new Error(`Expected astro-doctor install to create ${installedSkillFile}`)
     }
 
-    if (readFileSync(installedSkillFile, 'utf8') !==
-      readFileSync(join(rootDirectory, 'skills/SKILL.md'), 'utf8')) {
+    if (readFileSync(installedSkillFile, 'utf8') !== readFileSync(join(rootDirectory, 'skills/SKILL.md'), 'utf8')) {
       throw new Error(`Expected ${installedSkillFile} to match the packaged skill source`)
     }
   }
 
-  const installedWorkflowPath = join(
-    installTargetDirectory, '.github/workflows/astro-doctor.yml',
-  )
+  const installedWorkflowPath = join(installTargetDirectory, '.github/workflows/astro-doctor.yml')
 
   const installedWorkflow = readFileSync(installedWorkflowPath, 'utf8')
 
-  if (!installedWorkflow.includes('contents: read') ||
+  if (
+    !installedWorkflow.includes('contents: read') ||
     !installedWorkflow.includes('pull-requests: write') ||
-    installedWorkflow.includes('paths:') || installedWorkflow.includes('github-token:')) {
+    installedWorkflow.includes('paths:') ||
+    installedWorkflow.includes('github-token:')
+  ) {
     throw new Error(
       `Expected ${installedWorkflowPath} to grant contents:read and pull-requests:write, got:\n${installedWorkflow}`,
     )
@@ -220,9 +172,9 @@ try {
 
   process.stdout.write(
     `Packed Astro Doctor ${pluginManifest.version} installed and linted with ` +
-    `Node.js ${process.version}.\n` +
-    `Verified astro-doctor@${astroDoctorManifest.version} CLI install -y --agent-hooks ` +
-    'produced non-empty skill files and a correctly scoped workflow.\n',
+      `Node.js ${process.version}.\n` +
+      `Verified astro-doctor@${astroDoctorManifest.version} CLI install -y --agent-hooks ` +
+      'produced non-empty skill files and a correctly scoped workflow.\n',
   )
 } finally {
   rmSync(temporaryDirectory, { force: true, recursive: true })

@@ -652,7 +652,7 @@ export class AstroDoctorSidebarProvider implements vscode.WebviewViewProvider {
 
     webviewView.webview.html = buildSidebarHtml(nonce)
 
-    webviewView.webview.onDidReceiveMessage((message: { filePath?: string; line?: number; type: string; }) => {
+    webviewView.webview.onDidReceiveMessage((message: { filePath?: string; line?: number; type: string }) => {
       if (message.type === 'ready' && this.latestHealthData) {
         const msg: WebviewMessage = {
           data: this.latestHealthData,

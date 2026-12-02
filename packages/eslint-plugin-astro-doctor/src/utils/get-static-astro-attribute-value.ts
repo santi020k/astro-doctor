@@ -1,7 +1,7 @@
 import type { AstroAttributeNode } from './astro-ast.js'
 
 export const getStaticAstroAttributeValue = (
-  attributeNode: AstroAttributeNode | undefined
+  attributeNode: AstroAttributeNode | undefined,
 ): string | boolean | number | null | undefined => {
   if (!attributeNode) return undefined
 

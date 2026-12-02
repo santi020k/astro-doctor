@@ -15,7 +15,7 @@ const originalContent = readFileSync(PKG_PATH, 'utf8')
 const workspace = readFileSync(WORKSPACE_PATH, 'utf8')
 const pkg = JSON.parse(originalContent)
 
-const resolveCatalogVersion = (packageName) => {
+const resolveCatalogVersion = packageName => {
   const lines = workspace.split('\n')
   const quotedPatterns = [`"${packageName}":`, `'${packageName}':`, `${packageName}:`]
 
@@ -57,7 +57,7 @@ for (const section of ['dependencies', 'devDependencies']) {
 pkg.devDependencies['@types/vscode'] = pkg.engines.vscode
 
 try {
-  writeFileSync(PKG_PATH, JSON.stringify(pkg, null, 2) + '\n')
+  writeFileSync(PKG_PATH, `${JSON.stringify(pkg, null, 2)}\n`)
 
   execSync('pnpm dlx @vscode/vsce package --no-dependencies -o astro-doctor.vsix', {
     cwd: resolve(__dirname, '..'),

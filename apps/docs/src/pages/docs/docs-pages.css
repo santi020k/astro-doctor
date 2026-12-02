@@ -60,7 +60,9 @@
   border-radius: 0;
   color: hsl(var(--ink));
   text-decoration: none;
-  transition: color 180ms ease, background-color 180ms ease;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease;
 }
 
 .docs-prose .docs-row-link:hover {

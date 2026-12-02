@@ -12,7 +12,7 @@ The existing validated Turbo selector still owns PR execution. Release, push
 and manual runs retain full qualification. A failed planner prevents successful
 CI completion and consequently blocks workflow-run publication and deployment.
 
-Full validation now submits build, lint, type checking, coverage and export
+Full validation submits build, type checking, coverage and export
 checks to one Turbo dependency graph, allowing independent package tasks to run
 concurrently. Repository lint, security checks, CI regression tests, Knip and
 packed-install checks still execute afterward and fail on errors. Persistent
@@ -74,3 +74,33 @@ Shared compiler and ESLint configuration and the root package-export checker are
 explicit Turbo inputs. A regression fixture runs the actual Turbo dry-run graph
 and verifies these edits invalidate cached checks while unrelated README edits
 retain the same task hashes. Full selection alone does not invalidate cached tasks.
+
+## Pawl and Biome adoption
+
+Pawl and the shared `@santi020k/pawl-policy` are pinned together at 0.4.0.
+`pnpm lint` runs one repository traversal through Pawl: ESLint retains semantic,
+type-aware, framework, import, and test rules; Biome owns formatting. Root CI no
+longer repeats package lint after this traversal. Type checking, tests, security
+checks, packed installation, and extension provenance checks remain separate gates.
+The existing published Quality CLI remains compatible; no unpublished report parser
+is required.
+
+The public Pawl planner is composed with the existing owned ESLint configurations
+in `scripts/pawl-eslint.mjs`. Existing parsers, processors and local CLI boundaries
+remain intact. Locked shared rules cannot be overridden by those boundaries.
+Astro frontmatter receives the same locked rules. The installed import-x plugin
+implements the import rules, with the TypeScript resolver handling source `.js`
+imports that resolve to `.ts` files. Missing rule implementations fail configuration.
+Processor-generated virtual files retain their established untyped boundary; only
+rules requiring a TypeScript program are disabled there, never locked rules.
+
+Two unlocked rule exceptions are explicit file lists in `pawl.config.json`:
+sequential scanning, language-server messages and release retry loops retain
+`no-await-in-loop` exceptions; runtime CLI/extension variables, environment fixtures
+and uncached CI orchestration retain `turbo/no-undeclared-env-vars` exceptions.
+Docs browser navigation also stays sequential through an exact-file local exception.
+These do not add credentials to Turbo's environment or change task cache inputs.
+Generated OG metadata and the imported Lumen agent skill remain generator-owned.
+Knip explicitly accounts for the shared policy loaded dynamically through JSON `extends`.
+There is no lint baseline. Real resolved-config and invalid-source tests verify the
+shared policy, typed promise checks, Astro parsing and import-rule enforcement.

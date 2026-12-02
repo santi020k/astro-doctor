@@ -8,19 +8,17 @@ import { SITE_URL } from './src/site.config'
 export default defineConfig({
   site: SITE_URL,
   output: 'static',
-  integrations: [
-    sitemap()
-  ],
+  integrations: [sitemap()],
   markdown: {
     shikiConfig: {
       themes: {
         light: 'catppuccin-latte',
-        dark: 'catppuccin-mocha'
-      }
-    }
+        dark: 'catppuccin-mocha',
+      },
+    },
   },
   prefetch: true,
   vite: {
-    plugins: [tailwindcss()]
-  }
+    plugins: [tailwindcss()],
+  },
 })

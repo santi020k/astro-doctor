@@ -16,10 +16,10 @@ describe('runCli', () => {
     mkdirSync(testDirectory, { recursive: true })
     execFileSync('git', ['init'], { cwd: testDirectory })
     execFileSync('git', ['config', 'user.email', 'astro-doctor@example.com'], {
-      cwd: testDirectory
+      cwd: testDirectory,
     })
     execFileSync('git', ['config', 'user.name', 'Astro Doctor'], {
-      cwd: testDirectory
+      cwd: testDirectory,
     })
     process.exitCode = undefined
   })
@@ -38,7 +38,7 @@ describe('runCli', () => {
     execFileSync('git', ['commit', '-m', 'baseline'], { cwd: testDirectory })
     const baseRevision = execFileSync('git', ['rev-parse', 'HEAD'], {
       cwd: testDirectory,
-      encoding: 'utf8'
+      encoding: 'utf8',
     }).trim()
 
     writeFileSync(astroFilePath, '---\n---\n<img src="/hero.png" />')
@@ -47,17 +47,7 @@ describe('runCli', () => {
 
     const consoleLog = vi.spyOn(console, 'log').mockImplementation(vi.fn())
 
-    await runCli([
-      '--dir',
-      testDirectory,
-      '--scope',
-      'changed',
-      '--base',
-      baseRevision,
-      '--json',
-      '--fail-on',
-      'off'
-    ])
+    await runCli(['--dir', testDirectory, '--scope', 'changed', '--base', baseRevision, '--json', '--fail-on', 'off'])
 
     const report = JSON.parse(String(consoleLog.mock.calls.at(-1)?.[0])) as JsonReport
 
@@ -71,9 +61,10 @@ describe('runCli', () => {
     const astroFilePath = join(projectDirectory, 'index.astro')
 
     mkdirSync(projectDirectory, { recursive: true })
-    writeFileSync(join(testDirectory, 'pnpm-workspace.yaml'), 'packages:\n  - \'apps/*\'\n')
+    writeFileSync(join(testDirectory, 'pnpm-workspace.yaml'), "packages:\n  - 'apps/*'\n")
     writeFileSync(
-      join(projectDirectory, 'package.json'), JSON.stringify({ name: 'site', dependencies: { astro: '^7.0.0' } })
+      join(projectDirectory, 'package.json'),
+      JSON.stringify({ name: 'site', dependencies: { astro: '^7.0.0' } }),
     )
     writeFileSync(astroFilePath, '---\n---\n<img src="/hero.png" alt="Hero" />')
     execFileSync('git', ['add', '.'], { cwd: testDirectory })
@@ -81,7 +72,7 @@ describe('runCli', () => {
 
     const baseRevision = execFileSync('git', ['rev-parse', 'HEAD'], {
       cwd: testDirectory,
-      encoding: 'utf8'
+      encoding: 'utf8',
     }).trim()
 
     writeFileSync(astroFilePath, '---\n---\n<img src="/hero.png" />')
@@ -90,17 +81,7 @@ describe('runCli', () => {
 
     const consoleLog = vi.spyOn(console, 'log').mockImplementation(vi.fn())
 
-    await runCli([
-      '--dir',
-      testDirectory,
-      '--scope',
-      'changed',
-      '--base',
-      baseRevision,
-      '--json',
-      '--fail-on',
-      'off'
-    ])
+    await runCli(['--dir', testDirectory, '--scope', 'changed', '--base', baseRevision, '--json', '--fail-on', 'off'])
 
     const report = JSON.parse(String(consoleLog.mock.calls.at(-1)?.[0])) as JsonReport
 
@@ -113,14 +94,17 @@ describe('runCli', () => {
     const astroFilePath = join(testDirectory, 'index.astro')
 
     writeFileSync(
-      join(testDirectory, 'doctor.config.json'), JSON.stringify({
-        overrides: [{
-          files: ['index.astro'],
-          rules: {
-            'astro-doctor/no-missing-alt': 'error'
-          }
-        }]
-      })
+      join(testDirectory, 'doctor.config.json'),
+      JSON.stringify({
+        overrides: [
+          {
+            files: ['index.astro'],
+            rules: {
+              'astro-doctor/no-missing-alt': 'error',
+            },
+          },
+        ],
+      }),
     )
     writeFileSync(astroFilePath, '---\n---\n<img src="/hero.png" />')
     execFileSync('git', ['add', '.'], { cwd: testDirectory })
@@ -128,7 +112,7 @@ describe('runCli', () => {
 
     const baseRevision = execFileSync('git', ['rev-parse', 'HEAD'], {
       cwd: testDirectory,
-      encoding: 'utf8'
+      encoding: 'utf8',
     }).trim()
 
     writeFileSync(astroFilePath, '---\n---\n<img src="/hero.png" />\n')
@@ -137,17 +121,7 @@ describe('runCli', () => {
 
     const consoleLog = vi.spyOn(console, 'log').mockImplementation(vi.fn())
 
-    await runCli([
-      '--dir',
-      testDirectory,
-      '--scope',
-      'changed',
-      '--base',
-      baseRevision,
-      '--json',
-      '--fail-on',
-      'off'
-    ])
+    await runCli(['--dir', testDirectory, '--scope', 'changed', '--base', baseRevision, '--json', '--fail-on', 'off'])
 
     const report = JSON.parse(String(consoleLog.mock.calls.at(-1)?.[0])) as JsonReport
 
@@ -159,19 +133,23 @@ describe('runCli', () => {
     const astroFilePath = join(projectDirectory, 'index.astro')
 
     mkdirSync(projectDirectory, { recursive: true })
-    writeFileSync(join(testDirectory, 'pnpm-workspace.yaml'), 'packages:\n  - \'apps/*\'\n')
+    writeFileSync(join(testDirectory, 'pnpm-workspace.yaml'), "packages:\n  - 'apps/*'\n")
     writeFileSync(
-      join(testDirectory, 'doctor.config.json'), JSON.stringify({
-        overrides: [{
-          files: ['index.astro'],
-          rules: {
-            'astro-doctor/no-missing-alt': 'error'
-          }
-        }]
-      })
+      join(testDirectory, 'doctor.config.json'),
+      JSON.stringify({
+        overrides: [
+          {
+            files: ['index.astro'],
+            rules: {
+              'astro-doctor/no-missing-alt': 'error',
+            },
+          },
+        ],
+      }),
     )
     writeFileSync(
-      join(projectDirectory, 'package.json'), JSON.stringify({ name: 'site', dependencies: { astro: '^7.0.0' } })
+      join(projectDirectory, 'package.json'),
+      JSON.stringify({ name: 'site', dependencies: { astro: '^7.0.0' } }),
     )
     writeFileSync(astroFilePath, '---\n---\n<img src="/hero.png" />')
     execFileSync('git', ['add', '.'], { cwd: testDirectory })
@@ -179,7 +157,7 @@ describe('runCli', () => {
 
     const baseRevision = execFileSync('git', ['rev-parse', 'HEAD'], {
       cwd: testDirectory,
-      encoding: 'utf8'
+      encoding: 'utf8',
     }).trim()
 
     writeFileSync(astroFilePath, '---\n---\n<img src="/hero.png" />\n')
@@ -188,17 +166,7 @@ describe('runCli', () => {
 
     const consoleLog = vi.spyOn(console, 'log').mockImplementation(vi.fn())
 
-    await runCli([
-      '--dir',
-      testDirectory,
-      '--scope',
-      'changed',
-      '--base',
-      baseRevision,
-      '--json',
-      '--fail-on',
-      'off'
-    ])
+    await runCli(['--dir', testDirectory, '--scope', 'changed', '--base', baseRevision, '--json', '--fail-on', 'off'])
 
     const report = JSON.parse(String(consoleLog.mock.calls.at(-1)?.[0])) as JsonReport
 
@@ -216,15 +184,7 @@ describe('runCli', () => {
 
     const consoleLog = vi.spyOn(console, 'log').mockImplementation(vi.fn())
 
-    await runCli([
-      '--dir',
-      testDirectory,
-      '--changed-files-from',
-      changedFilesPath,
-      '--json',
-      '--fail-on',
-      'off'
-    ])
+    await runCli(['--dir', testDirectory, '--changed-files-from', changedFilesPath, '--json', '--fail-on', 'off'])
 
     const report = JSON.parse(String(consoleLog.mock.calls.at(-1)?.[0])) as JsonReport
 
@@ -232,16 +192,16 @@ describe('runCli', () => {
       expect.arrayContaining([
         expect.objectContaining({
           filePath: selectedFilePath,
-          ruleId: 'astro-doctor/no-missing-alt'
-        })
-      ])
+          ruleId: 'astro-doctor/no-missing-alt',
+        }),
+      ]),
     )
     expect(report.diagnostics).not.toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          filePath: ignoredFilePath
-        })
-      ])
+          filePath: ignoredFilePath,
+        }),
+      ]),
     )
   })
 
@@ -252,7 +212,7 @@ describe('runCli', () => {
     [['--unknown'], 'Unknown option'],
     [['--dir'], 'requires a value'],
     [['init', '--unknown'], 'Unknown option'],
-    [['install', '--unknown'], 'Unknown option']
+    [['install', '--unknown'], 'Unknown option'],
   ])('rejects invalid arguments: %j', async (argumentsList, expectedMessage) => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(vi.fn())
 
@@ -270,30 +230,13 @@ describe('runCli', () => {
 
     const consoleLog = vi.spyOn(console, 'log').mockImplementation(vi.fn())
 
-    await runCli([
-      'baseline',
-      'create',
-      '--dir',
-      testDirectory,
-      '--output',
-      baselineFilePath
-    ])
+    await runCli(['baseline', 'create', '--dir', testDirectory, '--output', baselineFilePath])
 
-    expect(consoleLog).toHaveBeenCalledWith(
-      expect.stringContaining('Baseline written')
-    )
+    expect(consoleLog).toHaveBeenCalledWith(expect.stringContaining('Baseline written'))
 
     consoleLog.mockClear()
 
-    await runCli([
-      '--dir',
-      testDirectory,
-      '--baseline',
-      baselineFilePath,
-      '--json',
-      '--fail-on',
-      'off'
-    ])
+    await runCli(['--dir', testDirectory, '--baseline', baselineFilePath, '--json', '--fail-on', 'off'])
 
     const report = JSON.parse(String(consoleLog.mock.calls.at(-1)?.[0])) as JsonReport
 
@@ -301,20 +244,11 @@ describe('runCli', () => {
   })
 
   test('emits clean SARIF to stdout', async () => {
-    writeFileSync(
-      join(testDirectory, 'index.astro'), '---\n---\n<img src="/hero.png" />'
-    )
+    writeFileSync(join(testDirectory, 'index.astro'), '---\n---\n<img src="/hero.png" />')
 
     const consoleLog = vi.spyOn(console, 'log').mockImplementation(vi.fn())
 
-    await runCli([
-      '--dir',
-      testDirectory,
-      '--format',
-      'sarif',
-      '--fail-on',
-      'off'
-    ])
+    await runCli(['--dir', testDirectory, '--format', 'sarif', '--fail-on', 'off'])
 
     expect(consoleLog).toHaveBeenCalledTimes(1)
 
@@ -328,30 +262,20 @@ describe('runCli', () => {
   })
 
   test('accepts the all preset and runs all-only upstream rules', async () => {
-    writeFileSync(
-      join(testDirectory, 'index.astro'), '---\n---\n<div id="example" class="example">Content</div>'
-    )
+    writeFileSync(join(testDirectory, 'index.astro'), '---\n---\n<div id="example" class="example">Content</div>')
 
     const consoleLog = vi.spyOn(console, 'log').mockImplementation(vi.fn())
 
-    await runCli([
-      '--dir',
-      testDirectory,
-      '--preset',
-      'all',
-      '--json',
-      '--fail-on',
-      'off'
-    ])
+    await runCli(['--dir', testDirectory, '--preset', 'all', '--json', '--fail-on', 'off'])
 
     const report = JSON.parse(String(consoleLog.mock.calls.at(-1)?.[0])) as JsonReport
 
     expect(report.diagnostics).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          ruleId: 'astro/sort-attributes'
-        })
-      ])
+          ruleId: 'astro/sort-attributes',
+        }),
+      ]),
     )
   })
 })

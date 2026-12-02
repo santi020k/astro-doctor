@@ -8,7 +8,7 @@ export const isFrontmatterPosition = (content: string, position: Position): bool
     const parsedDocument = parseForESLint(content, {
       parser: typescriptParser,
       sourceType: 'module',
-      extraFileExtensions: ['.astro']
+      extraFileExtensions: ['.astro'],
     })
 
     const frontmatter = parsedDocument.services.getAstroAst().frontmatter
@@ -19,8 +19,9 @@ export const isFrontmatterPosition = (content: string, position: Position): bool
     const offset = document.offsetAt(position)
     const lineStart = document.offsetAt({ line: position.line, character: 0 })
 
-    const containsLineStart = [...parsedDocument.ast.tokens, ...parsedDocument.ast.comments]
-      .some(token => token.range[0] < lineStart && token.range[1] > lineStart)
+    const containsLineStart = [...parsedDocument.ast.tokens, ...parsedDocument.ast.comments].some(
+      token => token.range[0] < lineStart && token.range[1] > lineStart,
+    )
 
     return !containsLineStart && lineStart >= frontmatter.program.start && offset < frontmatter.program.end
   } catch {

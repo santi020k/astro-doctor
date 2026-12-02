@@ -1,11 +1,9 @@
-import { mkdir } from 'node:fs/promises'
-import { join } from 'node:path'
+import assert from 'node:assert/strict'
 
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
 import { ALL_RULES } from '../src/data/rules'
-
 import {
   DOCS_DESKTOP_WIDTH_PX,
   DOCS_LAYOUT_TOLERANCE_PX,
@@ -14,8 +12,9 @@ import {
   DOCS_NAVIGATION_WIDTH_PX,
   DOCS_TABLET_WIDTH_PX,
   DOCS_TEXT_ZOOM_PERCENT,
-  DOCS_VIEWPORT_HEIGHT_PX
+  DOCS_VIEWPORT_HEIGHT_PX,
 } from './constants'
+import { captureScreenshot } from './utils/capture-screenshot'
 
 const routes = [
   '/',
@@ -32,7 +31,7 @@ const routes = [
   '/docs/changelog',
   '/docs/rules',
   '/404',
-  ...ALL_RULES.map(rule => `/docs/rules/${rule.slug}`)
+  ...ALL_RULES.map(rule => `/docs/rules/${rule.slug}`),
 ]
 
 for (const width of [DOCS_MOBILE_WIDTH_PX, DOCS_DESKTOP_WIDTH_PX]) {
@@ -66,30 +65,33 @@ for (const width of [DOCS_MOBILE_WIDTH_PX, DOCS_DESKTOP_WIDTH_PX]) {
 
           const layout = await page.evaluate(() => ({
             viewport: document.documentElement.clientWidth,
-            content: document.documentElement.scrollWidth
+            content: document.documentElement.scrollWidth,
           }))
 
           expect(layout.content).toBeLessThanOrEqual(layout.viewport + DOCS_LAYOUT_TOLERANCE_PX)
 
-          const accessibility = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+          const accessibility = await new AxeBuilder({ page })
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+            .analyze()
 
           expect(accessibility.violations).toEqual([])
 
-          const unsafeLinks = await page.locator('a[target="_blank"]').evaluateAll(links => links.filter(link => {
-            const relationship = link.getAttribute('rel')?.split(/\s/u)
+          const unsafeLinks = await page.locator('a[target="_blank"]').evaluateAll(links =>
+            links
+              .filter(link => {
+                const relationship = link.getAttribute('rel')?.split(/\s/u)
 
-            return !relationship?.includes('noopener') || !relationship.includes('noreferrer')
-          }).map(link => link.getAttribute('href')))
+                return !relationship?.includes('noopener') || !relationship.includes('noreferrer')
+              })
+              .map(link => link.getAttribute('href')),
+          )
 
           expect(unsafeLinks).toEqual([])
 
-          const captureDirectory = process.env.DOCS_CAPTURE_DIR
-
-          if (captureDirectory) {
-            await mkdir(captureDirectory, { recursive: true })
-
-            await page.screenshot({ path: join(captureDirectory, `after-${route.replaceAll('/', '-').replace(/^-+/u, '') || 'home'}-${width}-${theme}.png`), fullPage: true })
-          }
+          await captureScreenshot(
+            page,
+            `after-${route.replaceAll('/', '-').replace(/^-+/u, '') || 'home'}-${width}-${theme}.png`,
+          )
         })
       }
 
@@ -119,7 +121,10 @@ test('theme, tabs, and copy continue working across client navigation', async ({
 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 
-  await expect(page.getByRole('button', { name: 'Dark color theme', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Dark color theme', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
 
   await page.locator('main').getByRole('link', { name: 'Run your first scan', exact: true }).click()
 
@@ -127,7 +132,10 @@ test('theme, tabs, and copy continue working across client navigation', async ({
 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 
-  await expect(page.getByRole('button', { name: 'Dark color theme', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Dark color theme', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
 
   await expect(page.locator('html')).toHaveAttribute('data-test-navigation', 'retained')
 
@@ -180,7 +188,7 @@ test('mobile navigation opens before the optional dialog controller loads', asyn
 
   await page.getByRole('button', { name: 'Close navigation', exact: true }).click()
 
-  await expect(panel).not.toBeVisible()
+  await expect(panel).toBeHidden()
 })
 
 test('mobile navigation traps focus, closes safely, and opens after page swaps', async ({ page }) => {
@@ -207,7 +215,7 @@ test('mobile navigation traps focus, closes safely, and opens after page swaps',
 
   await page.keyboard.press('Escape')
 
-  await expect(panel).not.toBeVisible()
+  await expect(panel).toBeHidden()
 
   await expect(trigger).toBeFocused()
 
@@ -217,7 +225,7 @@ test('mobile navigation traps focus, closes safely, and opens after page swaps',
 
   await expect(page).toHaveURL(/\/docs\/configuration\/?$/u)
 
-  await expect(panel).not.toBeVisible()
+  await expect(panel).toBeHidden()
 
   await trigger.click()
 
@@ -225,7 +233,7 @@ test('mobile navigation traps focus, closes safely, and opens after page swaps',
 
   await page.setViewportSize({ width: DOCS_DESKTOP_WIDTH_PX, height: DOCS_VIEWPORT_HEIGHT_PX })
 
-  await expect(panel).not.toBeVisible()
+  await expect(panel).toBeHidden()
 
   await expect(page.getByRole('navigation', { name: 'Primary', exact: true })).toBeVisible()
 })
@@ -248,7 +256,7 @@ test('tablet navigation switches to one desktop navigation at the breakpoint', a
 
   await page.setViewportSize({ width: DOCS_NAVIGATION_WIDTH_PX, height: DOCS_VIEWPORT_HEIGHT_PX })
 
-  await expect(page.getByRole('dialog', { name: 'Explore the docs.' })).not.toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Explore the docs.' })).toBeHidden()
 
   await expect(trigger).toBeHidden()
 
@@ -278,30 +286,29 @@ test('narrow and enlarged text layouts stay within the viewport', async ({ page 
 
       expect(overflow).toBeLessThanOrEqual(DOCS_LAYOUT_TOLERANCE_PX)
 
-      const contentBounds = await page.locator(
-        '.site-header-brand, .site-header-actions :is(a, button):visible, main h1, main [data-slot=button-link]:visible'
-      ).evaluateAll(elements => elements.map(element => ({
-        label: element.getAttribute('aria-label') ?? element.textContent,
-        left: element.getBoundingClientRect().left,
-        right: element.getBoundingClientRect().right
-      })))
+      const contentBounds = await page
+        .locator(
+          '.site-header-brand, .site-header-actions :is(a, button):visible, main h1, main [data-slot=button-link]:visible',
+        )
+        .evaluateAll(elements =>
+          elements.map(element => ({
+            label: element.getAttribute('aria-label') ?? element.textContent,
+            left: element.getBoundingClientRect().left,
+            right: element.getBoundingClientRect().right,
+          })),
+        )
 
       for (const bounds of contentBounds) {
-        expect(bounds.left, `${bounds.label} starts inside the viewport`).toBeGreaterThanOrEqual(-DOCS_LAYOUT_TOLERANCE_PX)
+        expect(bounds.left, `${bounds.label} starts inside the viewport`).toBeGreaterThanOrEqual(
+          -DOCS_LAYOUT_TOLERANCE_PX,
+        )
 
-        expect(bounds.right, `${bounds.label} ends inside the viewport`).toBeLessThanOrEqual(width + DOCS_LAYOUT_TOLERANCE_PX)
+        expect(bounds.right, `${bounds.label} ends inside the viewport`).toBeLessThanOrEqual(
+          width + DOCS_LAYOUT_TOLERANCE_PX,
+        )
       }
 
-      const captureDirectory = process.env.DOCS_CAPTURE_DIR
-
-      if (captureDirectory) {
-        await mkdir(captureDirectory, { recursive: true })
-
-        await page.screenshot({
-          path: join(captureDirectory, `enlarged-${route.replaceAll('/', '-').replace(/^-+/u, '') || 'home'}-${width}.png`),
-          fullPage: true
-        })
-      }
+      await captureScreenshot(page, `enlarged-${route.replaceAll('/', '-').replace(/^-+/u, '') || 'home'}-${width}.png`)
     }
   }
 })
@@ -309,7 +316,7 @@ test('narrow and enlarged text layouts stay within the viewport', async ({ page 
 test('content remains readable without JavaScript', async ({ browser }) => {
   const context = await browser.newContext({
     javaScriptEnabled: false,
-    viewport: { width: DOCS_MOBILE_WIDTH_PX, height: DOCS_VIEWPORT_HEIGHT_PX }
+    viewport: { width: DOCS_MOBILE_WIDTH_PX, height: DOCS_VIEWPORT_HEIGHT_PX },
   })
 
   const page = await context.newPage()
@@ -356,13 +363,9 @@ test('page navigation keeps directional links usable on desktop and mobile', asy
   const mobilePrevious = await previous.boundingBox()
   const mobileNext = await next.boundingBox()
 
-  expect(mobilePrevious).not.toBeNull()
-
-  expect(mobileNext).not.toBeNull()
-
-  if (mobilePrevious && mobileNext) {
-    expect(mobileNext.y).toBeGreaterThan(mobilePrevious.y + mobilePrevious.height)
-  }
+  assert.ok(mobilePrevious)
+  assert.ok(mobileNext)
+  expect(mobileNext.y).toBeGreaterThan(mobilePrevious.y + mobilePrevious.height)
 
   await next.focus()
 
@@ -374,7 +377,10 @@ test('page navigation keeps directional links usable on desktop and mobile', asy
 
   await expect(navigation.getByRole('link')).toHaveCount(1)
 
-  await expect(navigation.getByRole('link', { name: 'Next Installation' })).toHaveAttribute('href', '/docs/installation')
+  await expect(navigation.getByRole('link', { name: 'Next Installation' })).toHaveAttribute(
+    'href',
+    '/docs/installation',
+  )
 })
 
 test('wide reference tables can be scrolled with a keyboard', async ({ page }) => {
@@ -408,7 +414,13 @@ test('reduced motion keeps every revealed section immediately available', async 
 
   await expect(revealedSections.first()).toBeVisible()
 
-  expect(await revealedSections.evaluateAll(elements => elements.every(element => getComputedStyle(element).opacity === '1'))).toBe(true)
+  expect(
+    await revealedSections.evaluateAll(elements =>
+      elements.every(element => getComputedStyle(element).opacity === '1'),
+    ),
+  ).toBe(true)
 
-  expect(await page.evaluate(() => document.getAnimations().some(animation => animation.playState === 'running'))).toBe(false)
+  expect(await page.evaluate(() => document.getAnimations().some(animation => animation.playState === 'running'))).toBe(
+    false,
+  )
 })

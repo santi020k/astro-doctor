@@ -5,10 +5,7 @@ import { parseYAML } from 'confbox/yaml'
 import { globSync } from 'glob'
 import { intersects, major, valid, validRange } from 'semver'
 
-import {
-  DEFAULT_DIAGNOSTIC_COLUMN_NUMBER,
-  DEFAULT_DIAGNOSTIC_LINE_NUMBER
-} from '../constants.js'
+import { DEFAULT_DIAGNOSTIC_COLUMN_NUMBER, DEFAULT_DIAGNOSTIC_LINE_NUMBER } from '../constants.js'
 import { getProjectRuleMeta } from '../project-rules.js'
 import type { Diagnostic, ScanOptions, Severity } from '../types.js'
 import { maskCodeComments, maskCodeLiterals } from '../utils/mask-code-literals.js'
@@ -22,7 +19,7 @@ const ASTRO_CONFIG_FILE_NAMES = [
   'astro.config.js',
   'astro.config.cjs',
   'astro.config.mts',
-  'astro.config.cts'
+  'astro.config.cts',
 ]
 
 const CONTENT_CONFIG_FILE_NAMES = [
@@ -31,7 +28,7 @@ const CONTENT_CONFIG_FILE_NAMES = [
   'src/content.config.js',
   'src/content/config.ts',
   'src/content/config.mjs',
-  'src/content/config.js'
+  'src/content/config.js',
 ]
 
 const ASTRO_FETCH_ENTRYPOINT_EXTENSIONS = ['.ts', '.js', '.mjs', '.mts']
@@ -39,45 +36,40 @@ const DEFAULT_ASTRO_SOURCE_DIRECTORY = 'src'
 const DEFAULT_ASTRO_FETCH_FILE_NAME = 'fetch'
 
 const ASTRO_FETCH_ENTRYPOINT_FILE_NAMES = ASTRO_FETCH_ENTRYPOINT_EXTENSIONS.map(
-  extension => `${DEFAULT_ASTRO_SOURCE_DIRECTORY}/${DEFAULT_ASTRO_FETCH_FILE_NAME}${extension}`
+  extension => `${DEFAULT_ASTRO_SOURCE_DIRECTORY}/${DEFAULT_ASTRO_FETCH_FILE_NAME}${extension}`,
 )
 
 const ASTRO_7_EXPERIMENTAL_FLAG_MIGRATIONS = [
   {
     propertyName: 'advancedRouting',
-    message: 'Remove experimental.advancedRouting. Advanced routing is stable in Astro 7 and uses src/fetch.* or the top-level fetchFile option.'
+    message:
+      'Remove experimental.advancedRouting. Advanced routing is stable in Astro 7 and uses src/fetch.* or the top-level fetchFile option.',
   },
   {
     propertyName: 'cache',
-    message: 'Move experimental.cache to the top-level cache field for Astro 7.'
+    message: 'Move experimental.cache to the top-level cache field for Astro 7.',
   },
   {
     propertyName: 'logger',
-    message: 'Move experimental.logger to the top-level logger field for Astro 7.'
+    message: 'Move experimental.logger to the top-level logger field for Astro 7.',
   },
   {
     propertyName: 'queuedRendering',
-    message: 'Remove experimental.queuedRendering. Queued rendering is always enabled in Astro 7.'
+    message: 'Remove experimental.queuedRendering. Queued rendering is always enabled in Astro 7.',
   },
   {
     propertyName: 'routeRules',
-    message: 'Move experimental.routeRules to the top-level routeRules field for Astro 7.'
+    message: 'Move experimental.routeRules to the top-level routeRules field for Astro 7.',
   },
   {
     propertyName: 'rustCompiler',
-    message: 'Remove experimental.rustCompiler. The Rust compiler is the only compiler in Astro 7.'
-  }
+    message: 'Remove experimental.rustCompiler. The Rust compiler is the only compiler in Astro 7.',
+  },
 ]
 
 const PACKAGE_FILE_NAME = 'package.json'
 
-const COMPETING_LOCK_FILE_NAMES = [
-  'package-lock.json',
-  'npm-shrinkwrap.json',
-  'yarn.lock',
-  'bun.lock',
-  'bun.lockb'
-]
+const COMPETING_LOCK_FILE_NAMES = ['package-lock.json', 'npm-shrinkwrap.json', 'yarn.lock', 'bun.lock', 'bun.lockb']
 
 const ENV_EXAMPLE_FILE_NAME = '.env.example'
 const CONTENT_DIRECTORY_NAME = 'src/content'
@@ -94,7 +86,7 @@ const PROJECT_AUDIT_FILE_NAMES = [
   ...ASTRO_FETCH_ENTRYPOINT_FILE_NAMES,
   PACKAGE_FILE_NAME,
   ...COMPETING_LOCK_FILE_NAMES,
-  ENV_EXAMPLE_FILE_NAME
+  ENV_EXAMPLE_FILE_NAME,
 ]
 
 interface Location {
@@ -130,8 +122,10 @@ interface AstroPackageManifest {
   readonly version?: string
 }
 
-const isAstroPackageManifest = (value: unknown): value is AstroPackageManifest => typeof value === 'object' && value !== null
-const isUnknownRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
+const isAstroPackageManifest = (value: unknown): value is AstroPackageManifest =>
+  typeof value === 'object' && value !== null
+const isUnknownRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null
 
 const readPackageManifest = (filePath: string): AstroPackageManifest | undefined => {
   if (!existsSync(filePath)) return undefined
@@ -145,50 +139,44 @@ const readPackageManifest = (filePath: string): AstroPackageManifest | undefined
   }
 }
 
-const toProjectPath = (rootDirectory: string, filePath: string): string => (isAbsolute(filePath) ? relative(rootDirectory, filePath) : filePath).replaceAll('\\', '/')
+const toProjectPath = (rootDirectory: string, filePath: string): string =>
+  (isAbsolute(filePath) ? relative(rootDirectory, filePath) : filePath).replaceAll('\\', '/')
 
 export const isProjectAuditRelevantPath = (filePath: string): boolean => {
   const normalizedFilePath = filePath.replaceAll('\\', '/')
 
-  return ASTRO_FETCH_ENTRYPOINT_EXTENSIONS.some(
-    extension => normalizedFilePath.endsWith(extension)
-  ) || PROJECT_AUDIT_FILE_NAMES.some(
-    projectPath => normalizedFilePath === projectPath || normalizedFilePath.endsWith(`/${projectPath}`)
-  ) || normalizedFilePath.startsWith(`${CONTENT_DIRECTORY_NAME}/`) ||
-  normalizedFilePath.includes(`/${CONTENT_DIRECTORY_NAME}/`) ||
-  normalizedFilePath.startsWith(`${ACTIONS_DIRECTORY_NAME}/`) ||
-  normalizedFilePath.includes(`/${ACTIONS_DIRECTORY_NAME}/`)
+  return (
+    ASTRO_FETCH_ENTRYPOINT_EXTENSIONS.some(extension => normalizedFilePath.endsWith(extension)) ||
+    PROJECT_AUDIT_FILE_NAMES.some(
+      projectPath => normalizedFilePath === projectPath || normalizedFilePath.endsWith(`/${projectPath}`),
+    ) ||
+    normalizedFilePath.startsWith(`${CONTENT_DIRECTORY_NAME}/`) ||
+    normalizedFilePath.includes(`/${CONTENT_DIRECTORY_NAME}/`) ||
+    normalizedFilePath.startsWith(`${ACTIONS_DIRECTORY_NAME}/`) ||
+    normalizedFilePath.includes(`/${ACTIONS_DIRECTORY_NAME}/`)
+  )
 }
 
 const toAbsolutePath = (rootDirectory: string, projectPath: string): string => resolve(rootDirectory, projectPath)
 
 const getSelectedProjectPaths = (
   rootDirectory: string,
-  filePaths: readonly string[] | undefined
-): Set<string> | undefined => filePaths === undefined ?
-  undefined :
-  new Set(filePaths.map(filePath => toProjectPath(rootDirectory, filePath)))
+  filePaths: readonly string[] | undefined,
+): Set<string> | undefined =>
+  filePaths === undefined ? undefined : new Set(filePaths.map(filePath => toProjectPath(rootDirectory, filePath)))
 
-const isSelected = (
-  selectedProjectPaths: Set<string> | undefined,
-  projectPath: string
-): boolean => selectedProjectPaths === undefined || selectedProjectPaths.has(projectPath)
+const isSelected = (selectedProjectPaths: Set<string> | undefined, projectPath: string): boolean =>
+  selectedProjectPaths === undefined || selectedProjectPaths.has(projectPath)
 
-const isAnySelected = (
-  selectedProjectPaths: Set<string> | undefined,
-  projectPaths: readonly string[]
-): boolean => projectPaths.some(projectPath => isSelected(selectedProjectPaths, projectPath))
+const isAnySelected = (selectedProjectPaths: Set<string> | undefined, projectPaths: readonly string[]): boolean =>
+  projectPaths.some(projectPath => isSelected(selectedProjectPaths, projectPath))
 
-const isSelectedByPrefix = (
-  selectedProjectPaths: Set<string> | undefined,
-  projectPathPrefix: string
-): boolean => selectedProjectPaths === undefined ||
+const isSelectedByPrefix = (selectedProjectPaths: Set<string> | undefined, projectPathPrefix: string): boolean =>
+  selectedProjectPaths === undefined ||
   [...selectedProjectPaths].some(projectPath => projectPath.startsWith(projectPathPrefix))
 
-const findExistingProjectFile = (
-  rootDirectory: string,
-  projectPaths: readonly string[]
-): string | undefined => projectPaths.find(projectPath => existsSync(toAbsolutePath(rootDirectory, projectPath)))
+const findExistingProjectFile = (rootDirectory: string, projectPaths: readonly string[]): string | undefined =>
+  projectPaths.find(projectPath => existsSync(toAbsolutePath(rootDirectory, projectPath)))
 
 const readProjectFile = (rootDirectory: string, projectPath: string): string | undefined => {
   const filePath = toAbsolutePath(rootDirectory, projectPath)
@@ -196,32 +184,25 @@ const readProjectFile = (rootDirectory: string, projectPath: string): string | u
   return existsSync(filePath) ? readFileSync(filePath, 'utf8') : undefined
 }
 
-const matchesWorkspacePattern = (
-  workspaceDirectory: string,
-  projectDirectory: string,
-  pattern: string
-): boolean => globSync(pattern, { cwd: workspaceDirectory, absolute: true })
-  .some(matchedPath => resolve(matchedPath) === resolve(projectDirectory))
+const matchesWorkspacePattern = (workspaceDirectory: string, projectDirectory: string, pattern: string): boolean =>
+  globSync(pattern, { cwd: workspaceDirectory, absolute: true }).some(
+    matchedPath => resolve(matchedPath) === resolve(projectDirectory),
+  )
 
-const isPnpmWorkspaceProject = (
-  workspaceDirectory: string,
-  projectDirectory: string
-): boolean => {
+const isPnpmWorkspaceProject = (workspaceDirectory: string, projectDirectory: string): boolean => {
   if (resolve(workspaceDirectory) === resolve(projectDirectory)) return true
 
   const patterns = readPnpmWorkspacePatterns(workspaceDirectory)
   const includedPatterns = patterns.filter(pattern => !pattern.startsWith('!'))
 
-  const excludedPatterns = patterns
-    .filter(pattern => pattern.startsWith('!'))
-    .map(pattern => pattern.slice(1))
+  const excludedPatterns = patterns.filter(pattern => pattern.startsWith('!')).map(pattern => pattern.slice(1))
 
-  const isIncluded = includedPatterns.some(
-    pattern => matchesWorkspacePattern(workspaceDirectory, projectDirectory, pattern)
+  const isIncluded = includedPatterns.some(pattern =>
+    matchesWorkspacePattern(workspaceDirectory, projectDirectory, pattern),
   )
 
-  const isExcluded = excludedPatterns.some(
-    pattern => matchesWorkspacePattern(workspaceDirectory, projectDirectory, pattern)
+  const isExcluded = excludedPatterns.some(pattern =>
+    matchesWorkspacePattern(workspaceDirectory, projectDirectory, pattern),
   )
 
   return isIncluded && !isExcluded
@@ -245,34 +226,24 @@ const findPnpmWorkspaceDirectory = (projectDirectory: string): string | undefine
   }
 
   return existsSync(resolve(currentDirectory, 'pnpm-workspace.yaml')) &&
-    isPnpmWorkspaceProject(currentDirectory, projectDirectory) ?
-    currentDirectory :
-    undefined
+    isPnpmWorkspaceProject(currentDirectory, projectDirectory)
+    ? currentDirectory
+    : undefined
 }
 
-const getNamedCatalog = (
-  workspaceConfig: Record<string, unknown>,
-  catalogName: string
-): unknown => {
+const getNamedCatalog = (workspaceConfig: Record<string, unknown>, catalogName: string): unknown => {
   if (catalogName.length === 0) return workspaceConfig.catalog
 
-  return isUnknownRecord(workspaceConfig.catalogs) ?
-    workspaceConfig.catalogs[catalogName] :
-    undefined
+  return isUnknownRecord(workspaceConfig.catalogs) ? workspaceConfig.catalogs[catalogName] : undefined
 }
 
-const getCatalogAstroVersion = (
-  rootDirectory: string,
-  catalogReference: string
-): string | undefined => {
+const getCatalogAstroVersion = (rootDirectory: string, catalogReference: string): string | undefined => {
   const workspaceDirectory = findPnpmWorkspaceDirectory(rootDirectory)
 
   if (workspaceDirectory === undefined) return undefined
 
   try {
-    const workspaceConfig: unknown = parseYAML(
-      readFileSync(resolve(workspaceDirectory, 'pnpm-workspace.yaml'), 'utf8')
-    )
+    const workspaceConfig: unknown = parseYAML(readFileSync(resolve(workspaceDirectory, 'pnpm-workspace.yaml'), 'utf8'))
 
     if (!isUnknownRecord(workspaceConfig)) return undefined
 
@@ -291,16 +262,15 @@ const getCatalogAstroVersion = (
 
 const getDeclaredAstroVersion = (
   rootDirectory: string,
-  projectManifest: AstroPackageManifest | undefined
+  projectManifest: AstroPackageManifest | undefined,
 ): string | undefined => {
-  const declaredVersion = projectManifest?.dependencies?.astro ??
-    projectManifest?.devDependencies?.astro
+  const declaredVersion = projectManifest?.dependencies?.astro ?? projectManifest?.devDependencies?.astro
 
   if (typeof declaredVersion !== 'string') return undefined
 
-  return declaredVersion.startsWith('catalog:') ?
-    getCatalogAstroVersion(rootDirectory, declaredVersion) :
-    declaredVersion
+  return declaredVersion.startsWith('catalog:')
+    ? getCatalogAstroVersion(rootDirectory, declaredVersion)
+    : declaredVersion
 }
 
 const supportsAstro7 = (version: string | undefined): boolean => {
@@ -316,17 +286,13 @@ const supportsAstro7 = (version: string | undefined): boolean => {
 }
 
 const isAstro7Project = (rootDirectory: string): boolean => {
-  const installedManifest = readPackageManifest(
-    resolve(rootDirectory, 'node_modules/astro/package.json')
-  )
+  const installedManifest = readPackageManifest(resolve(rootDirectory, 'node_modules/astro/package.json'))
 
   if (installedManifest?.version !== undefined) {
     return supportsAstro7(installedManifest.version)
   }
 
-  const projectManifest = readPackageManifest(
-    resolve(rootDirectory, PACKAGE_FILE_NAME)
-  )
+  const projectManifest = readPackageManifest(resolve(rootDirectory, PACKAGE_FILE_NAME))
 
   return supportsAstro7(getDeclaredAstroVersion(rootDirectory, projectManifest))
 }
@@ -337,7 +303,7 @@ const getLocation = (content: string, searchText: string): Location => {
   if (matchIndex === -1) {
     return {
       line: DEFAULT_DIAGNOSTIC_LINE_NUMBER,
-      column: DEFAULT_DIAGNOSTIC_COLUMN_NUMBER
+      column: DEFAULT_DIAGNOSTIC_COLUMN_NUMBER,
     }
   }
 
@@ -347,7 +313,7 @@ const getLocation = (content: string, searchText: string): Location => {
 
   return {
     line: lines.length,
-    column: lastLine.length + DEFAULT_DIAGNOSTIC_COLUMN_NUMBER
+    column: lastLine.length + DEFAULT_DIAGNOSTIC_COLUMN_NUMBER,
   }
 }
 
@@ -355,7 +321,7 @@ const getLocationAtIndex = (content: string, matchIndex: number): Location => {
   if (matchIndex < 0) {
     return {
       line: DEFAULT_DIAGNOSTIC_LINE_NUMBER,
-      column: DEFAULT_DIAGNOSTIC_COLUMN_NUMBER
+      column: DEFAULT_DIAGNOSTIC_COLUMN_NUMBER,
     }
   }
 
@@ -365,23 +331,16 @@ const getLocationAtIndex = (content: string, matchIndex: number): Location => {
 
   return {
     line: lines.length,
-    column: lastLine.length + DEFAULT_DIAGNOSTIC_COLUMN_NUMBER
+    column: lastLine.length + DEFAULT_DIAGNOSTIC_COLUMN_NUMBER,
   }
 }
 
-const findObjectRange = (
-  maskedContent: string,
-  openingIndex: number
-): ObjectRange | undefined => {
+const findObjectRange = (maskedContent: string, openingIndex: number): ObjectRange | undefined => {
   if (maskedContent[openingIndex] !== '{') return undefined
 
   let objectDepth = 0
 
-  for (
-    let characterIndex = openingIndex;
-    characterIndex < maskedContent.length;
-    characterIndex += 1
-  ) {
+  for (let characterIndex = openingIndex; characterIndex < maskedContent.length; characterIndex += 1) {
     const character = maskedContent[characterIndex]
 
     if (character === '{') objectDepth += 1
@@ -393,7 +352,7 @@ const findObjectRange = (
     if (objectDepth === 0) {
       return {
         openingIndex,
-        closingIndex: characterIndex
+        closingIndex: characterIndex,
       }
     }
   }
@@ -421,11 +380,11 @@ const findTopLevelPropertyIndex = (
   maskedContent: string,
   objectRange: ObjectRange,
   propertyName: string,
-  sourceContent = maskedContent
+  sourceContent = maskedContent,
 ): number | undefined => {
   const propertyPattern = new RegExp(
     `^(?:(?:${propertyName}|['"]${propertyName}['"])\\s*:|${propertyName}(?=\\s*[,}]))`,
-    'u'
+    'u',
   )
 
   const propertySearchContent = maskCodeComments(sourceContent)
@@ -452,9 +411,7 @@ const findTopLevelPropertyIndex = (
 
     if (objectDepth !== 1) continue
 
-    const previousCharacterIndex = findPreviousNonWhitespaceIndex(
-      maskedContent, characterIndex - 1
-    )
+    const previousCharacterIndex = findPreviousNonWhitespaceIndex(maskedContent, characterIndex - 1)
 
     const previousCharacter = maskedContent[previousCharacterIndex] ?? ''
 
@@ -473,15 +430,10 @@ const hasTopLevelProperty = (
   maskedContent: string,
   objectRange: ObjectRange,
   propertyName: string,
-  sourceContent = maskedContent
-): boolean => findTopLevelPropertyIndex(
-  maskedContent, objectRange, propertyName, sourceContent
-) !== undefined
+  sourceContent = maskedContent,
+): boolean => findTopLevelPropertyIndex(maskedContent, objectRange, propertyName, sourceContent) !== undefined
 
-const hasTopLevelSpread = (
-  maskedContent: string,
-  objectRange: ObjectRange
-): boolean => {
+const hasTopLevelSpread = (maskedContent: string, objectRange: ObjectRange): boolean => {
   let objectDepth = 1
 
   for (
@@ -515,7 +467,7 @@ const findTopLevelObjectProperty = (
   maskedContent: string,
   objectRange: ObjectRange,
   propertyName: string,
-  sourceContent = maskedContent
+  sourceContent = maskedContent,
 ): ObjectRange | undefined => {
   const propertySearchContent = maskCodeComments(sourceContent)
   let objectDepth = 1
@@ -543,9 +495,7 @@ const findTopLevelObjectProperty = (
 
     const previousCharacter = maskedContent[characterIndex - 1] ?? ''
 
-    const propertyPattern = new RegExp(
-      `^(?:${propertyName}|['"]${propertyName}['"])\\s*:\\s*\\{`, 'u'
-    )
+    const propertyPattern = new RegExp(`^(?:${propertyName}|['"]${propertyName}['"])\\s*:\\s*\\{`, 'u')
 
     const propertyMatch = propertyPattern.exec(propertySearchContent.slice(characterIndex))
 
@@ -561,18 +511,13 @@ const findTopLevelObjectProperty = (
   return undefined
 }
 
-const getAstroConfigRootObjectRange = (
-  maskedContent: string
-): ObjectRange | undefined => {
+const getAstroConfigRootObjectRange = (maskedContent: string): ObjectRange | undefined => {
   const defineConfigMatch = /(?:^|[;\r\n}])\s*export\s+default\s+defineConfig\s*\(/u.exec(maskedContent)
 
   if (defineConfigMatch?.index !== undefined) {
-    const defineConfigOpeningIndex =
-      defineConfigMatch.index + defineConfigMatch[0].lastIndexOf('(')
+    const defineConfigOpeningIndex = defineConfigMatch.index + defineConfigMatch[0].lastIndexOf('(')
 
-    const rootOpeningIndex = findNextNonWhitespaceIndex(
-      maskedContent, defineConfigOpeningIndex + 1
-    )
+    const rootOpeningIndex = findNextNonWhitespaceIndex(maskedContent, defineConfigOpeningIndex + 1)
 
     return findObjectRange(maskedContent, rootOpeningIndex)
   }
@@ -582,35 +527,30 @@ const getAstroConfigRootObjectRange = (
   if (plainObjectMatch?.index === undefined) return undefined
 
   const rootOpeningIndex = findNextNonWhitespaceIndex(
-    maskedContent, plainObjectMatch.index + plainObjectMatch[0].length
+    maskedContent,
+    plainObjectMatch.index + plainObjectMatch[0].length,
   )
 
   const directObjectRange = findObjectRange(maskedContent, rootOpeningIndex)
 
   if (directObjectRange !== undefined) return directObjectRange
 
-  const exportedIdentifier = /^[A-Za-z_$][\w$]*/u.exec(
-    maskedContent.slice(rootOpeningIndex)
-  )?.[0]
+  const exportedIdentifier = /^[A-Za-z_$][\w$]*/u.exec(maskedContent.slice(rootOpeningIndex))?.[0]
 
   if (exportedIdentifier === undefined) return undefined
 
-  const escapedIdentifier = exportedIdentifier.replace(
-    /[.*+?^${}()|[\]\\]/gu, '\\$&'
-  )
+  const escapedIdentifier = exportedIdentifier.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
 
   const bindingPattern = new RegExp(
     `\\b(?:const|let|var)\\s+${escapedIdentifier}\\s*=\\s*(?:defineConfig\\s*\\(\\s*)?`,
-    'u'
+    'u',
   )
 
   const bindingMatch = bindingPattern.exec(maskedContent)
 
   if (bindingMatch?.index === undefined) return undefined
 
-  const bindingValueIndex = findNextNonWhitespaceIndex(
-    maskedContent, bindingMatch.index + bindingMatch[0].length
-  )
+  const bindingValueIndex = findNextNonWhitespaceIndex(maskedContent, bindingMatch.index + bindingMatch[0].length)
 
   return findObjectRange(maskedContent, bindingValueIndex)
 }
@@ -619,11 +559,9 @@ const getStaticConfigProperty = (
   configContent: string,
   maskedContent: string,
   rootObjectRange: ObjectRange,
-  propertyName: string
+  propertyName: string,
 ): StaticConfigProperty | undefined => {
-  const propertyIndex = findTopLevelPropertyIndex(
-    maskedContent, rootObjectRange, propertyName, configContent
-  )
+  const propertyIndex = findTopLevelPropertyIndex(maskedContent, rootObjectRange, propertyName, configContent)
 
   if (propertyIndex === undefined) return undefined
 
@@ -633,15 +571,11 @@ const getStaticConfigProperty = (
 
   if (nullPropertyPattern.test(propertyContent)) return { value: null }
 
-  const stringPropertyPattern = new RegExp(
-    `^${propertyPrefix}\\s*:\\s*(['"])([^'"\\r\\n]*)\\1`, 'u'
-  )
+  const stringPropertyPattern = new RegExp(`^${propertyPrefix}\\s*:\\s*(['"])([^'"\\r\\n]*)\\1`, 'u')
 
   const stringPropertyMatch = stringPropertyPattern.exec(propertyContent)
 
-  return stringPropertyMatch?.[2] === undefined ?
-    undefined :
-    { value: stringPropertyMatch[2] }
+  return stringPropertyMatch?.[2] === undefined ? undefined : { value: stringPropertyMatch[2] }
 }
 
 const getEffectiveStaticConfigValue = (
@@ -649,23 +583,16 @@ const getEffectiveStaticConfigValue = (
   maskedContent: string,
   rootObjectRange: ObjectRange,
   propertyName: string,
-  defaultValue: string
+  defaultValue: string,
 ): string | null | undefined => {
   if (hasTopLevelSpread(maskedContent, rootObjectRange)) return undefined
 
-  return hasTopLevelProperty(
-    maskedContent, rootObjectRange, propertyName, configContent
-  ) ?
-    getStaticConfigProperty(
-      configContent, maskedContent, rootObjectRange, propertyName
-    )?.value :
-    defaultValue
+  return hasTopLevelProperty(maskedContent, rootObjectRange, propertyName, configContent)
+    ? getStaticConfigProperty(configContent, maskedContent, rootObjectRange, propertyName)?.value
+    : defaultValue
 }
 
-const getEffectiveSeverity = (
-  ruleId: string,
-  rules: ScanOptions['rules']
-): Severity | undefined => {
+const getEffectiveSeverity = (ruleId: string, rules: ScanOptions['rules']): Severity | undefined => {
   const ruleOverride = rules?.[ruleId]
 
   if (ruleOverride === 'off') return undefined
@@ -687,8 +614,8 @@ const createDiagnostic = (
   message: string,
   location: Location = {
     line: DEFAULT_DIAGNOSTIC_LINE_NUMBER,
-    column: DEFAULT_DIAGNOSTIC_COLUMN_NUMBER
-  }
+    column: DEFAULT_DIAGNOSTIC_COLUMN_NUMBER,
+  },
 ): Diagnostic | undefined => {
   const projectRuleMeta = getProjectRuleMeta(ruleId)
   const severity = getEffectiveSeverity(ruleId, rules)
@@ -702,41 +629,36 @@ const createDiagnostic = (
     filePath: toAbsolutePath(rootDirectory, projectPath),
     line: location.line,
     column: location.column,
-    category: projectRuleMeta.category
+    category: projectRuleMeta.category,
   }
 }
 
-const pushDiagnostic = (
-  diagnostics: Diagnostic[],
-  diagnostic: Diagnostic | undefined
-): void => {
+const pushDiagnostic = (diagnostics: Diagnostic[], diagnostic: Diagnostic | undefined): void => {
   if (diagnostic !== undefined) diagnostics.push(diagnostic)
 }
 
-const isPackageManagerAuditSelected = (
-  selectedProjectPaths: Set<string> | undefined
-): boolean => isSelected(selectedProjectPaths, PACKAGE_FILE_NAME) ||
+const isPackageManagerAuditSelected = (selectedProjectPaths: Set<string> | undefined): boolean =>
+  isSelected(selectedProjectPaths, PACKAGE_FILE_NAME) ||
   COMPETING_LOCK_FILE_NAMES.some(lockFileName => isSelected(selectedProjectPaths, lockFileName))
 
 const getPackageManagerContent = (
   packageJsonContent: string,
-  workspaceDirectory: string | undefined
+  workspaceDirectory: string | undefined,
 ): string | undefined => {
   if (packageJsonContent.includes('"packageManager"')) return packageJsonContent
 
   return workspaceDirectory === undefined ? undefined : readProjectFile(workspaceDirectory, PACKAGE_FILE_NAME)
 }
 
-const hasCompetingLockFile = (
-  directories: ReadonlySet<string>
-): boolean => [...directories].some(directory => COMPETING_LOCK_FILE_NAMES.some(
-  lockFileName => existsSync(toAbsolutePath(directory, lockFileName))
-))
+const hasCompetingLockFile = (directories: ReadonlySet<string>): boolean =>
+  [...directories].some(directory =>
+    COMPETING_LOCK_FILE_NAMES.some(lockFileName => existsSync(toAbsolutePath(directory, lockFileName))),
+  )
 
 const auditPackageManager = (
   options: ProjectAuditOptions,
   selectedProjectPaths: Set<string> | undefined,
-  diagnostics: Diagnostic[]
+  diagnostics: Diagnostic[],
 ): void => {
   if (!isPackageManagerAuditSelected(selectedProjectPaths)) return
 
@@ -746,31 +668,35 @@ const auditPackageManager = (
 
   const workspaceDirectory = findPnpmWorkspaceDirectory(options.directory)
 
-  const packageManagerContent = getPackageManagerContent(
-    packageJsonContent, workspaceDirectory
-  )
+  const packageManagerContent = getPackageManagerContent(packageJsonContent, workspaceDirectory)
 
   const auditedDirectories = new Set([
     options.directory,
-    ...(workspaceDirectory === undefined ? [] : [workspaceDirectory])
+    ...(workspaceDirectory === undefined ? [] : [workspaceDirectory]),
   ])
 
-  const usesPnpm = packageManagerContent?.includes('"packageManager"') === true &&
-    packageManagerContent.includes('"pnpm@')
+  const usesPnpm =
+    packageManagerContent?.includes('"packageManager"') === true && packageManagerContent.includes('"pnpm@')
 
   if (usesPnpm && !hasCompetingLockFile(auditedDirectories)) return
 
   pushDiagnostic(
-    diagnostics, createDiagnostic(
-      options.directory, options.rules, 'astro-doctor/prefer-pnpm', PACKAGE_FILE_NAME, 'Use pnpm consistently: declare it in packageManager at the package or workspace root and remove competing npm, Yarn, or Bun lockfiles.', getLocation(packageJsonContent, '"packageManager"')
-    )
+    diagnostics,
+    createDiagnostic(
+      options.directory,
+      options.rules,
+      'astro-doctor/prefer-pnpm',
+      PACKAGE_FILE_NAME,
+      'Use pnpm consistently: declare it in packageManager at the package or workspace root and remove competing npm, Yarn, or Bun lockfiles.',
+      getLocation(packageJsonContent, '"packageManager"'),
+    ),
   )
 }
 
 const auditAstroSecurityConfig = (
   options: ProjectAuditOptions,
   selectedProjectPaths: Set<string> | undefined,
-  diagnostics: Diagnostic[]
+  diagnostics: Diagnostic[],
 ): void => {
   const astroConfigProjectPath = findExistingProjectFile(options.directory, ASTRO_CONFIG_FILE_NAMES)
 
@@ -784,17 +710,29 @@ const auditAstroSecurityConfig = (
 
   if (/checkOrigin\s*:\s*false/u.test(astroConfigContent)) {
     pushDiagnostic(
-      diagnostics, createDiagnostic(
-        options.directory, options.rules, 'astro-doctor/no-disabled-origin-check', astroConfigProjectPath, 'Do not disable Astro security.checkOrigin unless you have a specific CSRF mitigation in place.', getLocation(astroConfigContent, 'checkOrigin')
-      )
+      diagnostics,
+      createDiagnostic(
+        options.directory,
+        options.rules,
+        'astro-doctor/no-disabled-origin-check',
+        astroConfigProjectPath,
+        'Do not disable Astro security.checkOrigin unless you have a specific CSRF mitigation in place.',
+        getLocation(astroConfigContent, 'checkOrigin'),
+      ),
     )
   }
 
   if (/allowedDomains\s*:\s*\[\s*\{\s*\}\s*\]/u.test(astroConfigContent)) {
     pushDiagnostic(
-      diagnostics, createDiagnostic(
-        options.directory, options.rules, 'astro-doctor/no-open-allowed-domains', astroConfigProjectPath, 'Avoid security.allowedDomains: [{}]. Configure explicit trusted host patterns instead.', getLocation(astroConfigContent, 'allowedDomains')
-      )
+      diagnostics,
+      createDiagnostic(
+        options.directory,
+        options.rules,
+        'astro-doctor/no-open-allowed-domains',
+        astroConfigProjectPath,
+        'Avoid security.allowedDomains: [{}]. Configure explicit trusted host patterns instead.',
+        getLocation(astroConfigContent, 'allowedDomains'),
+      ),
     )
   }
 }
@@ -802,7 +740,7 @@ const auditAstroSecurityConfig = (
 const auditAstro7ExperimentalFlags = (
   options: ProjectAuditOptions,
   selectedProjectPaths: Set<string> | undefined,
-  diagnostics: Diagnostic[]
+  diagnostics: Diagnostic[],
 ): void => {
   if (!isAstro7Project(options.directory)) return
 
@@ -825,22 +763,34 @@ const auditAstro7ExperimentalFlags = (
   if (rootObjectRange === undefined) return
 
   const experimentalObjectRange = findTopLevelObjectProperty(
-    maskedContent, rootObjectRange, 'experimental', astroConfigContent
+    maskedContent,
+    rootObjectRange,
+    'experimental',
+    astroConfigContent,
   )
 
   if (experimentalObjectRange === undefined) return
 
   for (const migration of ASTRO_7_EXPERIMENTAL_FLAG_MIGRATIONS) {
     const propertyIndex = findTopLevelPropertyIndex(
-      maskedContent, experimentalObjectRange, migration.propertyName, astroConfigContent
+      maskedContent,
+      experimentalObjectRange,
+      migration.propertyName,
+      astroConfigContent,
     )
 
     if (propertyIndex === undefined) continue
 
     pushDiagnostic(
-      diagnostics, createDiagnostic(
-        options.directory, options.rules, 'astro-doctor/no-legacy-astro-7-experimental-flags', astroConfigProjectPath, migration.message, getLocationAtIndex(astroConfigContent, propertyIndex)
-      )
+      diagnostics,
+      createDiagnostic(
+        options.directory,
+        options.rules,
+        'astro-doctor/no-legacy-astro-7-experimental-flags',
+        astroConfigProjectPath,
+        migration.message,
+        getLocationAtIndex(astroConfigContent, propertyIndex),
+      ),
     )
   }
 }
@@ -852,20 +802,20 @@ const hasDefaultExport = (maskedContent: string): boolean => {
 
   const namedExportPattern = /(?:^|[;\r\n}])\s*export\s*(?!type\b)\{([^}]*)\}/gu
 
-  return [...maskedContent.matchAll(namedExportPattern)].some(namedExportMatch => (namedExportMatch[1] ?? '').split(',').some(exportSpecifier => {
-    const normalizedSpecifier = exportSpecifier.trim()
+  return [...maskedContent.matchAll(namedExportPattern)].some(namedExportMatch =>
+    (namedExportMatch[1] ?? '').split(',').some(exportSpecifier => {
+      const normalizedSpecifier = exportSpecifier.trim()
 
-    const isInlineTypeOnlyExport =
-      /^type\s+[A-Za-z_$][\w$]*\s+as\s+default\b/u.test(normalizedSpecifier)
+      const isInlineTypeOnlyExport = /^type\s+[A-Za-z_$][\w$]*\s+as\s+default\b/u.test(normalizedSpecifier)
 
-    return !isInlineTypeOnlyExport &&
-      /^(?:default\b|[A-Za-z_$][\w$]*\s+as\s+default\b)/u.test(normalizedSpecifier)
-  }))
+      return !isInlineTypeOnlyExport && /^(?:default\b|[A-Za-z_$][\w$]*\s+as\s+default\b)/u.test(normalizedSpecifier)
+    }),
+  )
 }
 
 const getFetchEntrypointProjectPaths = (
   rootDirectory: string,
-  astroConfigProjectPath: string | undefined
+  astroConfigProjectPath: string | undefined,
 ): string[] | undefined => {
   if (astroConfigProjectPath === undefined) return [...ASTRO_FETCH_ENTRYPOINT_FILE_NAMES]
 
@@ -883,7 +833,7 @@ const getFetchEntrypointProjectPaths = (
     maskedConfigContent,
     rootObjectRange,
     'srcDir',
-    DEFAULT_ASTRO_SOURCE_DIRECTORY
+    DEFAULT_ASTRO_SOURCE_DIRECTORY,
   )
 
   if (sourceDirectory === undefined || sourceDirectory === null) return undefined
@@ -893,7 +843,7 @@ const getFetchEntrypointProjectPaths = (
     maskedConfigContent,
     rootObjectRange,
     'fetchFile',
-    DEFAULT_ASTRO_FETCH_FILE_NAME
+    DEFAULT_ASTRO_FETCH_FILE_NAME,
   )
 
   if (fetchFileName === undefined) return undefined
@@ -903,31 +853,25 @@ const getFetchEntrypointProjectPaths = (
   const fetchEntrypointPath = resolve(rootDirectory, sourceDirectory, fetchFileName)
   const fetchEntrypointBaseProjectPath = toProjectPath(rootDirectory, fetchEntrypointPath)
 
-  return extname(fetchFileName).length > 0 ?
-    [fetchEntrypointBaseProjectPath] :
-    ASTRO_FETCH_ENTRYPOINT_EXTENSIONS.map(
-      extension => `${fetchEntrypointBaseProjectPath}${extension}`
-    )
+  return extname(fetchFileName).length > 0
+    ? [fetchEntrypointBaseProjectPath]
+    : ASTRO_FETCH_ENTRYPOINT_EXTENSIONS.map(extension => `${fetchEntrypointBaseProjectPath}${extension}`)
 }
 
 const auditFetchEntrypoint = (
   options: ProjectAuditOptions,
   selectedProjectPaths: Set<string> | undefined,
-  diagnostics: Diagnostic[]
+  diagnostics: Diagnostic[],
 ): void => {
   if (!isAstro7Project(options.directory)) return
 
   const astroConfigProjectPath = findExistingProjectFile(options.directory, ASTRO_CONFIG_FILE_NAMES)
 
-  const fetchEntrypointProjectPaths = getFetchEntrypointProjectPaths(
-    options.directory, astroConfigProjectPath
-  )
+  const fetchEntrypointProjectPaths = getFetchEntrypointProjectPaths(options.directory, astroConfigProjectPath)
 
   if (fetchEntrypointProjectPaths === undefined) return
 
-  const fetchEntrypointProjectPath = findExistingProjectFile(
-    options.directory, fetchEntrypointProjectPaths
-  )
+  const fetchEntrypointProjectPath = findExistingProjectFile(options.directory, fetchEntrypointProjectPaths)
 
   if (fetchEntrypointProjectPath === undefined) return
 
@@ -937,27 +881,27 @@ const auditFetchEntrypoint = (
 
   if (!isAnySelected(selectedProjectPaths, selectableProjectPaths)) return
 
-  const fetchEntrypointContent = readProjectFile(
-    options.directory, fetchEntrypointProjectPath
-  )
+  const fetchEntrypointContent = readProjectFile(options.directory, fetchEntrypointProjectPath)
 
-  if (
-    fetchEntrypointContent === undefined ||
-    hasDefaultExport(maskCodeLiterals(fetchEntrypointContent))
-  ) {
+  if (fetchEntrypointContent === undefined || hasDefaultExport(maskCodeLiterals(fetchEntrypointContent))) {
     return
   }
 
   pushDiagnostic(
-    diagnostics, createDiagnostic(
-      options.directory, options.rules, 'astro-doctor/require-fetch-default-export', fetchEntrypointProjectPath, 'Astro 7 reserves src/fetch.* for advanced routing. Default-export a Fetchable handler, configure a different fetchFile, or set fetchFile to null if this is a utility module.'
-    )
+    diagnostics,
+    createDiagnostic(
+      options.directory,
+      options.rules,
+      'astro-doctor/require-fetch-default-export',
+      fetchEntrypointProjectPath,
+      'Astro 7 reserves src/fetch.* for advanced routing. Default-export a Fetchable handler, configure a different fetchFile, or set fetchFile to null if this is a utility module.',
+    ),
   )
 }
 
 const findInsecureCookieProperties = (
   maskedContent: string,
-  cookieObjectRange: ObjectRange
+  cookieObjectRange: ObjectRange,
 ): InsecureCookieProperty[] => {
   const insecureProperties: InsecureCookieProperty[] = []
   let objectDepth = 1
@@ -987,14 +931,13 @@ const findInsecureCookieProperties = (
 
     if (/[A-Za-z0-9_$]/u.test(previousCharacter)) continue
 
-    const insecurePropertyMatch =
-      /^(secure|httpOnly|sameSite)\s*:\s*false\b/u.exec(maskedContent.slice(characterIndex))
+    const insecurePropertyMatch = /^(secure|httpOnly|sameSite)\s*:\s*false\b/u.exec(maskedContent.slice(characterIndex))
 
     if (insecurePropertyMatch === null) continue
 
     insecureProperties.push({
       propertyName: insecurePropertyMatch[1] ?? '',
-      index: characterIndex
+      index: characterIndex,
     })
 
     characterIndex += insecurePropertyMatch[0].length - 1
@@ -1006,7 +949,7 @@ const findInsecureCookieProperties = (
 const auditSessionCookie = (
   options: ProjectAuditOptions,
   selectedProjectPaths: Set<string> | undefined,
-  diagnostics: Diagnostic[]
+  diagnostics: Diagnostic[],
 ): void => {
   const astroConfigProjectPath = findExistingProjectFile(options.directory, ASTRO_CONFIG_FILE_NAMES)
 
@@ -1033,45 +976,50 @@ const auditSessionCookie = (
 
   for (const insecureProperty of findInsecureCookieProperties(maskedContent, cookieObjectRange)) {
     pushDiagnostic(
-      diagnostics, createDiagnostic(
-        options.directory, options.rules, 'astro-doctor/no-insecure-session-cookie', astroConfigProjectPath, `Do not set session.cookie.${insecureProperty.propertyName} to false. Keep Astro's secure session cookie defaults.`, getLocationAtIndex(astroConfigContent, insecureProperty.index)
-      )
+      diagnostics,
+      createDiagnostic(
+        options.directory,
+        options.rules,
+        'astro-doctor/no-insecure-session-cookie',
+        astroConfigProjectPath,
+        `Do not set session.cookie.${insecureProperty.propertyName} to false. Keep Astro's secure session cookie defaults.`,
+        getLocationAtIndex(astroConfigContent, insecureProperty.index),
+      ),
     )
   }
 }
 
 const getActionProjectPaths = (
   options: ProjectAuditOptions,
-  selectedProjectPaths: Set<string> | undefined
+  selectedProjectPaths: Set<string> | undefined,
 ): string[] => {
   if (selectedProjectPaths !== undefined) {
     return [...selectedProjectPaths]
-      .filter(projectPath => (
-        projectPath.startsWith(`${ACTIONS_DIRECTORY_NAME}/`) &&
-        /\.(?:[cm]?[jt]s)$/u.test(projectPath) &&
-        existsSync(toAbsolutePath(options.directory, projectPath))
-      ))
+      .filter(
+        projectPath =>
+          projectPath.startsWith(`${ACTIONS_DIRECTORY_NAME}/`) &&
+          /\.(?:[cm]?[jt]s)$/u.test(projectPath) &&
+          existsSync(toAbsolutePath(options.directory, projectPath)),
+      )
       .sort()
   }
 
   return globSync(ACTION_FILE_GLOB, {
     cwd: options.directory,
-    ignore: buildIgnorePatterns(options.ignore)
+    ignore: buildIgnorePatterns(options.ignore),
   }).sort()
 }
 
 const getDefineActionIdentifiers = (actionFileContent: string): string[] => {
   const defineActionIdentifiers: string[] = []
 
-  const defineActionImportPattern =
-    /import\s*\{([^}]*)\}\s*from\s*(['"])astro:actions\2/gu
+  const defineActionImportPattern = /import\s*\{([^}]*)\}\s*from\s*(['"])astro:actions\2/gu
 
   for (const importMatch of actionFileContent.matchAll(defineActionImportPattern)) {
     const importedNames = importMatch[1] ?? ''
 
     for (const importedName of importedNames.split(',')) {
-      const defineActionImportMatch =
-        /^\s*defineAction(?:\s+as\s+([A-Za-z_$][\w$]*))?\s*$/u.exec(importedName)
+      const defineActionImportMatch = /^\s*defineAction(?:\s+as\s+([A-Za-z_$][\w$]*))?\s*$/u.exec(importedName)
 
       if (defineActionImportMatch !== null) {
         defineActionIdentifiers.push(defineActionImportMatch[1] ?? 'defineAction')
@@ -1085,13 +1033,11 @@ const getDefineActionIdentifiers = (actionFileContent: string): string[] => {
 const actionConsumesUncheckedInput = (
   actionFileContent: string,
   maskedContent: string,
-  actionObjectRange: ObjectRange
+  actionObjectRange: ObjectRange,
 ): boolean => {
   if (hasTopLevelProperty(maskedContent, actionObjectRange, 'input')) return false
 
-  const acceptPropertyIndex = findTopLevelPropertyIndex(
-    maskedContent, actionObjectRange, 'accept'
-  )
+  const acceptPropertyIndex = findTopLevelPropertyIndex(maskedContent, actionObjectRange, 'accept')
 
   if (
     acceptPropertyIndex !== undefined &&
@@ -1100,15 +1046,11 @@ const actionConsumesUncheckedInput = (
     return false
   }
 
-  const handlerPropertyIndex = findTopLevelPropertyIndex(
-    maskedContent, actionObjectRange, 'handler'
-  )
+  const handlerPropertyIndex = findTopLevelPropertyIndex(maskedContent, actionObjectRange, 'handler')
 
   if (handlerPropertyIndex === undefined) return false
 
-  const handlerContent = actionFileContent.slice(
-    handlerPropertyIndex, actionObjectRange.closingIndex
-  )
+  const handlerContent = actionFileContent.slice(handlerPropertyIndex, actionObjectRange.closingIndex)
 
   const handlerInputMatch =
     /^handler\s*:\s*(?:async\s+)?(?:function\s*)?\(\s*([^,\s)]*)/u.exec(handlerContent) ??
@@ -1126,9 +1068,7 @@ const getActionWithoutInputIndices = (actionFileContent: string): number[] => {
 
   if (defineActionIdentifiers.length === 0) return missingInputIndices
 
-  const defineActionPattern = new RegExp(
-    `\\b(?:${defineActionIdentifiers.join('|')})\\s*\\(`, 'gu'
-  )
+  const defineActionPattern = new RegExp(`\\b(?:${defineActionIdentifiers.join('|')})\\s*\\(`, 'gu')
 
   for (const defineActionMatch of maskedContent.matchAll(defineActionPattern)) {
     const callOpeningIndex = defineActionMatch.index + defineActionMatch[0].lastIndexOf('(')
@@ -1149,7 +1089,7 @@ const getActionWithoutInputIndices = (actionFileContent: string): number[] => {
 const auditActionInputSchemas = (
   options: ProjectAuditOptions,
   selectedProjectPaths: Set<string> | undefined,
-  diagnostics: Diagnostic[]
+  diagnostics: Diagnostic[],
 ): void => {
   for (const actionProjectPath of getActionProjectPaths(options, selectedProjectPaths)) {
     const actionFileContent = readProjectFile(options.directory, actionProjectPath)
@@ -1158,72 +1098,81 @@ const auditActionInputSchemas = (
 
     for (const actionIndex of getActionWithoutInputIndices(actionFileContent)) {
       pushDiagnostic(
-        diagnostics, createDiagnostic(
-          options.directory, options.rules, 'astro-doctor/require-action-input-schema', actionProjectPath, 'Add an input schema to this action so untrusted input is validated before the handler runs.', getLocationAtIndex(actionFileContent, actionIndex)
-        )
+        diagnostics,
+        createDiagnostic(
+          options.directory,
+          options.rules,
+          'astro-doctor/require-action-input-schema',
+          actionProjectPath,
+          'Add an input schema to this action so untrusted input is validated before the handler runs.',
+          getLocationAtIndex(actionFileContent, actionIndex),
+        ),
       )
     }
   }
 }
 
-const getProjectAstroFiles = (options: ProjectAuditOptions): string[] => options.files === undefined ?
-  [...options.astroFiles ?? []] :
-  globSync(ASTRO_FILE_GLOB, {
-    cwd: options.directory,
-    absolute: true,
-    ignore: buildIgnorePatterns(options.ignore)
-  }).sort()
+const getProjectAstroFiles = (options: ProjectAuditOptions): string[] =>
+  options.files === undefined
+    ? [...(options.astroFiles ?? [])]
+    : globSync(ASTRO_FILE_GLOB, {
+        cwd: options.directory,
+        absolute: true,
+        ignore: buildIgnorePatterns(options.ignore),
+      }).sort()
 
-const projectUsesClientRouter = (options: ProjectAuditOptions): boolean => getProjectAstroFiles(options).some(astroFilePath => readFileSync(astroFilePath, 'utf8').includes('<ClientRouter'))
+const projectUsesClientRouter = (options: ProjectAuditOptions): boolean =>
+  getProjectAstroFiles(options).some(astroFilePath => readFileSync(astroFilePath, 'utf8').includes('<ClientRouter'))
 
-const auditClientRouterScriptLifecycle = (
-  options: ProjectAuditOptions,
-  diagnostics: Diagnostic[]
-): void => {
+const auditClientRouterScriptLifecycle = (options: ProjectAuditOptions, diagnostics: Diagnostic[]): void => {
   if (!projectUsesClientRouter(options)) return
 
   for (const astroFilePath of options.astroFiles ?? []) {
     const astroFileContent = readFileSync(astroFilePath, 'utf8')
     const scriptPattern = /<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/giu
 
-    const domContentLoadedPattern =
-      /\b(?:document|window)\s*\.\s*addEventListener\s*\(\s*(['"])DOMContentLoaded\1/u
+    const domContentLoadedPattern = /\b(?:document|window)\s*\.\s*addEventListener\s*\(\s*(['"])DOMContentLoaded\1/u
 
     for (const scriptMatch of astroFileContent.matchAll(scriptPattern)) {
       const lifecycleEventMatch = domContentLoadedPattern.exec(scriptMatch[0])
 
       if (lifecycleEventMatch?.index === undefined) continue
 
-      const lifecycleEventIndex = scriptMatch.index +
-        lifecycleEventMatch.index +
-        lifecycleEventMatch[0].lastIndexOf('DOMContentLoaded')
+      const lifecycleEventIndex =
+        scriptMatch.index + lifecycleEventMatch.index + lifecycleEventMatch[0].lastIndexOf('DOMContentLoaded')
 
       const projectPath = toProjectPath(options.directory, astroFilePath)
 
       pushDiagnostic(
-        diagnostics, createDiagnostic(
-          options.directory, options.rules, 'astro-doctor/require-client-router-script-lifecycle', projectPath, 'DOMContentLoaded only runs on the initial page load with ClientRouter. Initialize on \'astro:page-load\' instead.', getLocationAtIndex(astroFileContent, lifecycleEventIndex)
-        )
+        diagnostics,
+        createDiagnostic(
+          options.directory,
+          options.rules,
+          'astro-doctor/require-client-router-script-lifecycle',
+          projectPath,
+          "DOMContentLoaded only runs on the initial page load with ClientRouter. Initialize on 'astro:page-load' instead.",
+          getLocationAtIndex(astroFileContent, lifecycleEventIndex),
+        ),
       )
     }
   }
 }
 
-const getEnvExampleVariableNames = (envExampleContent: string): string[] => envExampleContent
-  .split(/\r?\n/u)
-  .map(line => line.trim())
-  .filter(line => line.length > 0 && !line.startsWith('#'))
-  .map(line => line.split('=')[0]?.trim())
-  .filter((variableName): variableName is string => Boolean(variableName))
+const getEnvExampleVariableNames = (envExampleContent: string): string[] =>
+  envExampleContent
+    .split(/\r?\n/u)
+    .map(line => line.trim())
+    .filter(line => line.length > 0 && !line.startsWith('#'))
+    .map(line => line.split('=')[0]?.trim())
+    .filter((variableName): variableName is string => Boolean(variableName))
 
-const looksLikeSecret = (
-  variableName: string
-): boolean => variableName.split('_').some(namePart => SECRET_ENV_NAME_PARTS.includes(namePart))
+const looksLikeSecret = (variableName: string): boolean =>
+  variableName.split('_').some(namePart => SECRET_ENV_NAME_PARTS.includes(namePart))
 
 const auditEnvExample = (
   options: ProjectAuditOptions,
   selectedProjectPaths: Set<string> | undefined,
-  diagnostics: Diagnostic[]
+  diagnostics: Diagnostic[],
 ): void => {
   if (!isSelected(selectedProjectPaths, ENV_EXAMPLE_FILE_NAME)) return
 
@@ -1237,9 +1186,15 @@ const auditEnvExample = (
     if (!variableName.startsWith(PUBLIC_ENV_PREFIX) || !looksLikeSecret(variableName)) continue
 
     pushDiagnostic(
-      diagnostics, createDiagnostic(
-        options.directory, options.rules, 'astro-doctor/no-public-secret-env', ENV_EXAMPLE_FILE_NAME, `${variableName} is declared as public but looks like a secret. PUBLIC_ variables are exposed to client-side code.`, getLocation(envExampleContent, variableName)
-      )
+      diagnostics,
+      createDiagnostic(
+        options.directory,
+        options.rules,
+        'astro-doctor/no-public-secret-env',
+        ENV_EXAMPLE_FILE_NAME,
+        `${variableName} is declared as public but looks like a secret. PUBLIC_ variables are exposed to client-side code.`,
+        getLocation(envExampleContent, variableName),
+      ),
     )
   }
 }
@@ -1247,7 +1202,7 @@ const auditEnvExample = (
 const auditEnvSchema = (
   options: ProjectAuditOptions,
   selectedProjectPaths: Set<string> | undefined,
-  diagnostics: Diagnostic[]
+  diagnostics: Diagnostic[],
 ): void => {
   const astroConfigProjectPath = findExistingProjectFile(options.directory, ASTRO_CONFIG_FILE_NAMES)
 
@@ -1266,9 +1221,14 @@ const auditEnvSchema = (
 
   if (astroConfigProjectPath === undefined) {
     pushDiagnostic(
-      diagnostics, createDiagnostic(
-        options.directory, options.rules, 'astro-doctor/prefer-env-schema', ENV_EXAMPLE_FILE_NAME, 'Define an Astro env schema for documented environment variables so they are typed and validated.'
-      )
+      diagnostics,
+      createDiagnostic(
+        options.directory,
+        options.rules,
+        'astro-doctor/prefer-env-schema',
+        ENV_EXAMPLE_FILE_NAME,
+        'Define an Astro env schema for documented environment variables so they are typed and validated.',
+      ),
     )
 
     return
@@ -1279,24 +1239,31 @@ const auditEnvSchema = (
   if (astroConfigContent?.includes('envField') && /env\s*:\s*\{/u.test(astroConfigContent)) return
 
   pushDiagnostic(
-    diagnostics, createDiagnostic(
-      options.directory, options.rules, 'astro-doctor/prefer-env-schema', ENV_EXAMPLE_FILE_NAME, 'Define an Astro env schema for documented environment variables so they are typed and validated.'
-    )
+    diagnostics,
+    createDiagnostic(
+      options.directory,
+      options.rules,
+      'astro-doctor/prefer-env-schema',
+      ENV_EXAMPLE_FILE_NAME,
+      'Define an Astro env schema for documented environment variables so they are typed and validated.',
+    ),
   )
 }
 
 const hasContentEntries = (rootDirectory: string): boolean => {
   const contentDirectory = toAbsolutePath(rootDirectory, CONTENT_DIRECTORY_NAME)
 
-  return existsSync(contentDirectory) &&
+  return (
+    existsSync(contentDirectory) &&
     statSync(contentDirectory).isDirectory() &&
     readdirSync(contentDirectory).some(entryName => !entryName.startsWith('.'))
+  )
 }
 
 const auditContentConfig = (
   options: ProjectAuditOptions,
   selectedProjectPaths: Set<string> | undefined,
-  diagnostics: Diagnostic[]
+  diagnostics: Diagnostic[],
 ): void => {
   if (!isSelectedByPrefix(selectedProjectPaths, `${CONTENT_DIRECTORY_NAME}/`)) return
 
@@ -1307,14 +1274,21 @@ const auditContentConfig = (
   if (contentConfigProjectPath !== undefined) return
 
   pushDiagnostic(
-    diagnostics, createDiagnostic(
-      options.directory, options.rules, 'astro-doctor/require-content-config', CONTENT_DIRECTORY_NAME, 'Add a content config with defineCollection() so content entries are typed and validated.'
-    )
+    diagnostics,
+    createDiagnostic(
+      options.directory,
+      options.rules,
+      'astro-doctor/require-content-config',
+      CONTENT_DIRECTORY_NAME,
+      'Add a content config with defineCollection() so content entries are typed and validated.',
+    ),
   )
 }
 
 export const isProjectAuditDiscoveryPath = (
-  directory: string, filePath: string, ignore?: readonly string[]
+  directory: string,
+  filePath: string,
+  ignore?: readonly string[],
 ): boolean => {
   const projectPath = toProjectPath(directory, filePath)
   const astroConfigPath = findExistingProjectFile(directory, ASTRO_CONFIG_FILE_NAMES)
@@ -1327,7 +1301,7 @@ export const isProjectAuditDiscoveryPath = (
     astroConfigPath,
     findExistingProjectFile(directory, CONTENT_CONFIG_FILE_NAMES),
     findExistingProjectFile(directory, fetchPaths ?? []),
-    ...getActionProjectPaths({ directory, ignore }, undefined)
+    ...getActionProjectPaths({ directory, ignore }, undefined),
   ]
 
   return discoveryPaths.includes(projectPath) || projectPath.startsWith(`${CONTENT_DIRECTORY_NAME}/`)

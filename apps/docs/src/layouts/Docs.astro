@@ -1,11 +1,8 @@
 ---
-import DocsSidebar from '@/components/DocsSidebar.astro'
-
-import { getOgImagePath } from '@/lib/generated-social-image'
-
 import { Icon, Link, Pagination, Prose } from '@santi020k/lumen-astro'
-
+import DocsSidebar from '@/components/DocsSidebar.astro'
 import { DOCS_NAV } from '@/data/nav'
+import { getOgImagePath } from '@/lib/generated-social-image'
 
 import Base from './Base.astro'
 
@@ -17,7 +14,10 @@ interface Props {
 
 const { title, description, editPath } = Astro.props
 const ogImage = getOgImagePath(Astro.url.pathname)
-const encodedEditPath = editPath?.split('/').map(pathSegment => encodeURIComponent(pathSegment)).join('/')
+const encodedEditPath = editPath
+  ?.split('/')
+  .map(pathSegment => encodeURIComponent(pathSegment))
+  .join('/')
 const allPages = DOCS_NAV.flatMap(section => section.items)
 const currentPath = Astro.url.pathname.replace(/\/$/, '')
 const currentIndex = allPages.findIndex(page => page.href === currentPath)

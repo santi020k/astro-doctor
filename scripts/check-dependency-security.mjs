@@ -35,7 +35,8 @@ test('Worker fetch rejects tampered content with whitespace-delimited integrity 
 
     await assert.rejects(
       fetch(`${origin}/modified`, { dispatcher, integrity }),
-      error => error instanceof TypeError && error.cause instanceof Error && /integrity mismatch/u.test(error.cause.message),
+      error =>
+        error instanceof TypeError && error.cause instanceof Error && /integrity mismatch/u.test(error.cause.message),
     )
   } finally {
     await dispatcher.close()
@@ -59,11 +60,7 @@ test('KaTeX preserves ordinary mathematical rendering', () => {
 test('Markdown linting continues to parse inline, display, and incomplete math', () => {
   const linter = new Linter()
 
-  const fixtures = [
-    '# Math\n\n$a+b$\n',
-    '# Math\n\n$$\na+b\n$$\n',
-    '# Math\n\n$\\unknown{x}\n',
-  ]
+  const fixtures = ['# Math\n\n$a+b$\n', '# Math\n\n$$\na+b\n$$\n', '# Math\n\n$\\unknown{x}\n']
 
   const configuration = {
     files: ['**/*.md'],
@@ -87,7 +84,9 @@ test('patched glob preserves discovery, ignores and aborts', async context => {
 
   context.after(() => rm(directory, { recursive: true, force: true }))
 
-  for (const name of ['src/pages', 'node_modules/fixture']) await mkdir(join(directory, name), { recursive: true })
+  await Promise.all(
+    ['src/pages', 'node_modules/fixture'].map(name => mkdir(join(directory, name), { recursive: true })),
+  )
 
   await writeFile(join(directory, 'src/pages/index.astro'), '<h1>Fixture</h1>')
 
@@ -111,10 +110,12 @@ test('shared import boundary rules preserve patched matcher behavior', async () 
 
   const eslint = new ESLint({
     overrideConfigFile: true,
-    overrideConfig: [{
-      plugins: { 'import-x': entry.plugins.import },
-      rules: { 'import-x/no-internal-modules': ['error', { forbid: ['**/internal/**'] }] },
-    }],
+    overrideConfig: [
+      {
+        plugins: { 'import-x': entry.plugins.import },
+        rules: { 'import-x/no-internal-modules': ['error', { forbid: ['**/internal/**'] }] },
+      },
+    ],
   })
 
   const denied = await eslint.lintText('import value from "./internal/secret.js"', { filePath: 'fixture.js' })

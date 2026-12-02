@@ -39,7 +39,7 @@ export const RULES: readonly Rule[] = [
       code: `---
 import Counter from '../components/Counter'
 ---
-<Counter client:load />`
+<Counter client:load />`,
     },
     good: {
       label: 'Uses client:idle (below the fold) or client:visible',
@@ -50,8 +50,8 @@ import Counter from '../components/Counter'
 <Counter client:idle />
 
 <!-- Only visible when scrolled into view -->
-<Counter client:visible />`
-    }
+<Counter client:visible />`,
+    },
   },
   {
     id: 'astro-doctor/use-astro-image',
@@ -65,7 +65,7 @@ import Counter from '../components/Counter'
       label: 'Raw <img> tag',
       code: `---
 ---
-<img src="/hero.png" alt="Hero image" />`
+<img src="/hero.png" alt="Hero image" />`,
     },
     good: {
       label: '<Image> from astro:assets',
@@ -73,8 +73,8 @@ import Counter from '../components/Counter'
 import { Image } from 'astro:assets'
 import hero from '../assets/hero.png'
 ---
-<Image src={hero} alt="Hero image" width={800} height={400} />`
-    }
+<Image src={hero} alt="Hero image" width={800} height={400} />`,
+    },
   },
   {
     id: 'astro-doctor/require-image-dimensions',
@@ -89,7 +89,7 @@ import hero from '../assets/hero.png'
       code: `---
 import { Image } from 'astro:assets'
 ---
-<Image src="/hero.png" alt="Hero image" />`
+<Image src="/hero.png" alt="Hero image" />`,
     },
     good: {
       label: 'Public image with dimensions',
@@ -98,8 +98,8 @@ import { Image } from 'astro:assets'
 ---
 <Image src="/hero.png" alt="Hero image" width="1200" height="630" />
 
-<Image src="https://cdn.example.com/hero.png" alt="Hero image" inferSize />`
-    }
+<Image src="https://cdn.example.com/hero.png" alt="Hero image" inferSize />`,
+    },
   },
   {
     id: 'astro-doctor/no-missing-alt',
@@ -115,7 +115,7 @@ import { Image } from 'astro:assets'
 import { Image } from 'astro:assets'
 import logo from '../assets/logo.png'
 ---
-<Image src={logo} width={120} height={40} />`
+<Image src={logo} width={120} height={40} />`,
     },
     good: {
       label: 'Descriptive alt text',
@@ -123,8 +123,8 @@ import logo from '../assets/logo.png'
 import { Image } from 'astro:assets'
 import logo from '../assets/logo.png'
 ---
-<Image src={logo} alt="Astro Doctor logo" width={120} height={40} />`
-    }
+<Image src={logo} alt="Astro Doctor logo" width={120} height={40} />`,
+    },
   },
   {
     id: 'astro-doctor/no-set-html',
@@ -139,7 +139,7 @@ import logo from '../assets/logo.png'
       code: `---
 const userContent = await fetchUserBio()
 ---
-<div set:html={userContent} />`
+<div set:html={userContent} />`,
     },
     good: {
       label: 'Escaped interpolation or JSON-LD data',
@@ -154,8 +154,8 @@ const structuredData = JSON.stringify({
 <p>{plainTextContent}</p>
 
 {/* Non-executable structured data */}
-<script type="application/ld+json" set:html={structuredData}></script>`
-    }
+<script type="application/ld+json" set:html={structuredData}></script>`,
+    },
   },
   {
     id: 'astro-doctor/no-public-secret-env',
@@ -170,7 +170,7 @@ const structuredData = JSON.stringify({
       code: `---
 const apiKey = import.meta.env.PUBLIC_API_KEY
 ---
-<p>{apiKey}</p>`
+<p>{apiKey}</p>`,
     },
     good: {
       label: 'Server-only secret',
@@ -178,8 +178,8 @@ const apiKey = import.meta.env.PUBLIC_API_KEY
 const apiKey = import.meta.env.API_KEY
 const publicUrl = import.meta.env.PUBLIC_API_URL
 ---
-<p>{publicUrl}</p>`
-    }
+<p>{publicUrl}</p>`,
+    },
   },
   {
     id: 'astro-doctor/prefer-class-list',
@@ -188,7 +188,7 @@ const publicUrl = import.meta.env.PUBLIC_API_URL
     category: 'best-practices',
     severity: 'warn',
     description: 'Use class:list directive for conditional or dynamic class names.',
-    why: 'Template-literal class composition is error-prone (extra spaces, false-y values leaking). class:list is Astro\'s idiomatic way to build class strings — it handles objects, arrays, and conditionals correctly.',
+    why: "Template-literal class composition is error-prone (extra spaces, false-y values leaking). class:list is Astro's idiomatic way to build class strings — it handles objects, arrays, and conditionals correctly.",
     bad: {
       label: 'String concatenation / template literals',
       code: `---
@@ -196,7 +196,7 @@ const isActive = true
 ---
 <button class={\`btn \${isActive ? 'btn-active' : ''}\`}>
   Click me
-</button>`
+</button>`,
     },
     good: {
       label: 'class:list directive',
@@ -205,8 +205,8 @@ const isActive = true
 ---
 <button class:list={['btn', { 'btn-active': isActive }]}>
   Click me
-</button>`
-    }
+</button>`,
+    },
   },
   {
     id: 'astro-doctor/no-blocking-script',
@@ -224,7 +224,7 @@ const isActive = true
   <head>
     <script src="/analytics.js"></script>
   </head>
-</html>`
+</html>`,
     },
     good: {
       label: 'Non-blocking script with defer',
@@ -239,8 +239,8 @@ const isActive = true
     <!-- type="module" is always deferred -->
     <script src="/app.js" type="module"></script>
   </head>
-</html>`
-    }
+</html>`,
+    },
   },
   {
     id: 'astro-doctor/no-unprocessed-script-surprises',
@@ -256,7 +256,7 @@ const isActive = true
 ---
 <script type="module">
   console.log('This is not processed by Astro')
-</script>`
+</script>`,
     },
     good: {
       label: 'Processed or explicitly inline script',
@@ -268,8 +268,8 @@ const isActive = true
 
 <script is:inline>
   document.documentElement.dataset.theme = 'dark'
-</script>`
-    }
+</script>`,
+    },
   },
   {
     id: 'astro-doctor/no-missing-lang',
@@ -286,7 +286,7 @@ const isActive = true
 <html>
   <head><title>My Astro Site</title></head>
   <body>...</body>
-</html>`
+</html>`,
     },
     good: {
       label: 'lang attribute set',
@@ -295,8 +295,8 @@ const isActive = true
 <html lang="en">
   <head><title>My Astro Site</title></head>
   <body>...</body>
-</html>`
-    }
+</html>`,
+    },
   },
   {
     id: 'astro-doctor/require-island-fallback',
@@ -311,7 +311,7 @@ const isActive = true
       code: `---
 import Chart from '../components/Chart.tsx'
 ---
-<Chart client:only="react" />`
+<Chart client:only="react" />`,
     },
     good: {
       label: 'Island with fallback content',
@@ -320,8 +320,8 @@ import Chart from '../components/Chart.tsx'
 ---
 <Chart client:only="react">
   <div slot="fallback">Loading chart...</div>
-</Chart>`
-    }
+</Chart>`,
+    },
   },
   {
     id: 'astro-doctor/no-process-env',
@@ -330,14 +330,14 @@ import Chart from '../components/Chart.tsx'
     category: 'best-practices',
     severity: 'warn',
     description: 'Disallow process.env in Astro files — use import.meta.env instead.',
-    why: 'process.env is a Node.js-specific API that does not work in client-side contexts. import.meta.env is Astro\'s standard for environment variables: it works in both server and client code, respects the PUBLIC_ prefix for client-safe exposure, and is type-safe with the Astro env schema.',
+    why: "process.env is a Node.js-specific API that does not work in client-side contexts. import.meta.env is Astro's standard for environment variables: it works in both server and client code, respects the PUBLIC_ prefix for client-safe exposure, and is type-safe with the Astro env schema.",
     bad: {
       label: 'Using process.env',
       code: `---
 const apiKey = process.env.API_KEY
 const publicUrl = process.env.PUBLIC_SITE_URL
 ---
-<p>{publicUrl}</p>`
+<p>{publicUrl}</p>`,
     },
     good: {
       label: 'Using import.meta.env',
@@ -345,8 +345,8 @@ const publicUrl = process.env.PUBLIC_SITE_URL
 const apiKey = import.meta.env.API_KEY
 const publicUrl = import.meta.env.PUBLIC_SITE_URL
 ---
-<p>{publicUrl}</p>`
-    }
+<p>{publicUrl}</p>`,
+    },
   },
   {
     id: 'astro-doctor/prefer-content-collections',
@@ -366,7 +366,7 @@ const posts = await Astro.glob('../content/blog/*.md')
   {posts.map(post => (
     <li>{post.frontmatter.title}</li>
   ))}
-</ul>`
+</ul>`,
     },
     good: {
       label: 'Using Content Collections',
@@ -380,9 +380,9 @@ const posts = await getCollection('blog', ({ data }) => !data.draft)
   {posts.map(post => (
     <li>{post.data.title}</li>
   ))}
-</ul>`
-    }
-  }
+</ul>`,
+    },
+  },
 ]
 
 export const PROJECT_AUDIT_RULES: readonly ProjectAuditRule[] = [
@@ -393,7 +393,7 @@ export const PROJECT_AUDIT_RULES: readonly ProjectAuditRule[] = [
     category: 'security',
     severity: 'warn',
     preset: 'recommended',
-    description: 'Keep Astro\'s built-in CSRF origin check enabled.',
+    description: "Keep Astro's built-in CSRF origin check enabled.",
     why: 'Astro checks the Origin header for on-demand rendered pages to help prevent cross-site request forgery. Setting security.checkOrigin to false removes that protection from form submissions and other state-changing requests unless the application supplies an equivalent defense.',
     bad: {
       label: 'Origin checking disabled',
@@ -404,10 +404,10 @@ export default defineConfig({
   security: {
     checkOrigin: false,
   },
-})`
+})`,
     },
     good: {
-      label: 'Use Astro\'s secure default',
+      label: "Use Astro's secure default",
       language: 'typescript',
       code: `import { defineConfig } from 'astro/config'
 
@@ -415,8 +415,8 @@ export default defineConfig({
   security: {
     checkOrigin: true,
   },
-})`
-    }
+})`,
+    },
   },
   {
     id: 'astro-doctor/no-insecure-session-cookie',
@@ -438,7 +438,7 @@ export default defineConfig({
       sameSite: false,
     },
   },
-})`
+})`,
     },
     good: {
       label: 'Keep the secure defaults',
@@ -451,8 +451,8 @@ export default defineConfig({
       sameSite: 'lax',
     },
   },
-})`
-    }
+})`,
+    },
   },
   {
     id: 'astro-doctor/no-open-allowed-domains',
@@ -470,7 +470,7 @@ export default defineConfig({
   security: {
     allowedDomains: [{}],
   },
-})`
+})`,
     },
     good: {
       label: 'Allow an explicit trusted hostname',
@@ -481,8 +481,8 @@ export default defineConfig({
       { hostname: 'www.example.com', protocol: 'https' },
     ],
   },
-})`
-    }
+})`,
+    },
   },
   {
     id: 'astro-doctor/no-legacy-astro-7-experimental-flags',
@@ -503,7 +503,7 @@ export default defineConfig({
     routeRules: {},
     rustCompiler: true,
   },
-})`
+})`,
     },
     good: {
       label: 'Astro 7 stable configuration',
@@ -511,8 +511,8 @@ export default defineConfig({
       code: `export default defineConfig({
   cache: { provider: memoryCache() },
   routeRules: {},
-})`
-    }
+})`,
+    },
   },
   {
     id: 'astro-doctor/prefer-env-schema',
@@ -528,7 +528,7 @@ export default defineConfig({
       language: 'text',
       code: `# .env.example
 DATABASE_URL=
-PUBLIC_API_URL=`
+PUBLIC_API_URL=`,
     },
     good: {
       label: 'Validate documented variables in astro.config.ts',
@@ -542,8 +542,8 @@ export default defineConfig({
       PUBLIC_API_URL: envField.string({ context: 'client', access: 'public' }),
     },
   },
-})`
-    }
+})`,
+    },
   },
   {
     id: 'astro-doctor/prefer-pnpm',
@@ -561,7 +561,7 @@ export default defineConfig({
   "name": "my-astro-project"
 }
 
-# package-lock.json also exists`
+# package-lock.json also exists`,
     },
     good: {
       label: 'Declare pnpm and keep only its lockfile',
@@ -571,8 +571,8 @@ export default defineConfig({
   "packageManager": "pnpm@10.34.3"
 }
 
-# pnpm-lock.yaml`
-    }
+# pnpm-lock.yaml`,
+    },
   },
   {
     id: 'astro-doctor/require-action-input-schema',
@@ -590,7 +590,7 @@ export default defineConfig({
   createUser: defineAction({
     handler: async (input) => createUser(input),
   }),
-}`
+}`,
     },
     good: {
       label: 'Validate input with a schema',
@@ -604,8 +604,8 @@ export const server = {
     }),
     handler: async ({ email }) => createUser({ email }),
   }),
-}`
-    }
+}`,
+    },
   },
   {
     id: 'astro-doctor/require-client-router-script-lifecycle',
@@ -620,14 +620,14 @@ export const server = {
       label: 'Only initializes after the first document load',
       code: `<script>
   document.addEventListener('DOMContentLoaded', initialize)
-</script>`
+</script>`,
     },
     good: {
       label: 'Initializes after every routed page load',
       code: `<script>
   document.addEventListener('astro:page-load', initialize)
-</script>`
-    }
+</script>`,
+    },
   },
   {
     id: 'astro-doctor/require-content-config',
@@ -644,7 +644,7 @@ export const server = {
       code: `src/
   content/
     blog/
-      first-post.md`
+      first-post.md`,
     },
     good: {
       label: 'Define and export the collection',
@@ -657,8 +657,8 @@ const blog = defineCollection({
   }),
 })
 
-export const collections = { blog }`
-    }
+export const collections = { blog }`,
+    },
   },
   {
     id: 'astro-doctor/require-fetch-default-export',
@@ -676,7 +676,7 @@ export const collections = { blog }`
 export const fetchJson = async (url: string) => {
   const response = await fetch(url)
   return response.json()
-}`
+}`,
     },
     good: {
       label: 'Export an advanced-routing handler',
@@ -689,15 +689,15 @@ export default {
   async fetch(request) {
     return astro(new FetchState(request))
   },
-} satisfies Fetchable`
-    }
-  }
+} satisfies Fetchable`,
+    },
+  },
 ]
 
 export const ALL_RULES: readonly Rule[] = [...RULES, ...PROJECT_AUDIT_RULES]
 
 export const RULE_BY_SLUG: Readonly<Partial<Record<string, Rule>>> = Object.fromEntries(
-  ALL_RULES.map(rule => [rule.slug, rule])
+  ALL_RULES.map(rule => [rule.slug, rule]),
 )
 
 const publicSecretEnvRule = RULES.find(rule => rule.id === 'astro-doctor/no-public-secret-env')
@@ -706,7 +706,7 @@ const projectAudits: ProjectAuditRule[] = [...PROJECT_AUDIT_RULES]
 if (publicSecretEnvRule !== undefined) {
   projectAudits.push({
     ...publicSecretEnvRule,
-    preset: 'recommended'
+    preset: 'recommended',
   })
 }
 
@@ -717,5 +717,5 @@ export const CATEGORY_LABELS: Record<RuleCategory, string> = {
   accessibility: 'Accessibility',
   security: 'Security',
   'best-practices': 'Best Practices',
-  architecture: 'Architecture'
+  architecture: 'Architecture',
 }

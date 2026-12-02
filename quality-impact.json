@@ -9,7 +9,9 @@
     "pnpm-lock.yaml",
     "pnpm-workspace.yaml",
     "turbo.json",
-    "eslint.config.mjs",
+    "eslint.config.js",
+    "pawl.config.json",
+    "biome.json",
     "tsconfig.json",
     "skills/",
     "packages/eslint-plugin-astro-doctor/package.json",
@@ -21,9 +23,7 @@
   "ignored_inputs": [],
   "nodes": {
     "plugin": {
-      "inputs": [
-        "packages/eslint-plugin-astro-doctor/"
-      ],
+      "inputs": ["packages/eslint-plugin-astro-doctor/"],
       "depends_on": [],
       "command": "pnpm",
       "args": [
@@ -39,12 +39,8 @@
       ]
     },
     "cli": {
-      "inputs": [
-        "packages/astro-doctor/"
-      ],
-      "depends_on": [
-        "plugin"
-      ],
+      "inputs": ["packages/astro-doctor/"],
+      "depends_on": ["plugin"],
       "command": "pnpm",
       "args": [
         "exec",
@@ -59,9 +55,7 @@
       ]
     },
     "oxlint": {
-      "inputs": [
-        "packages/oxlint-config-astro-doctor/"
-      ],
+      "inputs": ["packages/oxlint-config-astro-doctor/"],
       "depends_on": [],
       "command": "pnpm",
       "args": [
@@ -77,13 +71,8 @@
       ]
     },
     "extension": {
-      "inputs": [
-        "packages/vscode-astro-doctor/"
-      ],
-      "depends_on": [
-        "cli",
-        "plugin"
-      ],
+      "inputs": ["packages/vscode-astro-doctor/"],
+      "depends_on": ["cli", "plugin"],
       "command": "pnpm",
       "args": [
         "exec",
@@ -98,14 +87,8 @@
       ]
     },
     "docs": {
-      "inputs": [
-        "apps/docs/"
-      ],
-      "depends_on": [
-        "cli",
-        "plugin",
-        "oxlint"
-      ],
+      "inputs": ["apps/docs/"],
+      "depends_on": ["cli", "plugin", "oxlint"],
       "command": "pnpm",
       "args": [
         "exec",

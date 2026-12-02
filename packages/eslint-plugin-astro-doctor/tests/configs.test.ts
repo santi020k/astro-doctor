@@ -10,7 +10,7 @@ import astroDoctorPlugin, {
   getAstroEcosystemRules,
   getAstroRuleCategory,
   getAstroRuleDescription,
-  getAstroRuleDocUrl
+  getAstroRuleDocUrl,
 } from '../src/index.js'
 
 describe('Astro Doctor configs', () => {
@@ -31,11 +31,12 @@ describe('Astro Doctor configs', () => {
 
   test('all exposes all non-deprecated official Astro rules', () => {
     const rules = astroDoctorPlugin.configs.all?.rules ?? {}
-    const activeAstroRuleIds = Object.entries(rules)
-      .filter(([ruleId, severity]) => ruleId.startsWith('astro/') && severity !== 'off')
-    const nonDeprecatedAstroRuleCount = Object.entries(astroPlugin.rules)
-      .filter(([ruleName, rule]) => ruleName !== 'valid-compile' && !rule.meta?.deprecated)
-      .length
+    const activeAstroRuleIds = Object.entries(rules).filter(
+      ([ruleId, severity]) => ruleId.startsWith('astro/') && severity !== 'off',
+    )
+    const nonDeprecatedAstroRuleCount = Object.entries(astroPlugin.rules).filter(
+      ([ruleName, rule]) => ruleName !== 'valid-compile' && !rule.meta?.deprecated,
+    ).length
 
     expect(getAstroEcosystemRuleCount()).toBe(nonDeprecatedAstroRuleCount)
     expect(activeAstroRuleIds).toHaveLength(nonDeprecatedAstroRuleCount)
@@ -47,41 +48,39 @@ describe('Astro Doctor configs', () => {
     const eslint = new ESLint({
       overrideConfigFile: true,
       overrideConfig: [astroDoctorPlugin.configs.strict],
-      ignore: false
+      ignore: false,
     })
-    const results = await eslint.lintText(
-      '---\n---\n<img src="/hero.png">', { filePath: 'index.astro' }
-    )
+    const results = await eslint.lintText('---\n---\n<img src="/hero.png">', { filePath: 'index.astro' })
 
     expect(results[0]?.messages).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ ruleId: 'astro-doctor/no-missing-alt' })
-      ])
+      expect.arrayContaining([expect.objectContaining({ ruleId: 'astro-doctor/no-missing-alt' })]),
     )
   })
 
   test('recommended parses TypeScript frontmatter and reports its findings', async () => {
     const eslint = new ESLint({
       overrideConfigFile: true,
-      overrideConfig: [astroDoctorPlugin.configs.recommended]
+      overrideConfig: [astroDoctorPlugin.configs.recommended],
     })
     const results = await eslint.lintText(
       '---\nconst token: string = process.env.SECRET\n---\n<img src="/hero.png" />',
-      { filePath: 'index.astro' }
+      { filePath: 'index.astro' },
     )
 
     expect(results[0]?.fatalErrorCount).toBe(0)
-    expect(results[0]?.messages).toEqual(expect.arrayContaining([
-      expect.objectContaining({ ruleId: 'astro-doctor/no-process-env' }),
-      expect.objectContaining({ ruleId: 'astro-doctor/no-missing-alt' })
-    ]))
+    expect(results[0]?.messages).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ ruleId: 'astro-doctor/no-process-env' }),
+        expect.objectContaining({ ruleId: 'astro-doctor/no-missing-alt' }),
+      ]),
+    )
   })
 
   test('exposes normalized upstream rule metadata', () => {
     const recommendedRules = getAstroEcosystemRules('ci')
     const deduplicatedRules = disableDuplicateAstroDoctorRules({
       'astro-doctor/no-missing-alt': 'error',
-      'astro/jsx-a11y/alt-text': 'off'
+      'astro/jsx-a11y/alt-text': 'off',
     })
     const docs = getAstroEcosystemRuleDocs()
 

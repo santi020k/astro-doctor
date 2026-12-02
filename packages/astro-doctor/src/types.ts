@@ -101,7 +101,6 @@ export interface ScanOptions {
 
 /** A single project's scan result within a multi-project run. */
 export interface ProjectScanResult extends ScanResult {
-
   /** Display name of the project (package name or path). */
   readonly name: string
 

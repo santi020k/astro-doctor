@@ -12,28 +12,28 @@ const startingPoints = [
   {
     href: '/docs/quick-start',
     label: 'Run your first check',
-    description: 'Install, scan, and make the results part of your workflow.'
+    description: 'Install, scan, and make the results part of your workflow.',
   },
   {
     href: '/docs/rules',
     label: 'Understand a finding',
-    description: 'See why a check matters, with examples of what to change.'
+    description: 'See why a check matters, with examples of what to change.',
   },
   {
     href: '/docs/github-action',
     label: 'Check every pull request',
-    description: 'Report new findings in CI and set a passing threshold.'
+    description: 'Report new findings in CI and set a passing threshold.',
   },
   {
     href: '/docs/vscode-extension',
     label: 'Bring it into your editor',
-    description: 'Get diagnostics and a project health panel in VS Code.'
-  }
+    description: 'Get diagnostics and a project health panel in VS Code.',
+  },
 ]
 
-const categories = Object.entries(CATEGORY_LABELS).filter(([category]) => (
-  RULES.some(ruleDefinition => ruleDefinition.category === category)
-))
+const categories = Object.entries(CATEGORY_LABELS).filter(([category]) =>
+  RULES.some(ruleDefinition => ruleDefinition.category === category),
+)
 ---
 
 <Docs

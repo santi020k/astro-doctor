@@ -7,6 +7,7 @@ Your agent writes bad Astro. This catches it.
 ## What This Skill Does
 
 Astro Doctor scans your codebase and reports issues across four categories with 14 ESLint rules plus project-level audits:
+
 - **Performance** — client directive overuse, unoptimized images, missing image dimensions, render-blocking scripts, unprocessed script opt-outs
 - **Accessibility** — missing alt text, missing HTML lang attribute, missing island fallback content
 - **Security** — unsafe `set:html` usage, public env vars that look like secrets
@@ -17,11 +18,13 @@ Astro Doctor scans your codebase and reports issues across four categories with 
 ### Performance
 
 #### `no-client-load-overuse`
+
 **Severity: warning**
 
 `client:load` hydrates a component immediately on page load — the most aggressive and expensive directive. Most components do not need to be interactive that early.
 
 Prefer:
+
 - `client:idle` — hydrates after the browser is idle (non-critical UI, footers, sidebars)
 - `client:visible` — hydrates when the component enters the viewport (below-the-fold content, carousels)
 - `client:media="(query)"` — hydrates only when a media query matches (responsive components)
@@ -38,9 +41,11 @@ Prefer:
 ```
 
 #### `use-astro-image`
+
 **Severity: warning**
 
 Raw `<img>` elements bypass Astro's built-in image optimization pipeline. Use `<Image>` or `<Picture>` from `astro:assets` to get:
+
 - Automatic format conversion (WebP / AVIF)
 - Responsive `srcset` generation
 - Build-time dimension extraction (prevents layout shift)
@@ -61,6 +66,7 @@ import heroImage from '../assets/hero.jpg'
 ```
 
 #### `no-blocking-script`
+
 **Severity: warning**
 
 `<script src="...">` without `defer`, `async`, or `type="module"` blocks HTML parsing and delays First Contentful Paint.
@@ -80,6 +86,7 @@ import heroImage from '../assets/hero.jpg'
 ```
 
 #### `no-unprocessed-script-surprises`
+
 **Severity: warning**
 
 Astro processes scripts with no attributes other than `src`. Adding attributes such as `type`, `defer`, `async`, `data-*`, or `is:inline` opts out of bundling, TypeScript processing, and deduplication.
@@ -97,6 +104,7 @@ Astro processes scripts with no attributes other than `src`. Adding attributes s
 ```
 
 #### `require-image-dimensions`
+
 **Severity: warning**
 
 Astro can infer dimensions for imported images from `src/`, but public and remote image strings need dimensions or `inferSize` to avoid layout shift.
@@ -119,9 +127,11 @@ import { Image } from 'astro:assets'
 ### Accessibility
 
 #### `no-missing-alt`
+
 **Severity: error**
 
 All `<img>`, `<Image>`, and `<Picture>` elements must have an `alt` attribute.
+
 - Descriptive images: use a meaningful description
 - Decorative images: use `alt=""` with `role="presentation"`
 
@@ -137,6 +147,7 @@ All `<img>`, `<Image>`, and `<Picture>` elements must have an `alt` attribute.
 ```
 
 #### `no-missing-lang`
+
 **Severity: error**
 
 The `<html>` element must have a `lang` attribute. Screen readers and search engines use it to determine page language. Missing `lang` is a WCAG 2.1 Level A failure (SC 3.1.1).
@@ -155,6 +166,7 @@ The `<html>` element must have a `lang` attribute. Screen readers and search eng
 ```
 
 #### `require-island-fallback`
+
 **Severity: warning**
 
 `client:only` skips server rendering and `server:defer` renders later on demand. Provide fallback content so users do not see an empty region while the island loads.
@@ -176,6 +188,7 @@ import Chart from '../components/Chart.tsx'
 ### Security
 
 #### `no-set-html`
+
 **Severity: warning**
 
 `set:html` injects raw HTML into the DOM and is a potential XSS vector when the value comes from user input or external sources.
@@ -197,6 +210,7 @@ import DOMPurify from 'isomorphic-dompurify'
 ```
 
 #### `no-public-secret-env`
+
 **Severity: warning**
 
 Variables prefixed with `PUBLIC_` are exposed to browser code. Names like `PUBLIC_TOKEN`, `PUBLIC_SECRET`, `PUBLIC_PASSWORD`, and `PUBLIC_API_KEY` usually indicate accidental secret exposure.
@@ -217,6 +231,7 @@ const apiUrl = import.meta.env.PUBLIC_API_URL
 ### Best Practices
 
 #### `prefer-class-list`
+
 **Severity: warning**
 
 Use `class:list` for dynamic class names instead of template literals or string concatenation. `class:list` supports arrays, objects (for conditionals), and nested lists.
@@ -235,6 +250,7 @@ const variant = 'primary'
 ```
 
 #### `no-process-env`
+
 **Severity: warning**
 
 `process.env` is Node.js-only and doesn't work in client-side code or respect Astro's `PUBLIC_` prefix visibility rules. Use `import.meta.env` instead.
@@ -253,6 +269,7 @@ const siteUrl = import.meta.env.PUBLIC_SITE_URL
 ```
 
 #### `prefer-content-collections`
+
 **Severity: warning**
 
 `Astro.glob()` and content-focused `import.meta.glob()` return untyped content objects. Content Collections provide TypeScript types, build-time validation, and caching.
@@ -305,7 +322,7 @@ export default {
   preset: 'recommended',
   rules: {
     'astro-doctor/no-client-load-overuse': 'error', // promote to error
-    'astro-doctor/no-set-html': 'off',               // disable if you sanitize elsewhere
+    'astro-doctor/no-set-html': 'off', // disable if you sanitize elsewhere
   },
 } satisfies AstroDoctorConfig
 ```

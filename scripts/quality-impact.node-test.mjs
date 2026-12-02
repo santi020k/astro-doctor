@@ -10,7 +10,8 @@ const quality = process.env.QUALITY_BINARY || 'quality'
 test('published Quality plans package consumers and conservative fallbacks', () => {
   const directory = mkdtempSync(join(tmpdir(), 'astro-impact-'))
   const environment = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')))
-  const git = (...arguments_) => execFileSync('git', arguments_, { cwd: directory, env: environment, stdio: 'pipe' }).toString().trim()
+  const git = (...arguments_) =>
+    execFileSync('git', arguments_, { cwd: directory, env: environment, stdio: 'pipe' }).toString().trim()
 
   const change = path => {
     mkdirSync(dirname(join(directory, path)), { recursive: true })
@@ -22,7 +23,14 @@ test('published Quality plans package consumers and conservative fallbacks', () 
     git('commit', '-qm', 'fixture')
   }
 
-  const plan = base => JSON.parse(execFileSync(quality, ['impact', 'plan', '--base', base, '--format', 'json'], { cwd: directory, env: environment, encoding: 'utf8' }))
+  const plan = base =>
+    JSON.parse(
+      execFileSync(quality, ['impact', 'plan', '--base', base, '--format', 'json'], {
+        cwd: directory,
+        env: environment,
+        encoding: 'utf8',
+      }),
+    )
 
   try {
     git('init', '-q')
@@ -43,7 +51,10 @@ test('published Quality plans package consumers and conservative fallbacks', () 
 
     assert.equal(selected.mode, 'affected')
 
-    assert.deepEqual(selected.selected.map(node => node.id), ['cli', 'docs', 'extension', 'oxlint', 'plugin'])
+    assert.deepEqual(
+      selected.selected.map(node => node.id),
+      ['cli', 'docs', 'extension', 'oxlint', 'plugin'],
+    )
 
     base = git('rev-parse', 'HEAD')
 

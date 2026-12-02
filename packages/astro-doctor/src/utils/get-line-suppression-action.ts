@@ -9,10 +9,14 @@ export const getLineSuppressionAction = (
   documentUri: string,
   ruleId: string,
   diagnostic: Diagnostic,
-  documentContent?: string
+  documentContent?: string,
 ): CodeAction | undefined => {
-  if (documentContent === undefined || getProjectRuleMeta(ruleId) !== undefined ||
-    !isFrontmatterPosition(documentContent, diagnostic.range.start)) return undefined
+  if (
+    documentContent === undefined ||
+    getProjectRuleMeta(ruleId) !== undefined ||
+    !isFrontmatterPosition(documentContent, diagnostic.range.start)
+  )
+    return undefined
 
   const line = diagnostic.range.start.line
 
@@ -22,11 +26,13 @@ export const getLineSuppressionAction = (
     diagnostics: [diagnostic],
     edit: {
       changes: {
-        [documentUri]: [{
-          range: { start: { line, character: 0 }, end: { line, character: 0 } },
-          newText: `// eslint-disable-next-line ${ruleId}\n`
-        }]
-      }
-    }
+        [documentUri]: [
+          {
+            range: { start: { line, character: 0 }, end: { line, character: 0 } },
+            newText: `// eslint-disable-next-line ${ruleId}\n`,
+          },
+        ],
+      },
+    },
   }
 }

@@ -6,9 +6,7 @@ import type { RuleCategory } from './types.js'
 export type AstroRulePreset = 'recommended' | 'strict' | 'ci' | 'all'
 export type RuleSeverity = 'error' | 'warn' | 'off'
 
-const LEGACY_DEPRECATED_ASTRO_RULE_IDS = new Set([
-  'astro/valid-compile'
-])
+const LEGACY_DEPRECATED_ASTRO_RULE_IDS = new Set(['astro/valid-compile'])
 
 const STRICT_ASTRO_RULE_IDS = [
   'astro/no-exports-from-components',
@@ -16,19 +14,16 @@ const STRICT_ASTRO_RULE_IDS = [
   'astro/no-set-html-directive',
   'astro/no-set-text-directive',
   'astro/no-unsafe-inline-scripts',
-  'astro/no-unused-css-selector'
+  'astro/no-unused-css-selector',
 ]
 
-const SECURITY_ASTRO_RULE_IDS = new Set([
-  'astro/no-set-html-directive',
-  'astro/no-unsafe-inline-scripts'
-])
+const SECURITY_ASTRO_RULE_IDS = new Set(['astro/no-set-html-directive', 'astro/no-unsafe-inline-scripts'])
 
 const ASTRO_DOCTOR_DUPLICATE_RULES: Record<string, string> = {
   'astro/jsx-a11y/alt-text': 'astro-doctor/no-missing-alt',
   'astro/jsx-a11y/html-has-lang': 'astro-doctor/no-missing-lang',
   'astro/no-set-html-directive': 'astro-doctor/no-set-html',
-  'astro/prefer-class-list-directive': 'astro-doctor/prefer-class-list'
+  'astro/prefer-class-list-directive': 'astro-doctor/prefer-class-list',
 }
 
 const isDeprecatedAstroRuleId = (ruleId: string): boolean => {
@@ -41,9 +36,7 @@ const isDeprecatedAstroRuleId = (ruleId: string): boolean => {
   return Boolean(astroPlugin.rules[ruleName]?.meta?.deprecated)
 }
 
-const normalizeRuleSeverity = (
-  ruleEntry: Linter.RuleEntry | undefined
-): RuleSeverity | undefined => {
+const normalizeRuleSeverity = (ruleEntry: Linter.RuleEntry | undefined): RuleSeverity | undefined => {
   if (ruleEntry === undefined) return undefined
 
   const severity = Array.isArray(ruleEntry) ? ruleEntry[0] : ruleEntry
@@ -54,7 +47,7 @@ const normalizeRuleSeverity = (
 }
 
 const getFlatConfigRules = (
-  configName: 'flat/recommended' | 'flat/jsx-a11y-recommended'
+  configName: 'flat/recommended' | 'flat/jsx-a11y-recommended',
 ): Record<string, RuleSeverity> => {
   const normalizedRules: Record<string, RuleSeverity> = {}
 
@@ -75,27 +68,24 @@ const getRecommendedRules = (): Record<string, RuleSeverity> => getFlatConfigRul
 
 const getStrictRules = (): Record<string, RuleSeverity> => ({
   ...getRecommendedRules(),
-  ...Object.fromEntries(STRICT_ASTRO_RULE_IDS.map(ruleId => [ruleId, 'error']))
+  ...Object.fromEntries(STRICT_ASTRO_RULE_IDS.map(ruleId => [ruleId, 'error'])),
 })
 
-const getAllRules = (): Record<string, RuleSeverity> => Object.fromEntries(
-  Object.keys(astroPlugin.rules)
-    .map(ruleName => `astro/${ruleName}`)
-    .filter(ruleId => !isDeprecatedAstroRuleId(ruleId))
-    .map(ruleId => [ruleId, 'error'])
-)
+const getAllRules = (): Record<string, RuleSeverity> =>
+  Object.fromEntries(
+    Object.keys(astroPlugin.rules)
+      .map(ruleName => `astro/${ruleName}`)
+      .filter(ruleId => !isDeprecatedAstroRuleId(ruleId))
+      .map(ruleId => [ruleId, 'error']),
+  )
 
-export const getAstroEcosystemRules = (
-  preset: AstroRulePreset
-): Record<string, RuleSeverity> => {
+export const getAstroEcosystemRules = (preset: AstroRulePreset): Record<string, RuleSeverity> => {
   if (preset === 'all') return getAllRules()
 
   return preset === 'strict' ? getStrictRules() : getRecommendedRules()
 }
 
-export const disableDuplicateAstroDoctorRules = (
-  rules: Record<string, RuleSeverity>
-): Record<string, RuleSeverity> => {
+export const disableDuplicateAstroDoctorRules = (rules: Record<string, RuleSeverity>): Record<string, RuleSeverity> => {
   const deduplicatedRules = { ...rules }
 
   for (const [upstreamRuleId, astroDoctorRuleId] of Object.entries(ASTRO_DOCTOR_DUPLICATE_RULES)) {
@@ -110,7 +100,7 @@ export const disableDuplicateAstroDoctorRules = (
 }
 
 export const ASTRO_ESLINT_PLUGINS: NonNullable<Linter.Config['plugins']> = {
-  astro: astroPlugin
+  astro: astroPlugin,
 }
 
 export const getAstroRuleCategory = (ruleId: string): RuleCategory | undefined => {
@@ -137,16 +127,17 @@ export const getAstroRuleDescription = (ruleId: string): string | undefined => {
   return astroPlugin.rules[ruleName]?.meta?.docs?.description
 }
 
-export const getAstroEcosystemRuleDocs = (): Record<string, string> => Object.fromEntries(
-  Object.entries(astroPlugin.rules)
-    .filter(([ruleName]) => !isDeprecatedAstroRuleId(`astro/${ruleName}`))
-    .map(([ruleName, rule]) => {
-      const ruleId = `astro/${ruleName}`
-      const category = getAstroRuleCategory(ruleId)?.replace('-', ' ') ?? 'best practices'
-      const description = rule.meta?.docs?.description ?? ruleName
+export const getAstroEcosystemRuleDocs = (): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(astroPlugin.rules)
+      .filter(([ruleName]) => !isDeprecatedAstroRuleId(`astro/${ruleName}`))
+      .map(([ruleName, rule]) => {
+        const ruleId = `astro/${ruleName}`
+        const category = getAstroRuleCategory(ruleId)?.replace('-', ' ') ?? 'best practices'
+        const description = rule.meta?.docs?.description ?? ruleName
 
-      return [ruleId, `${category} · ${description}`]
-    })
-)
+        return [ruleId, `${category} · ${description}`]
+      }),
+  )
 
 export const getAstroEcosystemRuleCount = (): number => Object.keys(getAllRules()).length

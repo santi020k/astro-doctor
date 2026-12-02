@@ -4,6 +4,9 @@ Astro Doctor is a diagnostic CLI and ESLint plugin for Astro codebases.
 It was inspired by **[react-doctor](https://github.com/millionco/react-doctor)** by Million Software, Inc —
 an excellent tool that does the same for React. Same concept, same philosophy, built for Astro.
 
+Run `pnpm lint` for Pawl semantic checks and Biome formatting. The shared locked policy
+must remain enabled; see `docs/quality-v2-rollout.md` for the explicit processor and runtime boundaries.
+
 ESLint configuration powered by [`@santi020k/eslint-config-basic`](https://github.com/santi020k/eslint-config-basic).
 
 For a full AI context file, see `llms.txt`.
@@ -86,6 +89,7 @@ pnpm typecheck
 ## Astro-Specific Knowledge
 
 ### Client Directives (Performance)
+
 - `client:load` — hydrates immediately on page load. Most aggressive; use sparingly.
 - `client:idle` — hydrates after the page is done with initial load. Preferred for non-critical UI.
 - `client:visible` — hydrates when the component enters the viewport. Best for below-the-fold content.
@@ -93,14 +97,17 @@ pnpm typecheck
 - `client:only` — skips SSR entirely; renders only on the client.
 
 ### Image Optimization
+
 - Prefer `<Image>` or `<Picture>` from `astro:assets` over raw `<img>`.
 - `<Image>` enforces `alt`, `width`, `height`, and runs build-time optimization.
 
 ### Security
+
 - `set:html` injects raw HTML — potential XSS if the value is user-controlled.
 - Always sanitize values passed to `set:html`.
 
 ### Content Collections
+
 - Prefer `getCollection()` / `getEntry()` over direct `import.meta.glob()` for typed, validated content.
 
 ## Imported Claude Cowork project instructions

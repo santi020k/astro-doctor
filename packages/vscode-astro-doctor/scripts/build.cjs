@@ -7,29 +7,15 @@ const PACKAGE_ROOT = resolve(__dirname, '..')
 const DIST_PATH = resolve(PACKAGE_ROOT, 'dist')
 const ASTRO_ESLINT_PARSER_PACKAGE_PATH = require.resolve('astro-eslint-parser/package.json')
 
-const ASTRO_ESLINT_PARSER_PATH = resolve(
-  dirname(ASTRO_ESLINT_PARSER_PACKAGE_PATH),
-  'lib/index.mjs',
-)
+const ASTRO_ESLINT_PARSER_PATH = resolve(dirname(ASTRO_ESLINT_PARSER_PACKAGE_PATH), 'lib/index.mjs')
 
-const ASTRO_COMPILER_WASI_PACKAGE_PATH = require.resolve(
-  '@astrojs/compiler-binding-wasm32-wasi/package.json',
-)
+const ASTRO_COMPILER_WASI_PACKAGE_PATH = require.resolve('@astrojs/compiler-binding-wasm32-wasi/package.json')
 
-const ASTRO_COMPILER_WASI_PATH = resolve(
-  dirname(ASTRO_COMPILER_WASI_PACKAGE_PATH),
-  'astro.wasm32-wasi.wasm',
-)
+const ASTRO_COMPILER_WASI_PATH = resolve(dirname(ASTRO_COMPILER_WASI_PACKAGE_PATH), 'astro.wasm32-wasi.wasm')
 
-const ASTRO_COMPILER_WASI_ENTRY_PATH = resolve(
-  dirname(ASTRO_COMPILER_WASI_PACKAGE_PATH),
-  'astro.wasi.cjs',
-)
+const ASTRO_COMPILER_WASI_ENTRY_PATH = resolve(dirname(ASTRO_COMPILER_WASI_PACKAGE_PATH), 'astro.wasi.cjs')
 
-const ASTRO_COMPILER_WASI_WORKER_PATH = resolve(
-  dirname(ASTRO_COMPILER_WASI_PACKAGE_PATH),
-  'wasi-worker.mjs',
-)
+const ASTRO_COMPILER_WASI_WORKER_PATH = resolve(dirname(ASTRO_COMPILER_WASI_PACKAGE_PATH), 'wasi-worker.mjs')
 
 const SERVER_ENTRY = 'import { runLsp } from "../astro-doctor/src/lsp.js"\n\nrunLsp()\n'
 
@@ -78,8 +64,8 @@ const run = async () => {
   copyFileSync(ASTRO_COMPILER_WASI_WORKER_PATH, resolve(DIST_PATH, 'wasi-worker.mjs'))
 }
 
-run().catch((error) => {
-  process.stderr.write(`${error instanceof Error ? error.stack ?? error.message : String(error)}\n`)
+run().catch(error => {
+  process.stderr.write(`${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`)
 
   process.exitCode = 1
 })

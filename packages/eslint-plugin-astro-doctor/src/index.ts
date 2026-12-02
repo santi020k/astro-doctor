@@ -3,13 +3,8 @@ import { createRequire } from 'node:module'
 import * as typescriptParser from '@typescript-eslint/parser'
 import * as astroParser from 'astro-eslint-parser'
 import type { Linter } from 'eslint'
-
+import { ASTRO_ESLINT_PLUGINS, disableDuplicateAstroDoctorRules, getAstroEcosystemRules } from './astro-rules.js'
 import { RECOMMENDED_RULES, rules } from './rules/index.js'
-import {
-  ASTRO_ESLINT_PLUGINS,
-  disableDuplicateAstroDoctorRules,
-  getAstroEcosystemRules
-} from './astro-rules.js'
 
 const require = createRequire(import.meta.url)
 
@@ -31,52 +26,52 @@ interface AstroDoctorPlugin {
 const plugin: AstroDoctorPlugin = {
   meta: {
     name: '@santi020k/eslint-plugin-astro-doctor',
-    version
+    version,
   },
   rules,
-  configs: {}
+  configs: {},
 }
 
 plugin.configs.recommended = {
   files: ['**/*.astro'],
   plugins: {
     'astro-doctor': plugin,
-    ...ASTRO_ESLINT_PLUGINS
+    ...ASTRO_ESLINT_PLUGINS,
   },
   languageOptions: {
     parser: astroParser,
     parserOptions: {
       sourceType: 'module',
       parser: typescriptParser,
-      extraFileExtensions: ['.astro']
-    }
+      extraFileExtensions: ['.astro'],
+    },
   },
   rules: disableDuplicateAstroDoctorRules({
     ...RECOMMENDED_RULES,
-    ...getAstroEcosystemRules('recommended')
-  })
+    ...getAstroEcosystemRules('recommended'),
+  }),
 }
 
-const getStrictAstroDoctorRules = (): Record<string, 'error'> => Object.fromEntries(Object.keys(RECOMMENDED_RULES).map(ruleId => [ruleId, 'error']))
+const getStrictAstroDoctorRules = (): Record<string, 'error'> =>
+  Object.fromEntries(Object.keys(RECOMMENDED_RULES).map(ruleId => [ruleId, 'error']))
 
 plugin.configs.strict = {
   ...plugin.configs.recommended,
   rules: disableDuplicateAstroDoctorRules({
     ...getStrictAstroDoctorRules(),
-    ...getAstroEcosystemRules('strict')
-  })
+    ...getAstroEcosystemRules('strict'),
+  }),
 }
 
 plugin.configs.all = {
   ...plugin.configs.recommended,
   rules: disableDuplicateAstroDoctorRules({
     ...getStrictAstroDoctorRules(),
-    ...getAstroEcosystemRules('all')
-  })
+    ...getAstroEcosystemRules('all'),
+  }),
 }
 
 export default plugin
-export { RECOMMENDED_RULES, rules }
 export type { AstroRulePreset, RuleSeverity } from './astro-rules.js'
 export {
   ASTRO_ESLINT_PLUGINS,
@@ -86,6 +81,7 @@ export {
   getAstroEcosystemRules,
   getAstroRuleCategory,
   getAstroRuleDescription,
-  getAstroRuleDocUrl
+  getAstroRuleDocUrl,
 } from './astro-rules.js'
 export type { AstroDoctorRule, RuleCategory } from './types.js'
+export { RECOMMENDED_RULES, rules }

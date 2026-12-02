@@ -20,18 +20,17 @@ export default createRule({
   meta: {
     type: 'suggestion',
     docs: {
-      description:
-        'Enforce class:list over template literals or string concatenation for dynamic class names',
+      description: 'Enforce class:list over template literals or string concatenation for dynamic class names',
       category: 'best-practices',
       recommended: true,
-      url: `${RULE_DOCS_BASE_URL}/prefer-class-list`
+      url: `${RULE_DOCS_BASE_URL}/prefer-class-list`,
     },
     messages: {
       preferClassList:
         'Use class:list={[...]} instead of template literals or string concatenation for dynamic class names. ' +
-        'class:list is more readable, supports objects for conditional classes, and is the Astro-idiomatic approach.'
+        'class:list is more readable, supports objects for conditional classes, and is the Astro-idiomatic approach.',
     },
-    schema: []
+    schema: [],
   },
   create(context) {
     if (!isAstroFile(context.filename)) return {}
@@ -45,7 +44,7 @@ export default createRule({
 
           reportAstroNode(context, attributeNode, 'preferClassList')
         })
-      }
+      },
     }
-  }
+  },
 })

@@ -22,12 +22,16 @@ const isImportMetaEnv = (node: unknown): boolean => {
 
   const metaProperty = node.object
 
-  return isRecord(metaProperty) && metaProperty.type === 'MetaProperty' &&
+  return (
+    isRecord(metaProperty) &&
+    metaProperty.type === 'MetaProperty' &&
     getPropertyName(metaProperty.meta, false) === 'import' &&
     getPropertyName(metaProperty.property, false) === 'meta'
+  )
 }
 
-const looksLikeSecret = (variableName: string): boolean => variableName.startsWith(PUBLIC_ENV_PREFIX) &&
+const looksLikeSecret = (variableName: string): boolean =>
+  variableName.startsWith(PUBLIC_ENV_PREFIX) &&
   variableName.split('_').some(namePart => SECRET_ENV_NAME_PARTS.has(namePart))
 
 export default createRule({
@@ -37,14 +41,14 @@ export default createRule({
       description: 'Warn when PUBLIC_ environment variables appear to contain secrets',
       category: 'security',
       recommended: true,
-      url: `${RULE_DOCS_BASE_URL}/no-public-secret-env`
+      url: `${RULE_DOCS_BASE_URL}/no-public-secret-env`,
     },
     messages: {
       publicSecretEnv:
         '{{variableName}} is exposed to client-side code because it starts with PUBLIC_. ' +
-        'Rename it or move the secret to a server-only environment variable.'
+        'Rename it or move the secret to a server-only environment variable.',
     },
-    schema: []
+    schema: [],
   },
   create(context) {
     if (!isAstroFile(context.filename)) return {}
@@ -69,7 +73,7 @@ export default createRule({
 
           reportSecret(node, getPropertyName(propertyNode.key, propertyNode.computed))
         }
-      }
+      },
     }
-  }
+  },
 })

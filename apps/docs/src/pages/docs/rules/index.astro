@@ -8,11 +8,13 @@ import { Badge, Icon, Link, Stat, StatLabel, StatValue } from '@santi020k/lumen-
 
 import { CATEGORY_LABELS, PROJECT_AUDITS, RULES } from '@/data/rules'
 
-const categories = Object.entries(CATEGORY_LABELS).map(([category, label]) => ({
-  category,
-  label,
-  rules: RULES.filter(ruleDefinition => ruleDefinition.category === category)
-})).filter(categoryDefinition => categoryDefinition.rules.length > 0)
+const categories = Object.entries(CATEGORY_LABELS)
+  .map(([category, label]) => ({
+    category,
+    label,
+    rules: RULES.filter(ruleDefinition => ruleDefinition.category === category),
+  }))
+  .filter(categoryDefinition => categoryDefinition.rules.length > 0)
 ---
 
 <Docs

@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -20,9 +30,11 @@ test('shared compiler, lint and export inputs invalidate actual Turbo task hashe
 
   context.after(() => rmSync(directory, { recursive: true, force: true }))
 
-  const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, env: environment, encoding: 'utf8' }).split('\0').filter(Boolean)
+  const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, env: environment, encoding: 'utf8' })
+    .split('\0')
+    .filter(Boolean)
 
-  for (const file of tracked) {
+  for (const file of new Set([...tracked, 'pawl.config.json', 'biome.json', 'scripts/pawl-eslint.mjs'])) {
     if (!existsSync(join(root, file)) || !lstatSync(join(root, file)).isFile()) continue
 
     mkdirSync(dirname(join(directory, file)), { recursive: true })
@@ -35,12 +47,16 @@ test('shared compiler, lint and export inputs invalidate actual Turbo task hashe
   execFileSync('git', ['init', '--quiet'], { cwd: directory, env: environment })
 
   const hashes = (extraEnvironment = {}) => {
-    const output = execFileSync(process.execPath, [turbo, 'run', 'build', 'typecheck', 'lint', 'check:exports', 'test', 'test:coverage', '--dry=json'], {
-      cwd: directory,
-      env: { ...environment, ...extraEnvironment },
-      encoding: 'utf8',
-      maxBuffer: TURBO_DRY_RUN_MAX_BUFFER_BYTES,
-    })
+    const output = execFileSync(
+      process.execPath,
+      [turbo, 'run', 'build', 'typecheck', 'lint', 'check:exports', 'test', 'test:coverage', '--dry=json'],
+      {
+        cwd: directory,
+        env: { ...environment, ...extraEnvironment },
+        encoding: 'utf8',
+        maxBuffer: TURBO_DRY_RUN_MAX_BUFFER_BYTES,
+      },
+    )
 
     const { tasks } = JSON.parse(output)
 
@@ -56,6 +72,9 @@ test('shared compiler, lint and export inputs invalidate actual Turbo task hashe
     ['tsconfig.base.json', ['build', 'typecheck']],
     ['tsconfig.eslint.json', ['lint']],
     ['eslint.config.js', ['lint']],
+    ['pawl.config.json', ['lint']],
+    ['biome.json', ['lint']],
+    ['scripts/pawl-eslint.mjs', ['lint']],
     ['scripts/check-package-exports.mjs', ['check:exports']],
   ]
 

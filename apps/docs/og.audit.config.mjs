@@ -5,5 +5,5 @@ export default defineAuditConfig({
   directory: 'dist',
   manifest: 'public/og/manifest.json',
   siteUrl: 'https://doctor.santi020k.com',
-  ...standardAuditRules({ sitemap: { reportOrphans: true } })
+  ...standardAuditRules({ sitemap: { reportOrphans: true } }),
 })

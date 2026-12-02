@@ -1,14 +1,12 @@
 import { relative } from 'node:path'
 
 import type { AstroDoctorRule } from '@santi020k/eslint-plugin-astro-doctor'
-import astroDoctorPlugin, {
-  getAstroEcosystemRuleDocs
-} from '@santi020k/eslint-plugin-astro-doctor'
+import astroDoctorPlugin, { getAstroEcosystemRuleDocs } from '@santi020k/eslint-plugin-astro-doctor'
 
 import type { Diagnostic, ProjectScanResult, ScanResult } from '../types.js'
 
 const useColor = (): boolean => process.stdout.isTTY && process.env.NO_COLOR === undefined
-const ansi = (code: string) => (text: string) => useColor() ? `\x1b[${code}m${text}\x1b[0m` : text
+const ansi = (code: string) => (text: string) => (useColor() ? `\x1b[${code}m${text}\x1b[0m` : text)
 const bold = ansi('1')
 const dim = ansi('2')
 const underline = ansi('4')
@@ -24,7 +22,7 @@ const SCORE_EMOJI: Record<string, string> = {
   B: '🟢',
   C: '🟡',
   D: '🟠',
-  F: '🔴'
+  F: '🔴',
 }
 
 const colorScore = (score: number, label: string): string => {
@@ -42,10 +40,7 @@ const PAD_LOCATION = 8
 const formatDiagnosticRow = (diagnostic: Diagnostic): string => {
   const location = dim(`${diagnostic.line}:${diagnostic.column}`.padEnd(PAD_LOCATION))
 
-  const severityText =
-    diagnostic.severity === 'error' ?
-      red('error  ') :
-      yellow('warning')
+  const severityText = diagnostic.severity === 'error' ? red('error  ') : yellow('warning')
 
   const ruleShortName = dim(`  (${diagnostic.ruleId.replace('astro-doctor/', '')})`)
 
@@ -93,7 +88,7 @@ const formatBreakdownLine = (result: ScanResult): string => {
     ['perf', scoreBreakdown.performance],
     ['a11y', scoreBreakdown.accessibility],
     ['sec', scoreBreakdown.security],
-    ['practices', scoreBreakdown['best-practices']]
+    ['practices', scoreBreakdown['best-practices']],
   ]
 
   const parts = categories.map(([label, score]) => `${label}: ${colorScore(score, '')}`.replace(' ()', ''))
@@ -118,9 +113,9 @@ const getRuleDocs = (): Record<string, string> => ({
       const category = ruleMetadata.docs.category.replace('-', ' ')
 
       return [ruleId, `${category} · ${ruleMetadata.docs.description}`]
-    })
+    }),
   ),
-  ...getAstroEcosystemRuleDocs()
+  ...getAstroEcosystemRuleDocs(),
 })
 
 const formatVerboseRuleSummary = (diagnostics: readonly Diagnostic[]): string => {
@@ -162,7 +157,7 @@ export const formatScoreOnly = (result: ScanResult): string => String(result.sco
 export const formatProjectScoreTable = (
   projects: readonly ProjectScanResult[],
   aggregate: ScanResult,
-  showScore: boolean
+  showScore: boolean,
 ): string => {
   if (!showScore || projects.length === 0) return ''
 
@@ -185,9 +180,15 @@ export const formatProjectScoreTable = (
 
 const formatWorkflowSummary = (result: ScanResult): string => {
   const baseline = result.baselineProgress
-  const baselineSummary = baseline === undefined ? '' : `\nBaseline: ${baseline.newCount} new · ${baseline.existingCount} existing · ${baseline.resolvedCount === undefined ? 'resolved not evaluated (partial scan)' : `${baseline.resolvedCount} resolved`}`
+  const baselineSummary =
+    baseline === undefined
+      ? ''
+      : `\nBaseline: ${baseline.newCount} new · ${baseline.existingCount} existing · ${baseline.resolvedCount === undefined ? 'resolved not evaluated (partial scan)' : `${baseline.resolvedCount} resolved`}`
   const preview = result.fixPreview
-  const fixSummary = preview === undefined ? '' : `\nFix preview: ${preview.fixedCount} fixed · ${preview.remainingCount} remaining · files to change: ${preview.changes.length} (source files unchanged)\n${preview.changes.map(change => change.diff).join('\n\n')}`
+  const fixSummary =
+    preview === undefined
+      ? ''
+      : `\nFix preview: ${preview.fixedCount} fixed · ${preview.remainingCount} remaining · files to change: ${preview.changes.length} (source files unchanged)\n${preview.changes.map(change => change.diff).join('\n\n')}`
 
   return `${baselineSummary}${fixSummary}`
 }
@@ -196,7 +197,7 @@ export const formatConsoleReport = (
   result: ScanResult,
   rootDirectory = process.cwd(),
   showScore = true,
-  verbose = false
+  verbose = false,
 ): string => {
   const workflowSummary = formatWorkflowSummary(result)
   const scoreLine = formatScoreLine(result, showScore)
@@ -206,9 +207,10 @@ export const formatConsoleReport = (
   if (result.diagnostics.length === 0) {
     const fileLabel = result.fileCount === 1 ? '1 file' : `${result.fileCount} files`
 
-    const cleanSummary = result.fixPreview === undefined ?
-      `No issues found across ${fileLabel}. Your Astro is healthy!` :
-      `No issues would remain after fixes across ${fileLabel}.`
+    const cleanSummary =
+      result.fixPreview === undefined
+        ? `No issues found across ${fileLabel}. Your Astro is healthy!`
+        : `No issues would remain after fixes across ${fileLabel}.`
 
     return `\n${green('✔')} ${cleanSummary}${workflowSummary}${verboseSummary}${timings}${scoreLine}\n`
   }

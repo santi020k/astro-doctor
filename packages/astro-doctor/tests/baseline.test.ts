@@ -11,7 +11,7 @@ import {
   filterPersistentBaselineDiagnostics,
   readPersistentBaseline,
   scanBaseline,
-  writePersistentBaseline
+  writePersistentBaseline,
 } from '../src/baseline.js'
 import { resolveBaseRevision } from '../src/git.js'
 import { scan } from '../src/scanner/index.js'
@@ -26,10 +26,10 @@ describe('baseline comparison', () => {
     mkdirSync(testDirectory, { recursive: true })
     execFileSync('git', ['init'], { cwd: testDirectory })
     execFileSync('git', ['config', 'user.email', 'astro-doctor@example.com'], {
-      cwd: testDirectory
+      cwd: testDirectory,
     })
     execFileSync('git', ['config', 'user.name', 'Astro Doctor'], {
-      cwd: testDirectory
+      cwd: testDirectory,
     })
   })
 
@@ -50,17 +50,20 @@ describe('baseline comparison', () => {
 
     const currentResult = await scan({
       directory: testDirectory,
-      files: [astroFilePath]
+      files: [astroFilePath],
     })
     const baseline = await scanBaseline({
       repositoryDirectory: testDirectory,
       projectDirectory: testDirectory,
       files: [astroFilePath],
       baseRevision,
-      scanOptions: {}
+      scanOptions: {},
     })
     const introducedResult = filterIntroducedDiagnostics(
-      currentResult, baseline.result, testDirectory, baseline.rootDirectory
+      currentResult,
+      baseline.result,
+      testDirectory,
+      baseline.rootDirectory,
     )
 
     expect(introducedResult.diagnostics).toHaveLength(1)
@@ -71,28 +74,22 @@ describe('baseline comparison', () => {
     const layoutFilePath = join(testDirectory, 'layout.astro')
     const componentFilePath = join(testDirectory, 'component.astro')
     const lifecycleRules: Record<string, 'warn'> = {
-      'astro-doctor/require-client-router-script-lifecycle': 'warn'
+      'astro-doctor/require-client-router-script-lifecycle': 'warn',
     }
 
-    writeFileSync(
-      layoutFilePath, '---\nimport { ClientRouter } from \'astro:transitions\'\n---\n<ClientRouter />'
-    )
-    writeFileSync(
-      componentFilePath, '<script>document.addEventListener(\'DOMContentLoaded\', () => {})</script>'
-    )
+    writeFileSync(layoutFilePath, "---\nimport { ClientRouter } from 'astro:transitions'\n---\n<ClientRouter />")
+    writeFileSync(componentFilePath, "<script>document.addEventListener('DOMContentLoaded', () => {})</script>")
     execFileSync('git', ['add', '.'], { cwd: testDirectory })
     execFileSync('git', ['commit', '-m', 'baseline'], { cwd: testDirectory })
 
     const baseRevision = resolveBaseRevision(testDirectory, 'HEAD')
 
-    writeFileSync(
-      componentFilePath, '<script>document.addEventListener(\'DOMContentLoaded\', () => {})</script>\n'
-    )
+    writeFileSync(componentFilePath, "<script>document.addEventListener('DOMContentLoaded', () => {})</script>\n")
 
     const currentResult = await scan({
       directory: testDirectory,
       files: [componentFilePath],
-      rules: lifecycleRules
+      rules: lifecycleRules,
     })
     const baseline = await scanBaseline({
       repositoryDirectory: testDirectory,
@@ -100,17 +97,20 @@ describe('baseline comparison', () => {
       files: [componentFilePath],
       baseRevision,
       scanOptions: {
-        rules: lifecycleRules
-      }
+        rules: lifecycleRules,
+      },
     })
     const introducedResult = filterIntroducedDiagnostics(
-      currentResult, baseline.result, testDirectory, baseline.rootDirectory
+      currentResult,
+      baseline.result,
+      testDirectory,
+      baseline.rootDirectory,
     )
 
     expect(currentResult.diagnostics).toEqual([
       expect.objectContaining({
-        ruleId: 'astro-doctor/require-client-router-script-lifecycle'
-      })
+        ruleId: 'astro-doctor/require-client-router-script-lifecycle',
+      }),
     ])
     expect(introducedResult.diagnostics).toEqual([])
   })
@@ -119,11 +119,10 @@ describe('baseline comparison', () => {
     const packageFilePath = join(testDirectory, 'package.json')
 
     mkdirSync(join(testDirectory, 'src'), { recursive: true })
+    writeFileSync(packageFilePath, JSON.stringify({ dependencies: { astro: '^6.0.0' } }))
     writeFileSync(
-      packageFilePath, JSON.stringify({ dependencies: { astro: '^6.0.0' } })
-    )
-    writeFileSync(
-      join(testDirectory, 'astro.config.ts'), 'export default defineConfig({ experimental: { advancedRouting: true } })'
+      join(testDirectory, 'astro.config.ts'),
+      'export default defineConfig({ experimental: { advancedRouting: true } })',
     )
     writeFileSync(join(testDirectory, 'src', 'fetch.ts'), 'export const fetchJson = () => null')
     execFileSync('git', ['add', '.'], { cwd: testDirectory })
@@ -131,34 +130,35 @@ describe('baseline comparison', () => {
 
     const baseRevision = resolveBaseRevision(testDirectory, 'HEAD')
 
-    writeFileSync(
-      packageFilePath, JSON.stringify({ dependencies: { astro: '^7.0.0' } })
-    )
+    writeFileSync(packageFilePath, JSON.stringify({ dependencies: { astro: '^7.0.0' } }))
 
     const currentResult = await scan({
       directory: testDirectory,
-      files: [packageFilePath]
+      files: [packageFilePath],
     })
     const baseline = await scanBaseline({
       repositoryDirectory: testDirectory,
       projectDirectory: testDirectory,
       files: [packageFilePath],
       baseRevision,
-      scanOptions: {}
+      scanOptions: {},
     })
     const introducedResult = filterIntroducedDiagnostics(
-      currentResult, baseline.result, testDirectory, baseline.rootDirectory
+      currentResult,
+      baseline.result,
+      testDirectory,
+      baseline.rootDirectory,
     )
 
     expect(introducedResult.diagnostics).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          ruleId: 'astro-doctor/no-legacy-astro-7-experimental-flags'
+          ruleId: 'astro-doctor/no-legacy-astro-7-experimental-flags',
         }),
         expect.objectContaining({
-          ruleId: 'astro-doctor/require-fetch-default-export'
-        })
-      ])
+          ruleId: 'astro-doctor/require-fetch-default-export',
+        }),
+      ]),
     )
   })
 
@@ -166,42 +166,41 @@ describe('baseline comparison', () => {
     const configFilePath = join(testDirectory, 'astro.config.ts')
 
     mkdirSync(join(testDirectory, 'src'), { recursive: true })
-    writeFileSync(
-      join(testDirectory, 'package.json'), JSON.stringify({ dependencies: { astro: '>=6' } })
-    )
+    writeFileSync(join(testDirectory, 'package.json'), JSON.stringify({ dependencies: { astro: '>=6' } }))
     writeFileSync(configFilePath, 'export default defineConfig({})\n')
     writeFileSync(join(testDirectory, 'src', 'fetch.ts'), 'export const fetchJson = () => null')
     execFileSync('git', ['add', '.'], { cwd: testDirectory })
     execFileSync('git', ['commit', '-m', 'baseline'], { cwd: testDirectory })
 
     mkdirSync(join(testDirectory, 'node_modules', 'astro'), { recursive: true })
-    writeFileSync(
-      join(testDirectory, 'node_modules', 'astro', 'package.json'), JSON.stringify({ version: '7.3.5' })
-    )
+    writeFileSync(join(testDirectory, 'node_modules', 'astro', 'package.json'), JSON.stringify({ version: '7.3.5' }))
     writeFileSync(configFilePath, 'export default defineConfig({})\n\n')
 
     const baseRevision = resolveBaseRevision(testDirectory, 'HEAD')
     const currentResult = await scan({
       directory: testDirectory,
-      files: [configFilePath]
+      files: [configFilePath],
     })
     const baseline = await scanBaseline({
       repositoryDirectory: testDirectory,
       projectDirectory: testDirectory,
       files: [configFilePath],
       baseRevision,
-      scanOptions: {}
+      scanOptions: {},
     })
     const introducedResult = filterIntroducedDiagnostics(
-      currentResult, baseline.result, testDirectory, baseline.rootDirectory
+      currentResult,
+      baseline.result,
+      testDirectory,
+      baseline.rootDirectory,
     )
 
     expect(currentResult.diagnostics).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          ruleId: 'astro-doctor/require-fetch-default-export'
-        })
-      ])
+          ruleId: 'astro-doctor/require-fetch-default-export',
+        }),
+      ]),
     )
     expect(introducedResult.diagnostics).toEqual([])
   })
@@ -221,7 +220,7 @@ describe('baseline comparison', () => {
       projectDirectory: testDirectory,
       files: [astroFilePath],
       baseRevision,
-      scanOptions: {}
+      scanOptions: {},
     })
 
     expect(baseline.result.fileCount).toBe(1)
@@ -239,9 +238,7 @@ describe('baseline comparison', () => {
     writePersistentBaseline(baselineFilePath, baseline)
 
     const loadedBaseline = readPersistentBaseline(baselineFilePath)
-    const filteredResult = filterPersistentBaselineDiagnostics(
-      initialResult, loadedBaseline, testDirectory
-    )
+    const filteredResult = filterPersistentBaselineDiagnostics(initialResult, loadedBaseline, testDirectory)
 
     expect(loadedBaseline.version).toBe(1)
     expect(filteredResult.diagnostics).toEqual([])
@@ -259,28 +256,25 @@ describe('baseline comparison', () => {
     writeFileSync(astroFilePath, '---\n---\n<img src="/hero.png" />')
 
     const currentResult = await scan({ directory: testDirectory })
-    const filteredResult = filterPersistentBaselineDiagnostics(
-      currentResult, baseline, testDirectory
-    )
+    const filteredResult = filterPersistentBaselineDiagnostics(currentResult, baseline, testDirectory)
 
     expect(filteredResult.diagnostics).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ ruleId: 'astro-doctor/no-missing-alt' })
-      ])
+      expect.arrayContaining([expect.objectContaining({ ruleId: 'astro-doctor/no-missing-alt' })]),
     )
   })
 
   test('rejects an unsupported persistent baseline version', () => {
     const baselineFilePath = join(testDirectory, '.astro-doctor-baseline.json')
 
-    writeFileSync(baselineFilePath, JSON.stringify({
-      version: 999,
-      generatedAt: new Date().toISOString(),
-      entries: []
-    }))
-
-    expect(() => readPersistentBaseline(baselineFilePath)).toThrow(
-      'Unsupported baseline version'
+    writeFileSync(
+      baselineFilePath,
+      JSON.stringify({
+        version: 999,
+        generatedAt: new Date().toISOString(),
+        entries: [],
+      }),
     )
+
+    expect(() => readPersistentBaseline(baselineFilePath)).toThrow('Unsupported baseline version')
   })
 })

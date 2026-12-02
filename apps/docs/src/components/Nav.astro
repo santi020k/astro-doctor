@@ -1,9 +1,8 @@
 ---
+import { Button, ButtonLink, Icon, Link, NavigationMenu, Sheet, ThemeToggle } from '@santi020k/lumen-astro'
 import DocsSidebar from '@/components/DocsSidebar.astro'
 import GitHubIcon from '@/components/github-icon.astro'
 import LogoMark from '@/components/logo-mark.astro'
-
-import { Button, ButtonLink, Icon, Link, NavigationMenu, Sheet, ThemeToggle } from '@santi020k/lumen-astro'
 
 import { GITHUB_URL, SITE_NAME } from '@/site.config'
 
@@ -14,7 +13,7 @@ const isCliActive = currentPath === '/docs/cli' || currentPath.startsWith('/docs
 const navigationItems = [
   { label: 'Documentation', href: '/docs', active: currentPath.startsWith('/docs') && !isRulesActive && !isCliActive },
   { label: 'Rules', href: '/docs/rules', active: isRulesActive },
-  { label: 'CLI', href: '/docs/cli', active: isCliActive }
+  { label: 'CLI', href: '/docs/cli', active: isCliActive },
 ]
 ---
 

@@ -8,18 +8,13 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**'],
-      exclude: [
-        'src/install.ts',
-        'src/lsp.ts',
-        'src/why.ts',
-        'src/rules-explain.ts'
-      ],
+      exclude: ['src/install.ts', 'src/lsp.ts', 'src/why.ts', 'src/rules-explain.ts'],
       thresholds: {
         statements: 70,
         branches: 55,
         functions: 70,
-        lines: 70
-      }
-    }
-  }
+        lines: 70,
+      },
+    },
+  },
 })

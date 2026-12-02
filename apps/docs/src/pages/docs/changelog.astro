@@ -1,37 +1,31 @@
 ---
-import Docs from '@/layouts/Docs.astro'
-
 import { Link } from '@santi020k/lumen-astro'
+import Docs from '@/layouts/Docs.astro'
 
 import { compiledContent as compileAstroDoctorChangelog } from '../../../../../packages/astro-doctor/CHANGELOG.md'
 import { compiledContent as compileEslintPluginChangelog } from '../../../../../packages/eslint-plugin-astro-doctor/CHANGELOG.md'
 import { compiledContent as compileOxlintConfigChangelog } from '../../../../../packages/oxlint-config-astro-doctor/CHANGELOG.md'
 import { compiledContent as compileVsCodeExtensionChangelog } from '../../../../../packages/vscode-astro-doctor/CHANGELOG.md'
 
-const formatPackageChangelog = async (compile: () => Promise<string>, packageId: string): Promise<string> => (
-  await compile()
-)
-  .replaceAll('<h1', '<p class="changelog-source-title"')
-  .replaceAll('</h1>', '</p>')
-  .replaceAll('<h3', '<h4')
-  .replaceAll('</h3>', '</h4>')
-  .replaceAll('<h2', '<h3')
-  .replaceAll('</h2>', '</h3>')
-  .replaceAll(' id="', ` id="${packageId}-`)
-  .replaceAll(' href="#', ` href="#${packageId}-`)
-  .replaceAll(/<a (?=href="https?:\/\/)/g, '<a target="_blank" rel="noopener noreferrer" ')
+const formatPackageChangelog = async (compile: () => Promise<string>, packageId: string): Promise<string> =>
+  (await compile())
+    .replaceAll('<h1', '<p class="changelog-source-title"')
+    .replaceAll('</h1>', '</p>')
+    .replaceAll('<h3', '<h4')
+    .replaceAll('</h3>', '</h4>')
+    .replaceAll('<h2', '<h3')
+    .replaceAll('</h2>', '</h3>')
+    .replaceAll(' id="', ` id="${packageId}-`)
+    .replaceAll(' href="#', ` href="#${packageId}-`)
+    .replaceAll(/<a (?=href="https?:\/\/)/g, '<a target="_blank" rel="noopener noreferrer" ')
 
-const [
-  astroDoctorChangelog,
-  eslintPluginChangelog,
-  oxlintConfigChangelog,
-  vsCodeExtensionChangelog
-] = await Promise.all([
-  formatPackageChangelog(compileAstroDoctorChangelog, 'astro-doctor'),
-  formatPackageChangelog(compileEslintPluginChangelog, 'eslint-plugin'),
-  formatPackageChangelog(compileOxlintConfigChangelog, 'oxlint-config'),
-  formatPackageChangelog(compileVsCodeExtensionChangelog, 'vscode-extension')
-])
+const [astroDoctorChangelog, eslintPluginChangelog, oxlintConfigChangelog, vsCodeExtensionChangelog] =
+  await Promise.all([
+    formatPackageChangelog(compileAstroDoctorChangelog, 'astro-doctor'),
+    formatPackageChangelog(compileEslintPluginChangelog, 'eslint-plugin'),
+    formatPackageChangelog(compileOxlintConfigChangelog, 'oxlint-config'),
+    formatPackageChangelog(compileVsCodeExtensionChangelog, 'vscode-extension'),
+  ])
 ---
 
 <Docs

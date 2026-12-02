@@ -271,7 +271,9 @@ describe('createServerOptions', () => {
     const config = makeMockConfig({ nodePath: '/resolved/node', serverPath: '' })
     const runtime = { environment: ENV_PRODUCTION, preferWorkspaceServer: false }
 
-    workspaceFileSystem.stat.mockImplementation((uri) => uri.fsPath.includes('server.mjs') ? Promise.resolve(createMockFileStat()) : Promise.reject(new Error('missing')))
+    workspaceFileSystem.stat.mockImplementation(uri =>
+      uri.fsPath.includes('server.mjs') ? Promise.resolve(createMockFileStat()) : Promise.reject(new Error('missing')),
+    )
 
     const outputChannel = makeMockOutputChannel()
 
@@ -283,7 +285,7 @@ describe('createServerOptions', () => {
     )
 
     expect(result).toBeDefined()
-    expect((result as { run: { args?: string[], command?: string } }).run).toMatchObject({
+    expect((result as { run: { args?: string[]; command?: string } }).run).toMatchObject({
       args: [path.join('/ext', 'dist', 'server.mjs'), '--stdio'],
       command: '/resolved/node',
     })
@@ -393,27 +395,19 @@ describe('createServerStatusFeature', () => {
 
     feature.fillClientCapabilities(capabilities)
 
-    expect(
-      (capabilities.experimental as Record<string, unknown>).serverStatusNotification,
-    ).toBe(true)
+    expect((capabilities.experimental as Record<string, unknown>).serverStatusNotification).toBe(true)
   })
 
   test('merges into existing experimental capabilities', () => {
     const feature = createServerStatusFeature()
     const existing = { otherFlag: true }
-    const capabilities = { experimental: existing } as Parameters<
-      typeof feature.fillClientCapabilities
-    >[0]
+    const capabilities = { experimental: existing } as Parameters<typeof feature.fillClientCapabilities>[0]
 
     feature.fillClientCapabilities(capabilities)
 
-    expect(
-      (capabilities.experimental as Record<string, unknown>).serverStatusNotification,
-    ).toBe(true)
+    expect((capabilities.experimental as Record<string, unknown>).serverStatusNotification).toBe(true)
 
-    expect(
-      (capabilities.experimental as Record<string, unknown>).otherFlag,
-    ).toBe(true)
+    expect((capabilities.experimental as Record<string, unknown>).otherFlag).toBe(true)
   })
 })
 
@@ -452,8 +446,7 @@ describe('configuration lifecycle', () => {
 
     expect(LanguageClient).not.toHaveBeenCalled()
 
-    const configurationListener = vi.mocked(vscode.workspace.onDidChangeConfiguration)
-      .mock.calls[0]?.[0]
+    const configurationListener = vi.mocked(vscode.workspace.onDidChangeConfiguration).mock.calls[0]?.[0]
 
     enabled = true
     configurationListener?.({

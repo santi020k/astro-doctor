@@ -20,7 +20,8 @@ export class NpmRegistryError extends Error {
   }
 }
 
-export const getPackageVersionUrl = (packageName, version) => `${NPM_REGISTRY_URL}/${encodeURIComponent(packageName)}/${encodeURIComponent(version)}`
+export const getPackageVersionUrl = (packageName, version) =>
+  `${NPM_REGISTRY_URL}/${encodeURIComponent(packageName)}/${encodeURIComponent(version)}`
 
 export const getPublishedVersion = async (packageName, version, fetchManifest = fetch) => {
   const response = await fetchManifest(getPackageVersionUrl(packageName, version), {
@@ -45,13 +46,15 @@ export const getPublishedVersion = async (packageName, version, fetchManifest = 
   throw new NpmRegistryError(response.status, packageName, version)
 }
 
-export const isTransientRegistryError = error => error instanceof TypeError
-  || (error instanceof NpmRegistryError
-    && (error.status === HTTP_TOO_MANY_REQUESTS_STATUS || error.status >= HTTP_SERVER_ERROR_MIN_STATUS))
+export const isTransientRegistryError = error =>
+  error instanceof TypeError ||
+  (error instanceof NpmRegistryError &&
+    (error.status === HTTP_TOO_MANY_REQUESTS_STATUS || error.status >= HTTP_SERVER_ERROR_MIN_STATUS))
 
-const pause = async delayMs => new Promise(resolve => {
-  setTimeout(resolve, delayMs)
-})
+const pause = delayMs =>
+  new Promise(resolve => {
+    setTimeout(resolve, delayMs)
+  })
 
 const readPublishedVersion = async (packageName, version, fetchManifest) => {
   try {
@@ -65,13 +68,17 @@ const readPublishedVersion = async (packageName, version, fetchManifest) => {
   }
 }
 
-export const waitForPublished = async (packageName, version, {
-  fetchManifest = fetch,
-  timeoutMs = PUBLISH_VERIFY_TIMEOUT_MS,
-  initialDelayMs = PUBLISH_VERIFY_INITIAL_DELAY_MS,
-  maxDelayMs = PUBLISH_VERIFY_MAX_DELAY_MS,
-  backoffFactor = PUBLISH_VERIFY_BACKOFF_FACTOR,
-} = {}) => {
+export const waitForPublished = async (
+  packageName,
+  version,
+  {
+    fetchManifest = fetch,
+    timeoutMs = PUBLISH_VERIFY_TIMEOUT_MS,
+    initialDelayMs = PUBLISH_VERIFY_INITIAL_DELAY_MS,
+    maxDelayMs = PUBLISH_VERIFY_MAX_DELAY_MS,
+    backoffFactor = PUBLISH_VERIFY_BACKOFF_FACTOR,
+  } = {},
+) => {
   const deadline = Date.now() + timeoutMs
   let delayMs = initialDelayMs
 
@@ -95,7 +102,9 @@ export const waitForPublished = async (packageName, version, {
 }
 
 export const waitForAllPublished = async (releases, options = {}) => {
-  const results = await Promise.allSettled(releases.map(async release => waitForPublished(release.packageName, release.version, options)))
+  const results = await Promise.allSettled(
+    releases.map(release => waitForPublished(release.packageName, release.version, options)),
+  )
   const failure = results.find(result => result.status === 'rejected')
 
   if (failure) {
@@ -105,7 +114,9 @@ export const waitForAllPublished = async (releases, options = {}) => {
   const missing = releases.filter((_release, index) => !results[index].value)
 
   if (missing.length > 0) {
-    throw new Error(`Not found on the npm registry after publishing: ${missing.map(release => `${release.packageName}@${release.version}`).join(', ')}`)
+    throw new Error(
+      `Not found on the npm registry after publishing: ${missing.map(release => `${release.packageName}@${release.version}`).join(', ')}`,
+    )
   }
 
   return results.map(result => result.value)

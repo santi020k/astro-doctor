@@ -1,0 +1,55 @@
+{
+  "extends": "@santi020k/pawl-policy",
+  "engine": "eslint",
+  "formatter": "biome",
+  "ignore": [
+    "apps/docs/public/og/manifest.json",
+    "apps/docs/src/lib/generated-social-image.ts",
+    "agent/skills/lumen-ui/**"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "packages/astro-doctor/src/cli.ts",
+        "packages/astro-doctor/src/config.ts",
+        "packages/astro-doctor/src/explain-config.ts",
+        "packages/astro-doctor/src/lsp.ts",
+        "packages/astro-doctor/src/multi-project.ts",
+        "packages/astro-doctor/tests/diagnostic-workflows.test.ts",
+        "packages/vscode-astro-doctor/src/extension.ts",
+        "scripts/publish-packages.mjs",
+        "scripts/registry-verification.mjs",
+        "scripts/registry-verification.node-test.mjs"
+      ],
+      "rules": { "no-await-in-loop": "off" }
+    },
+    {
+      "files": [
+        "packages/astro-doctor/src/cli.ts",
+        "packages/astro-doctor/src/report/console.ts",
+        "packages/astro-doctor/src/telemetry.ts",
+        "packages/astro-doctor/tests/release-workflows.test.ts",
+        "packages/astro-doctor/tests/telemetry.test.ts",
+        "packages/vscode-astro-doctor/src/extension.ts",
+        "packages/vscode-astro-doctor/src/utils/resolve-node-command.ts",
+        "packages/vscode-astro-doctor/tests/extension.test.ts",
+        "packages/vscode-astro-doctor/tests/resolve-node-command.test.ts",
+        "packages/vscode-astro-doctor/tests/server-smoke.test.ts",
+        "scripts/check-package-exports.mjs",
+        "scripts/check-packed-install.mjs",
+        "scripts/ci-affected.mjs",
+        "scripts/publish-packages.mjs",
+        "scripts/quality-impact.node-test.mjs"
+      ],
+      "rules": { "turbo/no-undeclared-env-vars": "off" }
+    }
+  ],
+  "style": {
+    "indent": 2,
+    "quotes": "single",
+    "semicolons": false,
+    "trailingCommas": "all",
+    "arrowParens": "as-needed",
+    "lineWidth": 120
+  }
+}

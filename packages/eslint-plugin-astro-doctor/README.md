@@ -93,9 +93,12 @@ If your project already uses `@santi020k/eslint-config-basic`, Astro Doctor inte
 import { defineConfig } from '@santi020k/eslint-config-basic'
 import astroDoctorPlugin from '@santi020k/eslint-plugin-astro-doctor'
 
-export default await defineConfig({
-  frameworks: { astro: true },
-}, astroDoctorPlugin.configs.recommended)
+export default await defineConfig(
+  {
+    frameworks: { astro: true },
+  },
+  astroDoctorPlugin.configs.recommended,
+)
 ```
 
 ## Proprietary Rules

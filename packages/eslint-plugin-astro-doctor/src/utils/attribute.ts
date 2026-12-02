@@ -1,18 +1,16 @@
 import type { AstroAttributeNode } from './astro-ast.js'
 
-export const hasAstroAttribute = (
-  attributes: readonly AstroAttributeNode[],
-  attributeName: string
-): boolean => attributes.some(attributeNode => attributeNode.name === attributeName)
+export const hasAstroAttribute = (attributes: readonly AstroAttributeNode[], attributeName: string): boolean =>
+  attributes.some(attributeNode => attributeNode.name === attributeName)
 
 export const getAstroAttribute = (
   attributes: readonly AstroAttributeNode[],
-  attributeName: string
+  attributeName: string,
 ): AstroAttributeNode | undefined => attributes.find(attributeNode => attributeNode.name === attributeName)
 
 export const getAstroAttributeValue = (
   attributes: readonly AstroAttributeNode[],
-  attributeName: string
+  attributeName: string,
 ): string | undefined => {
   const attributeNode = getAstroAttribute(attributes, attributeName)
 

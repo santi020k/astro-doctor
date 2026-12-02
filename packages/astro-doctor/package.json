@@ -2,49 +2,69 @@
   "name": "@santi020k/astro-doctor",
   "version": "1.8.0",
   "description": "Your agent writes bad Astro. This catches it.",
-  "type": "module",
+  "keywords": [
+    "astro",
+    "linter",
+    "cli",
+    "accessibility",
+    "performance",
+    "security",
+    "agents"
+  ],
+  "homepage": "https://github.com/santi020k/astro-doctor#readme",
+  "bugs": {
+    "url": "https://github.com/santi020k/astro-doctor/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/santi020k/astro-doctor.git",
+    "directory": "packages/astro-doctor"
+  },
+  "license": "MIT",
+  "author": "santi020k",
   "sideEffects": false,
-  "main": "./dist/src/index.js",
-  "types": "./dist/src/index.d.ts",
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/src/index.d.ts",
       "default": "./dist/src/index.js"
     }
   },
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "bin": {
+    "astro-doctor": "./dist/bin/astro-doctor.js"
+  },
   "files": [
     "dist/**/*.js",
     "dist/**/*.d.ts",
     "dist/skills/**/*.md"
   ],
-  "bin": {
-    "astro-doctor": "./dist/bin/astro-doctor.js"
-  },
   "scripts": {
     "build": "tsc --project tsconfig.json && node ../../scripts/copy-agent-skill.mjs",
+    "check:exports": "node ../../scripts/check-package-exports.mjs",
+    "clean": "rm -rf dist",
     "dev": "tsc --project tsconfig.json --watch",
-    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests bin --cache --no-warn-ignored --max-warnings=0",
+    "lint:fix": "eslint src tests bin --cache --fix --no-warn-ignored --max-warnings=0",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
-    "lint": "eslint src tests bin --cache --no-warn-ignored --max-warnings=0",
-    "lint:fix": "eslint src tests bin --cache --fix --no-warn-ignored --max-warnings=0",
-    "check:exports": "node ../../scripts/check-package-exports.mjs",
-    "clean": "rm -rf dist"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@santi020k/eslint-plugin-astro-doctor": "workspace:*",
+    "@typescript-eslint/parser": "catalog:",
     "astro-eslint-parser": "catalog:",
     "confbox": "catalog:",
+    "diff": "catalog:",
     "eslint": "catalog:",
     "glob": "catalog:",
     "jiti": "catalog:",
     "semver": "catalog:",
-    "vscode-languageserver": "catalog:",
-    "vscode-languageserver-textdocument": "catalog:",
-    "@typescript-eslint/parser": "catalog:",
     "typescript": "catalog:",
-    "diff": "catalog:"
+    "vscode-languageserver": "catalog:",
+    "vscode-languageserver-textdocument": "catalog:"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
@@ -55,25 +75,5 @@
   },
   "engines": {
     "node": "^22.22.3 || ^24.16.0 || >=26.3.0"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/santi020k/astro-doctor.git",
-    "directory": "packages/astro-doctor"
-  },
-  "homepage": "https://github.com/santi020k/astro-doctor#readme",
-  "bugs": {
-    "url": "https://github.com/santi020k/astro-doctor/issues"
-  },
-  "keywords": [
-    "astro",
-    "linter",
-    "cli",
-    "accessibility",
-    "performance",
-    "security",
-    "agents"
-  ],
-  "author": "santi020k",
-  "license": "MIT"
+  }
 }

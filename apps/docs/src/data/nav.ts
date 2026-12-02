@@ -18,8 +18,8 @@ export const DOCS_NAV: readonly NavSection[] = [
       { label: 'Introduction', href: '/docs' },
       { label: 'Installation', href: '/docs/installation' },
       { label: 'Quick Start', href: '/docs/quick-start' },
-      { label: 'Configuration', href: '/docs/configuration' }
-    ]
+      { label: 'Configuration', href: '/docs/configuration' },
+    ],
   },
   {
     title: 'Reference',
@@ -30,8 +30,8 @@ export const DOCS_NAV: readonly NavSection[] = [
       { label: 'VS Code Extension', href: '/docs/vscode-extension' },
       { label: 'Editor Integration', href: '/docs/editor-integration', badge: 'LSP' },
       { label: 'Agent Skills', href: '/docs/agent-skills', badge: 'AI' },
-      { label: 'Changelog', href: '/docs/changelog' }
-    ]
+      { label: 'Changelog', href: '/docs/changelog' },
+    ],
   },
   {
     title: 'Rules',
@@ -39,8 +39,8 @@ export const DOCS_NAV: readonly NavSection[] = [
       { label: 'Overview', href: '/docs/rules' },
       ...ALL_RULES.map(rule => ({
         label: rule.name,
-        href: `/docs/rules/${rule.slug}`
-      }))
-    ]
-  }
+        href: `/docs/rules/${rule.slug}`,
+      })),
+    ],
+  },
 ]

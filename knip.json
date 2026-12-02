@@ -19,9 +19,9 @@
       "project": ["src/**/*.ts", "bin/**/*.ts"]
     },
     "packages/vscode-astro-doctor": {
-
       "project": ["src/**/*.ts"],
       "ignoreDependencies": ["@santi020k/astro-doctor", "@santi020k/eslint-plugin-astro-doctor", "@types/vscode"]
     }
-  }
+  },
+  "ignoreDependencies": ["@santi020k/pawl-policy"]
 }

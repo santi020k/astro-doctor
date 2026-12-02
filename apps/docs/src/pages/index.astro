@@ -1,11 +1,9 @@
 ---
-import CodeBlock from '@/components/code-block.astro'
-import Base from '@/layouts/Base.astro'
-
 import { Badge, ButtonLink, Icon, ScrollReveal, Stat } from '@santi020k/lumen-astro'
-
+import CodeBlock from '@/components/code-block.astro'
 import { HOME_FEATURES, HOME_GRADES, HOME_RULE_SLUGS } from '@/data/home'
 import { ALL_RULES, CATEGORY_LABELS, PROJECT_AUDITS, RULES } from '@/data/rules'
+import Base from '@/layouts/Base.astro'
 import { GITHUB_URL, REACT_DOCTOR_URL } from '@/site.config'
 
 const featuredRules = ALL_RULES.filter(rule => HOME_RULE_SLUGS.includes(rule.slug))

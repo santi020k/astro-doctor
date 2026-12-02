@@ -1,33 +1,38 @@
 ---
-import LogoMark from '@/components/logo-mark.astro'
-
 import { ButtonLink, Icon, Link } from '@santi020k/lumen-astro'
+import LogoMark from '@/components/logo-mark.astro'
 
 import { AUTHOR, AUTHOR_URL, CHANGELOG_URL, GITHUB_URL, NPM_URL, REACT_DOCTOR_URL, SITE_NAME } from '@/site.config'
 
 const year = new Date().getFullYear()
 
 const linkGroups = [
-  { title: 'Start here',
-items: [
-    { label: 'Introduction', href: '/docs' },
-    { label: 'Installation', href: '/docs/installation' },
-    { label: 'Quick start', href: '/docs/quick-start' },
-    { label: 'Configuration', href: '/docs/configuration' }
-  ] },
-  { title: 'Reference',
-items: [
-    { label: 'Rules', href: '/docs/rules' },
-    { label: 'CLI', href: '/docs/cli' },
-    { label: 'GitHub Action', href: '/docs/github-action' },
-    { label: 'Agent skills', href: '/docs/agent-skills' }
-  ] },
-  { title: 'Open source',
-items: [
-    { label: 'GitHub', href: GITHUB_URL },
-    { label: 'npm package', href: NPM_URL },
-    { label: 'Changelog', href: CHANGELOG_URL }
-  ] }
+  {
+    title: 'Start here',
+    items: [
+      { label: 'Introduction', href: '/docs' },
+      { label: 'Installation', href: '/docs/installation' },
+      { label: 'Quick start', href: '/docs/quick-start' },
+      { label: 'Configuration', href: '/docs/configuration' },
+    ],
+  },
+  {
+    title: 'Reference',
+    items: [
+      { label: 'Rules', href: '/docs/rules' },
+      { label: 'CLI', href: '/docs/cli' },
+      { label: 'GitHub Action', href: '/docs/github-action' },
+      { label: 'Agent skills', href: '/docs/agent-skills' },
+    ],
+  },
+  {
+    title: 'Open source',
+    items: [
+      { label: 'GitHub', href: GITHUB_URL },
+      { label: 'npm package', href: NPM_URL },
+      { label: 'Changelog', href: CHANGELOG_URL },
+    ],
+  },
 ]
 ---
 

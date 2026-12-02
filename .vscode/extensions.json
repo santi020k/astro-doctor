@@ -14,8 +14,5 @@
     // Format / syntax support
     "redhat.vscode-yaml"
   ],
-  "unwantedRecommendations": [
-    "hookyqr.beautify",
-    "dbaeumer.jshint"
-  ]
+  "unwantedRecommendations": ["hookyqr.beautify", "dbaeumer.jshint"]
 }

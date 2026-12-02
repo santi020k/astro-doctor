@@ -2,36 +2,56 @@
   "name": "@santi020k/eslint-plugin-astro-doctor",
   "version": "1.8.0",
   "description": "ESLint plugin for Astro Doctor: diagnose Astro codebases for performance, accessibility, security, and best-practice issues",
-  "type": "module",
+  "keywords": [
+    "astro",
+    "eslint",
+    "eslint-plugin",
+    "linter",
+    "accessibility",
+    "performance",
+    "security"
+  ],
+  "homepage": "https://github.com/santi020k/astro-doctor#readme",
+  "bugs": {
+    "url": "https://github.com/santi020k/astro-doctor/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/santi020k/astro-doctor.git",
+    "directory": "packages/eslint-plugin-astro-doctor"
+  },
+  "license": "MIT",
+  "author": "santi020k",
   "sideEffects": false,
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     }
   },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "files": [
     "dist/**/*.js",
     "dist/**/*.d.ts"
   ],
   "scripts": {
     "build": "tsc --project tsconfig.json",
+    "check:exports": "node ../../scripts/check-package-exports.mjs",
+    "clean": "rm -rf dist",
     "dev": "tsc --project tsconfig.json --watch",
-    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests --cache --no-warn-ignored --max-warnings=0",
+    "lint:fix": "eslint src tests --cache --fix --no-warn-ignored --max-warnings=0",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
-    "lint": "eslint src tests --cache --no-warn-ignored --max-warnings=0",
-    "lint:fix": "eslint src tests --cache --fix --no-warn-ignored --max-warnings=0",
-    "check:exports": "node ../../scripts/check-package-exports.mjs",
-    "clean": "rm -rf dist"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@typescript-eslint/parser": "catalog:",
     "astro-eslint-parser": "catalog:",
     "eslint-plugin-astro": "catalog:",
-    "@typescript-eslint/parser": "catalog:",
     "typescript": "catalog:"
   },
   "devDependencies": {
@@ -46,25 +66,5 @@
   },
   "engines": {
     "node": "^22.22.3 || ^24.16.0 || >=26.3.0"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/santi020k/astro-doctor.git",
-    "directory": "packages/eslint-plugin-astro-doctor"
-  },
-  "homepage": "https://github.com/santi020k/astro-doctor#readme",
-  "bugs": {
-    "url": "https://github.com/santi020k/astro-doctor/issues"
-  },
-  "keywords": [
-    "astro",
-    "eslint",
-    "eslint-plugin",
-    "linter",
-    "accessibility",
-    "performance",
-    "security"
-  ],
-  "author": "santi020k",
-  "license": "MIT"
+  }
 }

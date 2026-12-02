@@ -13,13 +13,11 @@ const INFER_SIZE_ATTRIBUTE_NAME = 'inferSize'
 const REMOTE_SOURCE_PREFIXES = ['https://', 'http://', '//']
 const PUBLIC_SOURCE_PREFIX = '/'
 
-const isRemoteSource = (
-  sourceValue: string
-): boolean => REMOTE_SOURCE_PREFIXES.some(sourcePrefix => sourceValue.startsWith(sourcePrefix))
+const isRemoteSource = (sourceValue: string): boolean =>
+  REMOTE_SOURCE_PREFIXES.some(sourcePrefix => sourceValue.startsWith(sourcePrefix))
 
-const hasExplicitDimensions = (
-  attributes: readonly AstroAttributeNode[]
-): boolean => Boolean(getAstroAttribute(attributes, WIDTH_ATTRIBUTE_NAME)) &&
+const hasExplicitDimensions = (attributes: readonly AstroAttributeNode[]): boolean =>
+  Boolean(getAstroAttribute(attributes, WIDTH_ATTRIBUTE_NAME)) &&
   Boolean(getAstroAttribute(attributes, HEIGHT_ATTRIBUTE_NAME))
 
 const hasSizeInference = (attributes: readonly AstroAttributeNode[]): boolean => {
@@ -32,19 +30,17 @@ export default createRule({
   meta: {
     type: 'problem',
     docs: {
-      description:
-        'Require width and height for public or remote astro:assets images to avoid layout shift',
+      description: 'Require width and height for public or remote astro:assets images to avoid layout shift',
       category: 'performance',
       recommended: true,
-      url: `${RULE_DOCS_BASE_URL}/require-image-dimensions`
+      url: `${RULE_DOCS_BASE_URL}/require-image-dimensions`,
     },
     messages: {
       publicImageDimensions:
         'Images from public/ cannot be analyzed by Astro. Add width and height to prevent layout shift.',
-      remoteImageDimensions:
-        'Remote images need width and height, or inferSize, so Astro can prevent layout shift.'
+      remoteImageDimensions: 'Remote images need width and height, or inferSize, so Astro can prevent layout shift.',
     },
-    schema: []
+    schema: [],
   },
   create(context) {
     if (!isAstroFile(context.filename)) return {}
@@ -76,7 +72,7 @@ export default createRule({
 
           reportAstroNode(context, elementNode, 'publicImageDimensions')
         })
-      }
+      },
     }
-  }
+  },
 })

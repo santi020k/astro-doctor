@@ -3,7 +3,5 @@
     "https://json.schemastore.org/github-action.json": ["action.yml"],
     "https://json.schemastore.org/github-workflow.json": [".github/workflows/*.yml"]
   },
-  "eslint.workingDirectories": [
-    { "mode": "auto" }
-  ]
+  "eslint.workingDirectories": [{ "mode": "auto" }]
 }
