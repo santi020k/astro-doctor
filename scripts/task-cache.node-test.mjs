@@ -57,6 +57,7 @@ test('shared compiler, lint and export inputs invalidate actual Turbo task hashe
     ['tsconfig.eslint.json', ['lint']],
     ['eslint.config.js', ['lint']],
     ['scripts/check-package-exports.mjs', ['check:exports']],
+    ['scripts/utils/get-package-manager-command.mjs', ['check:exports']],
   ]
 
   for (const [file, tasks] of inputs) {

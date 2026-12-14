@@ -12,6 +12,8 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { getPackageManagerCommand } from './utils/get-package-manager-command.mjs'
+
 const rootDirectory = dirname(dirname(fileURLToPath(import.meta.url)))
 const temporaryDirectory = mkdtempSync(join(tmpdir(), 'astro-doctor-packed-install-'))
 const tarballDirectory = join(temporaryDirectory, 'tarballs')
@@ -39,13 +41,11 @@ try {
     const existingTarballs = new Set(readdirSync(tarballDirectory))
 
     execFileSync(
-      process.execPath,
-      [
-        packageManagerExecutable,
+      ...getPackageManagerCommand(packageManagerExecutable, [
         'pack',
         '--pack-destination',
         tarballDirectory,
-      ],
+      ]),
       {
         cwd: packageDirectory,
         stdio: 'pipe',
@@ -95,15 +95,13 @@ try {
   )
 
   execFileSync(
-    process.execPath,
-    [
-      packageManagerExecutable,
+    ...getPackageManagerCommand(packageManagerExecutable, [
       'install',
       '--config.engine-strict=true',
       '--ignore-scripts',
       '--no-lockfile',
       '--strict-peer-dependencies',
-    ],
+    ]),
     {
       cwd: temporaryDirectory,
       stdio: 'inherit',

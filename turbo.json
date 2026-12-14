@@ -10,7 +10,8 @@
     "tsconfig.base.json",
     "tsconfig.eslint.json",
     "eslint.config.js",
-    "scripts/check-package-exports.mjs"
+    "scripts/check-package-exports.mjs",
+    "scripts/utils/get-package-manager-command.mjs"
   ],
   "tasks": {
     "build": {
