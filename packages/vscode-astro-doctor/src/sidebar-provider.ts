@@ -1,5 +1,7 @@
 import type * as vscode from 'vscode'
 
+import { MINIMUM_HEALTHY_CATEGORY_SCORE, MINIMUM_WARNING_CATEGORY_SCORE } from './constants'
+
 const noop = (): void => {
   // intentionally swallows errors from fire-and-forget calls
 }
@@ -47,6 +49,11 @@ export const buildSidebarHtml = (nonce: string): string => `<!DOCTYPE html>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
+      --healthy: var(--vscode-foreground);
+      --excellent: var(--vscode-charts-purple, #a371f7);
+      --warning: var(--vscode-editorWarning-foreground, #d29922);
+      --poor: var(--vscode-charts-orange, #e3833c);
+      --critical: var(--vscode-errorForeground, #f85149);
       font-family: var(--vscode-font-family);
       font-size: var(--vscode-font-size);
       color: var(--vscode-foreground);
@@ -54,6 +61,19 @@ export const buildSidebarHtml = (nonce: string): string => `<!DOCTYPE html>
       padding: 12px;
       line-height: 1.4;
     }
+
+    body.vscode-dark { --healthy: #84f4be; }
+    body.vscode-light {
+      --healthy: #067354;
+      --warning: #805400;
+      --poor: #9c420f;
+    }
+
+    [data-grade="S"] { color: var(--excellent); }
+    [data-grade="A"], .healthy { color: var(--healthy); }
+    [data-grade="B"], .warn { color: var(--warning); }
+    [data-grade="C"] { color: var(--poor); }
+    [data-grade="D"], [data-grade="F"], .error { color: var(--critical); }
 
     /* ── States ── */
     .state-center {
@@ -82,8 +102,6 @@ export const buildSidebarHtml = (nonce: string): string => `<!DOCTYPE html>
       max-width: 180px;
     }
 
-    .error { color: var(--vscode-errorForeground); }
-
     /* ── Skeleton ── */
     @keyframes shimmer {
       0%   { background-position: -200% 0; }
@@ -109,9 +127,15 @@ export const buildSidebarHtml = (nonce: string): string => `<!DOCTYPE html>
     }
 
     .skeleton-line {
+      width: 100%;
       height: 10px;
       border-radius: 4px;
     }
+
+    .skeleton-section .skeleton-line { width: 70px; }
+    .skeleton-stat .skeleton-line { width: 38px; }
+    .skeleton-stat .skeleton-line:first-child { width: 28px; height: 14px; }
+    .skeleton-category .skeleton-line:last-child { height: 4px; }
 
     .skeleton-section {
       display: flex;
@@ -173,6 +197,7 @@ export const buildSidebarHtml = (nonce: string): string => `<!DOCTYPE html>
 
     .score-ring-fill {
       fill: none;
+      stroke: currentColor;
       stroke-width: 8;
       stroke-linecap: round;
       transition: stroke-dashoffset 0.6s ease, stroke 0.4s ease;
@@ -198,7 +223,6 @@ export const buildSidebarHtml = (nonce: string): string => `<!DOCTYPE html>
       font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.06em;
-      opacity: 0.75;
     }
 
     .score-title {
@@ -236,9 +260,6 @@ export const buildSidebarHtml = (nonce: string): string => `<!DOCTYPE html>
       line-height: 1.2;
     }
 
-    .stat-value.error  { color: #f85149; }
-    .stat-value.warn   { color: #d29922; }
-
     .stat-label {
       font-size: 10px;
       color: var(--vscode-descriptionForeground);
@@ -267,6 +288,7 @@ export const buildSidebarHtml = (nonce: string): string => `<!DOCTYPE html>
     }
 
     .category-name {
+      color: var(--vscode-foreground);
       font-size: 12px;
       font-weight: 500;
     }
@@ -277,16 +299,11 @@ export const buildSidebarHtml = (nonce: string): string => `<!DOCTYPE html>
     }
 
     .progress {
+      width: 100%;
       height: 4px;
       background: var(--vscode-input-background);
       border-radius: 2px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      border-radius: 2px;
-      transition: width 0.5s ease, background 0.4s ease;
+      fill: currentColor;
     }
 
     /* ── Divider ── */
@@ -323,6 +340,7 @@ export const buildSidebarHtml = (nonce: string): string => `<!DOCTYPE html>
     }
 
     .issue-badge {
+      background: color-mix(in srgb, currentColor 12%, transparent);
       font-size: 9px;
       font-weight: 700;
       letter-spacing: 0.06em;
@@ -331,9 +349,6 @@ export const buildSidebarHtml = (nonce: string): string => `<!DOCTYPE html>
       text-transform: uppercase;
       flex-shrink: 0;
     }
-
-    .issue-badge.error  { background: rgba(248,81,73,0.18); color: #f85149; }
-    .issue-badge.warn   { background: rgba(210,153,34,0.18); color: #d29922; }
 
     .issue-rule {
       font-size: 11px;
@@ -366,38 +381,38 @@ export const buildSidebarHtml = (nonce: string): string => `<!DOCTYPE html>
   <div id="root"><div id="skeleton">
     <div class="skeleton-section">
       <div class="skeleton skeleton-circle"></div>
-      <div class="skeleton skeleton-line" style="width:70px"></div>
+      <div class="skeleton skeleton-line"></div>
     </div>
     <div class="skeleton-stats">
       <div class="skeleton-stat">
-        <div class="skeleton skeleton-line" style="width:28px;height:14px"></div>
-        <div class="skeleton skeleton-line" style="width:38px"></div>
+        <div class="skeleton skeleton-line"></div>
+        <div class="skeleton skeleton-line"></div>
       </div>
       <div class="skeleton-stat">
-        <div class="skeleton skeleton-line" style="width:28px;height:14px"></div>
-        <div class="skeleton skeleton-line" style="width:38px"></div>
+        <div class="skeleton skeleton-line"></div>
+        <div class="skeleton skeleton-line"></div>
       </div>
       <div class="skeleton-stat">
-        <div class="skeleton skeleton-line" style="width:28px;height:14px"></div>
-        <div class="skeleton skeleton-line" style="width:38px"></div>
+        <div class="skeleton skeleton-line"></div>
+        <div class="skeleton skeleton-line"></div>
       </div>
     </div>
     <div class="skeleton-categories">
       <div class="skeleton-category">
-        <div class="skeleton skeleton-line" style="width:100%"></div>
-        <div class="skeleton skeleton-line" style="width:100%;height:4px"></div>
+        <div class="skeleton skeleton-line"></div>
+        <div class="skeleton skeleton-line"></div>
       </div>
       <div class="skeleton-category">
-        <div class="skeleton skeleton-line" style="width:100%"></div>
-        <div class="skeleton skeleton-line" style="width:100%;height:4px"></div>
+        <div class="skeleton skeleton-line"></div>
+        <div class="skeleton skeleton-line"></div>
       </div>
       <div class="skeleton-category">
-        <div class="skeleton skeleton-line" style="width:100%"></div>
-        <div class="skeleton skeleton-line" style="width:100%;height:4px"></div>
+        <div class="skeleton skeleton-line"></div>
+        <div class="skeleton skeleton-line"></div>
       </div>
       <div class="skeleton-category">
-        <div class="skeleton skeleton-line" style="width:100%"></div>
-        <div class="skeleton skeleton-line" style="width:100%;height:4px"></div>
+        <div class="skeleton skeleton-line"></div>
+        <div class="skeleton skeleton-line"></div>
       </div>
     </div>
   </div></div>
@@ -405,29 +420,14 @@ export const buildSidebarHtml = (nonce: string): string => `<!DOCTYPE html>
   <script nonce="${nonce}">
     const vscode = acquireVsCodeApi()
     const root = document.getElementById('root')
+    const skeleton = document.getElementById('skeleton')
 
     const SCORE_CIRCUMFERENCE = 2 * Math.PI * 42  // r=42
 
-    function scoreColor(s) {
-      if (s === 100) return '#a371f7'
-      if (s >= 90) return '#3fb950'
-      if (s >= 75) return '#d29922'
-      if (s >= 60) return '#e3833c'
-      return '#f85149'
-    }
-
-    function gradeColor(g) {
-      if (g === 'S') return '#a371f7'
-      if (g === 'A') return '#3fb950'
-      if (g === 'B') return '#d29922'
-      if (g === 'C') return '#e3833c'
-      return '#f85149'
-    }
-
-    function progressColor(s) {
-      if (s >= 80) return '#3fb950'
-      if (s >= 60) return '#d29922'
-      return '#f85149'
+    const categoryClass = (score) => {
+      if (score >= ${MINIMUM_HEALTHY_CATEGORY_SCORE}) return 'healthy'
+      if (score >= ${MINIMUM_WARNING_CATEGORY_SCORE}) return 'warn'
+      return 'error'
     }
 
     function categoryLabel(key) {
@@ -494,39 +494,34 @@ export const buildSidebarHtml = (nonce: string): string => `<!DOCTYPE html>
         return
       }
 
-
-
       const dashOffset = SCORE_CIRCUMFERENCE * (1 - score / 100)
-      const color = scoreColor(score)
-      const gColor = gradeColor(scoreLabel)
 
       const categories = Object.entries(scoreBreakdown)
-        .map(([key, val]) => \`
-          <div class="category">
+        .map(([key, categoryScore]) => \`
+          <div class="category \${categoryClass(categoryScore)}">
             <div class="category-header">
               <span class="category-name">\${categoryLabel(key)}</span>
-              <span class="category-score" style="color:\${progressColor(val)}">\${val}</span>
+              <span class="category-score">\${categoryScore}</span>
             </div>
-            <div class="progress">
-              <div class="progress-fill" style="width:\${val}%;background:\${progressColor(val)}"></div>
-            </div>
+            <svg class="progress" aria-hidden="true">
+              <rect width="\${categoryScore}%" height="100%" rx="2" />
+            </svg>
           </div>
         \`).join('')
 
       root.innerHTML = \`
         <div class="score-section">
-          <div class="score-ring-wrap">
+          <div class="score-ring-wrap" data-grade="\${escapeHtml(scoreLabel)}">
             <svg viewBox="0 0 100 100" width="100" height="100">
               <circle class="score-ring-track" cx="50" cy="50" r="42" />
               <circle class="score-ring-fill"
                 cx="50" cy="50" r="42"
-                stroke="\${color}"
                 stroke-dasharray="\${SCORE_CIRCUMFERENCE}"
                 stroke-dashoffset="\${dashOffset}" />
             </svg>
             <div class="score-center">
-              <span class="score-number" style="color:\${color}">\${score}</span>
-              <span class="score-grade" style="color:\${gColor}">Grade \${escapeHtml(scoreLabel)}</span>
+              <span class="score-number">\${score}</span>
+              <span class="score-grade">Grade \${escapeHtml(scoreLabel)}</span>
             </div>
           </div>
           <span class="score-title">Health Score</span>
@@ -573,40 +568,7 @@ export const buildSidebarHtml = (nonce: string): string => `<!DOCTYPE html>
 
     window.addEventListener('message', ({ data }) => {
       if (data.type === 'loading') {
-        root.innerHTML = \`
-          <div class="skeleton-section">
-            <div class="skeleton skeleton-circle"></div>
-            <div class="skeleton skeleton-line" style="width:70px"></div>
-          </div>
-          <div class="skeleton-stats">
-            <div class="skeleton-stat">
-              <div class="skeleton skeleton-line" style="width:28px;height:14px"></div>
-              <div class="skeleton skeleton-line" style="width:38px"></div>
-            </div>
-            <div class="skeleton-stat">
-              <div class="skeleton skeleton-line" style="width:28px;height:14px"></div>
-              <div class="skeleton skeleton-line" style="width:38px"></div>
-            </div>
-            <div class="skeleton-stat">
-              <div class="skeleton skeleton-line" style="width:28px;height:14px"></div>
-              <div class="skeleton skeleton-line" style="width:38px"></div>
-            </div>
-          </div>
-          <div class="skeleton-categories">
-            <div class="skeleton-category">
-              <div class="skeleton skeleton-line" style="width:100%"></div>
-              <div class="skeleton skeleton-line" style="width:100%;height:4px"></div>
-            </div>
-            <div class="skeleton-category">
-              <div class="skeleton skeleton-line" style="width:100%"></div>
-              <div class="skeleton skeleton-line" style="width:100%;height:4px"></div>
-            </div>
-            <div class="skeleton-category">
-              <div class="skeleton skeleton-line" style="width:100%"></div>
-              <div class="skeleton skeleton-line" style="width:100%;height:4px"></div>
-            </div>
-          </div>
-        \`
+        root.replaceChildren(skeleton)
       } else if (data.type === 'error') {
         root.innerHTML = \`
           <div class="state-center error">

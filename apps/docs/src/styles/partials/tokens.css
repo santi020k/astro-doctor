@@ -1,40 +1,40 @@
 /* ─── Design Tokens ──────────────────────────────────────────────────────────
  * CSS custom properties (raw HSL values) for astro-doctor docs.
- * Orange brand palette — Astro ecosystem feel.
  * ─────────────────────────────────────────────────────────────────────────── */
 
 @custom-variant dark ([data-theme="dark"] &);
 
 /* ─── Dark mode (default) ───────────────────────────────────────────────────── */
 :root,
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+[data-pulse-scan] {
   color-scheme: dark;
 
   /* Backgrounds */
-  --theme-bg:       222 28% 5%;
-  --surface:        222 22% 8%;
-  --surface-muted:  222 20% 11%;
-  --surface-strong: 222 16% 17%;
-  --line:           222 12% 22%;
+  --theme-bg:       253 22.6% 12.2%;
+  --surface:        254 20% 17%;
+  --surface-muted:  253 18% 21%;
+  --surface-strong: 253 16% 25%;
+  --line:           253 13% 32%;
 
   /* Text */
-  --ink:            220 10% 92%;
-  --ink-soft:       220 7%  68%;
-  --ink-muted:      220 6%  60%;
+  --ink:            36 33% 97%;
+  --ink-soft:       254 18% 80%;
+  --ink-muted:      254 13% 72%;
 
-  /* Brand: Astro orange */
-  --brand:          25 95% 58%;
-  --brand-solid:    25 88% 50%;
-  --brand-soft:     25 75% 11%;
+  --brand:          151 83.6% 73.7%;
+  --brand-solid:    151 78% 65%;
+  --brand-soft:     163 25% 17%;
 
-  /* Accent: warm amber */
-  --accent:         38 92% 62%;
-  --accent-soft:    38 80% 10%;
+  --accent:         259 85% 82%;
+  --accent-soft:    259 32% 23%;
 
   /* Semantic */
   --success:        142 71% 45%;
   --warning:        38 92% 55%;
   --danger:         0 84% 65%;
+  --scan-error:     351 100% 80%;
+  --scan-warning:   36 100% 77%;
   --info:           210 90% 60%;
 
   --grade-s:        270 70% 70%;
@@ -49,22 +49,22 @@
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --theme-bg:       30 25% 97%;
+  --theme-bg:       36 33% 97%;
   --surface:        0 0% 100%;
   --surface-muted:  30 20% 95%;
   --surface-strong: 30 15% 89%;
   --line:           30 12% 82%;
 
-  --ink:            222 20% 14%;
-  --ink-soft:       222 12% 34%;
-  --ink-muted:      222 8%  42%;
+  --ink:            253 22.6% 12.2%;
+  --ink-soft:       253 12% 34%;
+  --ink-muted:      253 8%  41%;
 
-  --brand:          25 88% 34%;
-  --brand-solid:    25 88% 42%;
-  --brand-soft:     25 90% 92%;
+  --brand:          163 90% 23.7%;
+  --brand-solid:    163 90% 21%;
+  --brand-soft:     151 52% 91%;
 
-  --accent:         38 92% 50%;
-  --accent-soft:    38 90% 90%;
+  --accent:         259 47% 41%;
+  --accent-soft:    259 60% 94%;
 
   --success:        142 76% 25%;
   --warning:        38 92% 29%;
@@ -81,7 +81,10 @@
 
 :root {
   --canvas: var(--theme-bg);
+  --on-brand: var(--canvas);
   --ui-font: var(--font-sans);
+  --ui-font-mono: var(--font-mono);
+  --hairline: hsl(var(--line) / 0.65);
 }
 
 /* ─── Tailwind v4 theme tokens ───────────────────────────────────────────────── */
@@ -106,7 +109,7 @@
   --color-info:           hsl(var(--info));
 
   /* Typography */
-  --font-sans: 'Montserrat', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Lumen Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', 'Fira Code', Menlo, Consolas, monospace;
 
 }

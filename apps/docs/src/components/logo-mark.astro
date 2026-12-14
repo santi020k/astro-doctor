@@ -1,9 +1,44 @@
 ---
-interface Props {
-  class?: string
-}
-
-const { class: className = 'size-8' } = Astro.props
+import { SITE_NAME } from '@/site.config'
 ---
 
-<img src="/favicon.svg" alt="" class={className} />
+<span class="site-logo" role="img" aria-label={SITE_NAME}></span>
+
+<style>
+  .site-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38em;
+  }
+
+  .site-logo::before,
+  .site-logo::after {
+    content: "";
+    background: hsl(var(--ink));
+  }
+
+  .site-logo::before {
+    width: 1.64em;
+    height: 1.64em;
+    mask: url('../../../../design/branding/pulse.svg') center / contain no-repeat;
+  }
+
+  :global([data-theme="dark"]) .site-logo::before {
+    background: hsl(var(--brand));
+  }
+
+  .site-logo::after {
+    width: 8.37em;
+    height: 1.06em;
+    mask: url('../../../../design/branding/astro-doctor-wordmark.svg') center / contain no-repeat;
+  }
+
+  @media (forced-colors: active) {
+    .site-logo::before,
+    .site-logo::after,
+    :global([data-theme="dark"]) .site-logo::before {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+</style>

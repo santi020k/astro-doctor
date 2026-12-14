@@ -10,8 +10,8 @@
 <h1 align="center">VS Code extension</h1>
 
 <p align="center">
-  <a href="https://github.com/santi020k/astro-doctor/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-13967e?style=flat-square" alt="License: MIT"></a>
-  <a href="https://github.com/santi020k/astro-doctor/blob/main/packages/vscode-astro-doctor/package.json"><img src="https://img.shields.io/badge/editor-VS_Code-a55117?style=flat-square" alt="Editor: VS Code"></a>
+  <a href="https://github.com/santi020k/astro-doctor/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-1b1826?style=flat-square" alt="License: MIT"></a>
+  <a href="https://github.com/santi020k/astro-doctor/blob/main/packages/vscode-astro-doctor/package.json"><img src="https://img.shields.io/badge/editor-VS_Code-067354?style=flat-square" alt="Editor: VS Code"></a>
 </p>
 
 <p align="center">

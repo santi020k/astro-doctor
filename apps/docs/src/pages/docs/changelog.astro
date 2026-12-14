@@ -1,7 +1,7 @@
 ---
 import Docs from '@/layouts/Docs.astro'
 
-import { Link } from '@santi020k/lumen-astro'
+import Link from '@santi020k/lumen-astro/components/Link'
 
 import { compiledContent as compileAstroDoctorChangelog } from '../../../../../packages/astro-doctor/CHANGELOG.md'
 import { compiledContent as compileEslintPluginChangelog } from '../../../../../packages/eslint-plugin-astro-doctor/CHANGELOG.md'
@@ -19,6 +19,7 @@ const formatPackageChangelog = async (compile: () => Promise<string>, packageId:
   .replaceAll('</h2>', '</h3>')
   .replaceAll(' id="', ` id="${packageId}-`)
   .replaceAll(' href="#', ` href="#${packageId}-`)
+  .replaceAll(' href="../astro-doctor/CHANGELOG.md#', ' href="#astro-doctor-')
   .replaceAll(/<a (?=href="https?:\/\/)/g, '<a target="_blank" rel="noopener noreferrer" ')
 
 const [

@@ -4,29 +4,42 @@ import Docs from '@/layouts/Docs.astro'
 
 import './docs-pages.css'
 
-import { Icon, Link, Stat, StatLabel, StatValue } from '@santi020k/lumen-astro'
+import Icon from '@santi020k/lumen-astro/components/Icon'
+import Link from '@santi020k/lumen-astro/components/Link'
+import type { LumenIconName } from '@santi020k/lumen-core'
 
 import { CATEGORY_LABELS, PROJECT_AUDITS, RULES } from '@/data/rules'
 
-const startingPoints = [
+interface StartingPoint {
+  href: string
+  icon: LumenIconName
+  label: string
+  description: string
+}
+
+const startingPoints: StartingPoint[] = [
   {
     href: '/docs/quick-start',
-    label: 'Run your first check',
-    description: 'Install, scan, and make the results part of your workflow.'
+    icon: 'terminal',
+    label: 'Set up local checks',
+    description: 'Install the CLI and add a check to your project scripts.'
   },
   {
     href: '/docs/rules',
+    icon: 'list-checks',
     label: 'Understand a finding',
-    description: 'See why a check matters, with examples of what to change.'
+    description: 'Look up the rule name and compare code examples.'
   },
   {
     href: '/docs/github-action',
+    icon: 'git-pull-request',
     label: 'Check every pull request',
     description: 'Report new findings in CI and set a passing threshold.'
   },
   {
     href: '/docs/vscode-extension',
-    label: 'Bring it into your editor',
+    icon: 'code-xml',
+    label: 'Check code in your editor',
     description: 'Get diagnostics and a project health panel in VS Code.'
   }
 ]
@@ -38,34 +51,19 @@ const categories = Object.entries(CATEGORY_LABELS).filter(([category]) => (
 
 <Docs
   title="Introduction"
-  description="A practical guide to healthier Astro projects: start a scan, understand findings, and check every change."
+  description="Scan your Astro project for performance, accessibility, and security issues. Learn how to read the health score and fix findings."
   editPath="apps/docs/src/pages/docs/index.astro"
 >
   <header class="docs-page-header">
-    <h1>Healthier Astro.<br /><span class="docs-title-accent">One check at a time.</span></h1>
+    <h1>Astro Doctor</h1>
     <p class="docs-page-lead">
-      Astro Doctor catches common mistakes in your Astro project, explains what matters,
-      and helps you fix them. Start with a scan. Build better habits from there.
+      Find performance, accessibility, and security issues in your Astro project.
+      Each finding points to the file, line, and rule that triggered it.
     </p>
   </header>
 
-  <div class="docs-stat-strip" role="group" aria-label="Astro Doctor coverage">
-    <Stat variant="bare">
-      <StatValue>{RULES.length}</StatValue>
-      <StatLabel>Astro Doctor rules</StatLabel>
-    </Stat>
-    <Stat variant="bare">
-      <StatValue>{PROJECT_AUDITS.length}</StatValue>
-      <StatLabel>Project audits</StatLabel>
-    </Stat>
-    <Stat variant="bare">
-      <StatValue>0–100</StatValue>
-      <StatLabel>Project health score</StatLabel>
-    </Stat>
-  </div>
-
-  <h2>Start in your terminal</h2>
-  <p>Run this from your Astro project. No configuration or installation is required.</p>
+  <h2>Run your first scan</h2>
+  <p>Choose a package manager and run this command in your Astro project. No setup required.</p>
 
   <PackageManagerTabs
     pnpm="pnpm dlx @santi020k/astro-doctor@latest"
@@ -76,22 +74,35 @@ const categories = Object.entries(CATEGORY_LABELS).filter(([category]) => (
 
   <h2 id="health-score">Read the health score</h2>
   <p>
-    The report includes file locations, diagnostics, and an S–F health grade. Each file starts at
-    100: errors cost 25 points and warnings cost 10, with a minimum score of zero per file.
-    File scores are then averaged. Unresolved errors cap the score at 89;
-    security errors cap it at 74. Workspace scans use the lowest project score.
+    The <Link href="/docs/quick-start">scan report</Link> gives your project a score out of
+    100 and a grade from S to F. Start with errors, especially those in the security category.
   </p>
+  <dl class="docs-definition-list">
+    <div>
+      <dt>Per file</dt>
+      <dd>Each file starts at 100. Errors cost 25 points and warnings cost 10. The minimum is zero.</dd>
+    </div>
+    <div>
+      <dt>Project</dt>
+      <dd>The CLI averages file scores and rounds down. An error caps the result at 89, and a security error caps it at 74.</dd>
+    </div>
+    <div>
+      <dt>Workspace</dt>
+      <dd>The lowest project score sets the score for the workspace.</dd>
+    </div>
+  </dl>
 
   <h2>Find your next step</h2>
   <ul class="docs-link-list">
     {startingPoints.map(startingPoint => (
       <li>
         <Link class="docs-row-link" href={startingPoint.href} variant="inherit">
+          <Icon name={startingPoint.icon} class="docs-start-icon" size="lg" decorative />
           <span class="docs-row-copy">
             <strong>{startingPoint.label}</strong>
             <span>{startingPoint.description}</span>
           </span>
-          <Icon name="arrow-up-right" decorative />
+          <Icon name="arrow-right" decorative />
         </Link>
       </li>
     ))}
@@ -99,9 +110,10 @@ const categories = Object.entries(CATEGORY_LABELS).filter(([category]) => (
 
   <h2>What it looks for</h2>
   <p>
-    From eager island hydration to missing image descriptions and exposed secrets, the checks
-    focus on mistakes that affect real pages. The CLI combines Astro Doctor rules with
-    <code>eslint-plugin-astro</code> and audits relationships across project files.
+    Astro Doctor runs {RULES.length} rules alongside <code>eslint-plugin-astro</code> to find
+    problems like eager island hydration or missing image descriptions. The CLI also includes{' '}
+    <Link href="/docs/rules#project-audits">{PROJECT_AUDITS.length} project audits</Link>{' '}
+    for issues that span files, such as exposed secrets.
   </p>
 
   <nav class="docs-category-links" aria-label="Browse rules by category">
@@ -132,7 +144,7 @@ const categories = Object.entries(CATEGORY_LABELS).filter(([category]) => (
     </div>
   </dl>
 
-  <h2>Before you begin</h2>
+  <h2>Requirements</h2>
   <ul>
     <li>Node.js <code>^22.22.3 || ^24.16.0 || &gt;=26.3.0</code></li>
     <li>An Astro project with <code>.astro</code> files</li>
@@ -140,7 +152,7 @@ const categories = Object.entries(CATEGORY_LABELS).filter(([category]) => (
   </ul>
 
   <p>
-    Inspired by <Link href="https://react.doctor" newTab>react-doctor</Link>, Astro Doctor brings
-    the same focused approach to Astro: deterministic checks for developers and coding agents.
+    <Link href="https://react.doctor" newTab>react-doctor</Link> inspired Astro Doctor’s
+    approach to deterministic checks for developers and coding agents.
   </p>
 </Docs>

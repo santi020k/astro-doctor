@@ -20,7 +20,7 @@ export const getGithubWorkflow = (): string => [
   '      - uses: actions/checkout@v7',
   '        with:',
   '          fetch-depth: 0',
-  '      - uses: santi020k/astro-doctor@v1',
+  '      - uses: santi020k/astro-doctor@v2',
   '        with:',
   '          fail-on: \'error\'',
   ''

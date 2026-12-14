@@ -3,7 +3,11 @@ import DocsSidebar from '@/components/DocsSidebar.astro'
 
 import { getOgImagePath } from '@/lib/generated-social-image'
 
-import { Icon, Link, Pagination, Prose } from '@santi020k/lumen-astro'
+import Breadcrumb from '@santi020k/lumen-astro/components/Breadcrumb'
+import Icon from '@santi020k/lumen-astro/components/Icon'
+import Link from '@santi020k/lumen-astro/components/Link'
+import Pagination from '@santi020k/lumen-astro/components/Pagination'
+import Prose from '@santi020k/lumen-astro/components/Prose'
 
 import { DOCS_NAV } from '@/data/nav'
 
@@ -21,7 +25,13 @@ const encodedEditPath = editPath?.split('/').map(pathSegment => encodeURICompone
 const allPages = DOCS_NAV.flatMap(section => section.items)
 const currentPath = Astro.url.pathname.replace(/\/$/, '')
 const currentIndex = allPages.findIndex(page => page.href === currentPath)
-const currentSection = DOCS_NAV.find(section => section.items.some(page => page.href === currentPath))
+
+const breadcrumbs = [
+  { label: 'Documentation', href: '/docs' },
+  ...(currentPath.startsWith('/docs/rules/') ? [{ label: 'Rules', href: '/docs/rules' }] : []),
+  { label: title }
+]
+
 const prevPage = currentIndex > 0 ? allPages[currentIndex - 1] : undefined
 const nextPage = currentIndex >= 0 && currentIndex < allPages.length - 1 ? allPages[currentIndex + 1] : undefined
 ---
@@ -29,32 +39,25 @@ const nextPage = currentIndex >= 0 && currentIndex < allPages.length - 1 ? allPa
 <Base title={title} description={description} ogImage={ogImage} ogType="article">
   <div class="container-docs docs-shell">
     <DocsSidebar />
-    <div class="docs-reading-column">
-      <nav class="docs-breadcrumb" aria-label="Breadcrumb">
-        <Link href="/docs" variant="inherit">Documentation</Link>
-        {currentSection && <><span aria-hidden="true">/</span><span>{currentSection.title}</span></>}
-      </nav>
-      <Prose class="docs-prose prose">
+    <article class="docs-reading-column">
+      <Breadcrumb class="docs-breadcrumb" items={breadcrumbs} />
+      <Prose appearance="editorial" class="docs-prose">
         <slot />
       </Prose>
 
       {(prevPage ?? nextPage) && (
         <Pagination class="docs-pagination" aria-label="Previous and next pages">
           {prevPage && (
-            <Link
-href={prevPage.href}
-variant="inherit"
-class="docs-page-link docs-page-link-previous"
-            >
+            <Link href={prevPage.href} variant="inherit" class="docs-page-link">
               <span class="docs-page-direction"><Icon name="arrow-left" />Previous</span>
               <span class="docs-page-title">{prevPage.label}</span>
             </Link>
           )}
           {nextPage && (
             <Link
-href={nextPage.href}
-variant="inherit"
-class="docs-page-link docs-page-link-next"
+              href={nextPage.href}
+              variant="inherit"
+              class="docs-page-link docs-page-link-next"
             >
               <span class="docs-page-direction">Next<Icon name="arrow-right" /></span>
               <span class="docs-page-title">{nextPage.label}</span>
@@ -70,6 +73,6 @@ class="docs-page-link docs-page-link-next"
           </Link>
         </div>
       )}
-    </div>
+    </article>
   </div>
 </Base>

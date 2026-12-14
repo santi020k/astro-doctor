@@ -12,9 +12,9 @@
 <p align="center">Deterministic diagnostics for healthier Astro projects.</p>
 
 <p align="center">
-  <a href="https://npmjs.com/package/@santi020k/astro-doctor"><img src="https://img.shields.io/npm/v/@santi020k/astro-doctor.svg?style=flat-square&amp;color=a55117" alt="npm version"></a>
-  <a href="https://github.com/santi020k/astro-doctor/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/@santi020k/astro-doctor.svg?style=flat-square&amp;colorA=000000&amp;colorB=000000" alt="license"></a>
-  <a href="https://npmjs.com/package/@santi020k/astro-doctor"><img src="https://img.shields.io/npm/dt/@santi020k/astro-doctor.svg?style=flat-square&amp;colorA=000000&amp;colorB=000000" alt="npm downloads"></a>
+  <a href="https://npmjs.com/package/@santi020k/astro-doctor"><img src="https://img.shields.io/npm/v/@santi020k/astro-doctor.svg?style=flat-square&amp;color=067354" alt="npm version"></a>
+  <a href="https://github.com/santi020k/astro-doctor/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/@santi020k/astro-doctor.svg?style=flat-square&amp;colorA=1b1826&amp;colorB=1b1826" alt="license"></a>
+  <a href="https://npmjs.com/package/@santi020k/astro-doctor"><img src="https://img.shields.io/npm/dt/@santi020k/astro-doctor.svg?style=flat-square&amp;colorA=1b1826&amp;colorB=1b1826" alt="npm downloads"></a>
   <a href="https://github.com/santi020k/astro-doctor/actions/workflows/ci.yml"><img src="https://github.com/santi020k/astro-doctor/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/santi020k/astro-doctor/actions/workflows/codeql.yml"><img src="https://github.com/santi020k/astro-doctor/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
 </p>
@@ -113,7 +113,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # required for diff mode
-      - uses: santi020k/astro-doctor@v1
+      - uses: santi020k/astro-doctor@v2
 ```
 
 Pin to a commit SHA for hardened CI:
@@ -315,7 +315,7 @@ Or in JSON:
 ## GitHub Action Reference
 
 ```yaml
-- uses: santi020k/astro-doctor@v1
+- uses: santi020k/astro-doctor@v2
   with:
     working-directory: '.'      # directory to scan
     fail-on: 'error'            # error | warning | off

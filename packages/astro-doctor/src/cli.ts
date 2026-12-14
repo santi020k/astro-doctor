@@ -477,7 +477,7 @@ const parseArguments = (argv: string[]): CliOptions => {
 
 const printHelp = (): void => {
   console.log(`
-astro-doctor — Your agent writes bad Astro. This catches it.
+Astro Doctor — Your agent writes bad Astro. This catches it.
 
 Usage:
   astro-doctor [command] [options]

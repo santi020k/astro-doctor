@@ -291,7 +291,7 @@ pnpm dlx @santi020k/astro-doctor@latest install
 ## Using in CI (GitHub Actions)
 
 ```yaml
-- uses: santi020k/astro-doctor@v1
+- uses: santi020k/astro-doctor@v2
 ```
 
 ## Configuration

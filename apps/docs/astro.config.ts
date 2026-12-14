@@ -21,6 +21,13 @@ export default defineConfig({
   },
   prefetch: true,
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: moduleId => moduleId.includes('/libphonenumber-js/') ? 'phone-formatting' : undefined
+        }
+      }
+    }
   }
 })

@@ -1,4 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M12 2.5 18.5 16.9c.27.6-.35 1.22-.97.93l-3.73-1.66a3.4 3.4 0 0 0-2.8 0L7.27 17.83c-.62.29-1.24-.33-.97-.93L12 2.5Zm-1.16 11.28L12 10.53l1.16 2.75a4.94 4.94 0 0 0-2.32 0Z" />
-  <path d="M6.5 19.9h2.37l.83-1.55 1.37 3.2 1.07-1.65H18.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="currentColor" role="img" aria-labelledby="title">
+  <title id="title">Astro Doctor — Pulse</title>
+  <path d="M32 17 Q35.93 8 45.4 8 H54.6 Q64.07 8 68 17 L76.54 36.6 H62.7
+    Q59.42 36.6 57.92 39.6 L53.47 48.5 47.79 31.3 C46.11 26.2 40.28 25.94 37.6 31.3
+    L29.75 47 H18.925 Z" />
+  <path d="M14.39 57.4 H32.6 Q35.9 57.4 37.4 54.4 L41.85 45.5 47.53 62.7
+    C49.21 67.8 55.04 68.06 57.72 62.7 L65.57 47 H81.075 L97.2 84
+    C99.1 88.4 96.7 92 92 92 H72 Q66 92 63.3 85.77 L61.65 82
+    C59.2 76.47 56.8 75.5 50 75.5 S40.8 76.47 38.35 82 L36.7 85.77
+    Q34 92 28 92 H8 C3.3 92 .9 88.4 2.8 84 Z" />
 </svg>

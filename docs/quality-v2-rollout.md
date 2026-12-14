@@ -1,6 +1,6 @@
 # Quality v2 pipeline rollout
 
-Target: `release/v1.8.0`, the next minor after published `v1.7.0`.
+Target: `release/v2.0.0`, the next major after published `v1.7.0`.
 Changesets remains responsible for coordinated package versions and changelogs.
 
 The CLI is pinned to 2.0.0 and shared setup actions to immutable revision

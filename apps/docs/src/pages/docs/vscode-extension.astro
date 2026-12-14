@@ -2,7 +2,8 @@
 import CodeBlock from '@/components/code-block.astro'
 import Docs from '@/layouts/Docs.astro'
 
-import { Callout, Table } from '@santi020k/lumen-astro'
+import Callout from '@santi020k/lumen-astro/components/Callout'
+import Table from '@santi020k/lumen-astro/components/Table'
 ---
 
 <Docs
@@ -50,13 +51,15 @@ import { Callout, Table } from '@santi020k/lumen-astro'
   />
 
   <p>
-    Then run <strong>Extensions: Install from VSIX...</strong> in VS Code and select
+    Then run <strong>Extensions: Install from VSIX...</strong> in VS Code and select{' '}
     <code>packages/vscode-astro-doctor/astro-doctor.vsix</code>.
   </p>
 
   <Callout>
-    <strong>Tip:</strong> The extension activates when you open an Astro file. If you only have
-    TypeScript, JavaScript, or Markdown files open, VS Code may not start it yet.
+    <p>
+      <strong>Tip:</strong> The extension activates when you open an Astro file. If you only have
+      TypeScript, JavaScript, or Markdown files open, VS Code may not start it yet.
+    </p>
   </Callout>
 
   <h2>Features</h2>
@@ -71,7 +74,7 @@ import { Callout, Table } from '@santi020k/lumen-astro'
 
   <h2>Commands</h2>
 
-  <Table aria-label="VS Code extension commands" role="region" tabindex="0">
+  <Table aria-label="VS Code extension commands" scrollCue>
     <table>
       <thead>
         <tr>
@@ -110,7 +113,7 @@ import { Callout, Table } from '@santi020k/lumen-astro'
 
   <h2>Settings</h2>
 
-  <Table aria-label="VS Code extension settings" role="region" tabindex="0">
+  <Table aria-label="VS Code extension settings" scrollCue>
     <table>
       <thead>
         <tr>
@@ -147,14 +150,14 @@ import { Callout, Table } from '@santi020k/lumen-astro'
   <h2>Language server resolution</h2>
 
   <p>
-    The extension requires VS Code 1.125 or newer and a supported Node.js release available as
+    The extension requires VS Code 1.125 or newer and a supported Node.js release available as{' '}
     <code>node</code>: <code>^22.22.3 || ^24.16.0 || &gt;=26.3.0</code>.
   </p>
 
   <p>
-    The extension starts the Astro Doctor language server over stdio. An explicit
+    The extension starts the Astro Doctor language server over stdio. An explicit{' '}
     <code>astroDoctor.serverPath</code> always wins. In local extension development, it prefers the
-    built CLI server from the monorepo, then the workspace install at
+    built CLI server from the monorepo, then the workspace install at{' '}
     <code>node_modules/.bin/astro-doctor</code>. In packaged builds, it prefers the bundled language
     server and falls back to the workspace install if the bundled server is unavailable. The
     bundled server runs with the supported <code>node</code> executable available in the user's
@@ -162,8 +165,8 @@ import { Callout, Table } from '@santi020k/lumen-astro'
   </p>
 
   <p>
-    If VS Code reports that the language server cannot be found, install
-    <code>@santi020k/astro-doctor</code> in the workspace or set <code>astroDoctor.serverPath</code>
+    If VS Code reports that the language server cannot be found, install{' '}
+    <code>@santi020k/astro-doctor</code> in the workspace or set <code>astroDoctor.serverPath</code>{' '}
     to a known executable.
   </p>
 
@@ -171,7 +174,7 @@ import { Callout, Table } from '@santi020k/lumen-astro'
 
   <p>
     Editor diagnostics use the same rule configuration as the CLI. Put your overrides, ignore
-    patterns, and thresholds in <code>doctor.config.*</code> at the workspace root. See
+    patterns, and thresholds in <code>doctor.config.*</code> at the workspace root. See{' '}
     <a href="/docs/configuration">Configuration</a> for the full schema.
   </p>
 
@@ -186,7 +189,7 @@ import { Callout, Table } from '@santi020k/lumen-astro'
 
   <p>
     For Neovim, Zed, Helix, and other LSP-capable editors, connect directly to the language server
-    with <code>astro-doctor experimental-lsp --stdio</code>. See
+    with <code>astro-doctor experimental-lsp --stdio</code>. See{' '}
     <a href="/docs/editor-integration">Editor Integration</a> for examples.
   </p>
 </Docs>

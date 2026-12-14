@@ -3,7 +3,8 @@ import CodeBlock from '@/components/code-block.astro'
 import PackageManagerTabs from '@/components/PackageManagerTabs.astro'
 import Docs from '@/layouts/Docs.astro'
 
-import { Callout, Table } from '@santi020k/lumen-astro'
+import Callout from '@santi020k/lumen-astro/components/Callout'
+import Table from '@santi020k/lumen-astro/components/Table'
 ---
 
 <Docs
@@ -19,7 +20,7 @@ import { Callout, Table } from '@santi020k/lumen-astro'
   </header>
   <h2>CLI only (no config required)</h2>
 
-  <p>Run astro-doctor without installing it at all:</p>
+  <p>Run Astro Doctor without installing it at all:</p>
 
   <PackageManagerTabs
     pnpm="pnpm dlx @santi020k/astro-doctor@latest"
@@ -44,7 +45,7 @@ import { Callout, Table } from '@santi020k/lumen-astro'
   <h2>VS Code extension</h2>
 
   <p>
-    For the best experience in VS Code or Cursor, install the official Astro Doctor extension from the
+    For the best experience in VS Code or Cursor, install the official Astro Doctor extension from the{' '}
     <a href="https://marketplace.visualstudio.com/items?itemName=santi020k.vscode-astro-doctor" target="_blank" rel="noopener noreferrer">Marketplace</a>:
   </p>
 
@@ -57,7 +58,7 @@ import { Callout, Table } from '@santi020k/lumen-astro'
   />
 
   <p>
-    This provides live diagnostics, hovers, quick fixes, and a visual health score sidebar. See
+    This provides live diagnostics, hovers, quick fixes, and a visual health score sidebar. See{' '}
     <a href="/docs/vscode-extension">VS Code Extension</a> for full features.
   </p>
 
@@ -91,7 +92,7 @@ export default [
   />
 
   <p>
-    The <code>recommended</code> config includes <code>astro-eslint-parser</code> as the parser for
+    The <code>recommended</code> config includes <code>astro-eslint-parser</code> as the parser for{' '}
     <code>*.astro</code> files and enables all rules at their default severities.
   </p>
 
@@ -105,38 +106,40 @@ export default [
   <CodeBlock code="astro-doctor install" language="bash" />
 
   <p>
-    This writes <code>skills/astro-doctor.md</code> in your project root. Add
-    <code>--agent-hooks</code> for optional Claude Code and Cursor copies. See
+    This writes <code>skills/astro-doctor.md</code> in your project root. Add{' '}
+    <code>--agent-hooks</code> for optional Claude Code and Cursor copies. See{' '}
     <a href="/docs/agent-skills">Agent skills</a> for destinations and setup options.
   </p>
 
   <Callout>
-    <strong>Tip:</strong> Commit <code>skills/astro-doctor.md</code> to your repository so all
-    contributors and their AI tools benefit from the same context.
+    <p>
+      <strong>Tip:</strong> Commit <code>skills/astro-doctor.md</code> to your repository so all
+      contributors and their AI tools benefit from the same context.
+    </p>
   </Callout>
 
   <h2>GitHub Action</h2>
 
   <p>
     See <a href="/docs/github-action">GitHub Action</a> for full setup instructions. No extra
-    installation is required — the action runs astro-doctor internally.
+    installation is required — the action runs Astro Doctor internally.
   </p>
 
   <h2>Works alongside eslint-plugin-astro</h2>
 
   <p>
-    astro-doctor is designed to complement
-    <a href="https://ota-meshi.github.io/eslint-plugin-astro/" target="_blank" rel="noopener noreferrer">eslint-plugin-astro</a>
+    Astro Doctor is designed to complement{' '}
+    <a href="https://ota-meshi.github.io/eslint-plugin-astro/" target="_blank" rel="noopener noreferrer">eslint-plugin-astro</a>{' '}
     (the official community plugin), not replace it. The two cover different ground:
   </p>
 
-  <Table aria-label="ESLint plugin coverage comparison" role="region" tabindex="0">
+  <Table aria-label="ESLint plugin coverage comparison" scrollCue>
     <table>
       <thead>
         <tr>
           <th>Coverage area</th>
           <th>eslint-plugin-astro</th>
-          <th>astro-doctor</th>
+          <th>Astro Doctor</th>
         </tr>
       </thead>
       <tbody>
@@ -180,8 +183,8 @@ export default [
   </Table>
 
   <p>
-    If you already use <code>eslint-plugin-astro</code> (e.g. via
+    If you already use <code>eslint-plugin-astro</code> (e.g. via{' '}
     <a href="https://github.com/santi020k/eslint-config-basic" target="_blank" rel="noopener noreferrer">eslint-config-basic</a>),
-    add astro-doctor on top for performance scanning, health scoring, and AI context.
+    add Astro Doctor on top for performance scanning, health scoring, and AI context.
   </p>
 </Docs>

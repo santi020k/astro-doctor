@@ -2,12 +2,13 @@
 import CodeBlock from '@/components/code-block.astro'
 import Docs from '@/layouts/Docs.astro'
 
-import { Callout, Table } from '@santi020k/lumen-astro'
+import Callout from '@santi020k/lumen-astro/components/Callout'
+import Table from '@santi020k/lumen-astro/components/Table'
 ---
 
 <Docs
   title="GitHub Action"
-  description="Use astro-doctor in GitHub Actions with PR diff mode and sticky PR comments."
+  description="Use Astro Doctor in GitHub Actions with PR diff mode and sticky PR comments."
   editPath="apps/docs/src/pages/docs/github-action.astro"
 >
   <header class="docs-page-header">
@@ -36,7 +37,7 @@ jobs:
       security-events: write # needed only when upload-sarif is true
     steps:
       - uses: actions/checkout@v7
-      - uses: santi020k/astro-doctor@v1`}
+      - uses: santi020k/astro-doctor@v2`}
     label=".github/workflows/astro-doctor.yml"
     language="yaml"
     theme="auto"
@@ -56,7 +57,7 @@ jobs:
     code={`- uses: actions/checkout@v7
   with:
     fetch-depth: 0        # required for diff detection
-- uses: santi020k/astro-doctor@v1
+- uses: santi020k/astro-doctor@v2
   with:
     diff-only: true
     comment: true
@@ -69,7 +70,7 @@ jobs:
 
   <h2>Inputs</h2>
 
-  <Table aria-label="GitHub Action inputs" role="region" tabindex="0">
+  <Table aria-label="GitHub Action inputs" scrollCue>
     <table>
       <thead>
         <tr>
@@ -125,7 +126,7 @@ jobs:
 
   <h2>Outputs</h2>
 
-  <Table aria-label="GitHub Action outputs" role="region" tabindex="0">
+  <Table aria-label="GitHub Action outputs" scrollCue>
     <table>
       <thead>
         <tr>
@@ -161,7 +162,7 @@ jobs:
   <h2>Enforcing a minimum score</h2>
 
   <CodeBlock
-    code={`- uses: santi020k/astro-doctor@v1
+    code={`- uses: santi020k/astro-doctor@v2
   with:
     fail-on: off
     min-score: 80`}
@@ -198,9 +199,11 @@ jobs:
   </p>
 
   <Callout>
-    <strong>Permissions:</strong> The <code>pull-requests: write</code> permission is only required
-    when <code>comment: true</code>. The action automatically skips comments for fork and Dependabot
-    pull requests, where GitHub provides a read-only token. Scanning, annotations, and failure gates
-    still run normally.
+    <p>
+      <strong>Permissions:</strong> The <code>pull-requests: write</code> permission is only required
+      when <code>comment: true</code>. The action automatically skips comments for fork and Dependabot
+      pull requests, where GitHub provides a read-only token. Scanning, annotations, and failure gates
+      still run normally.
+    </p>
   </Callout>
 </Docs>

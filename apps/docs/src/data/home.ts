@@ -15,10 +15,10 @@ interface HomeGrade {
 }
 
 export const HOME_FEATURES: readonly HomeFeature[] = [
-  { title: 'In your terminal', description: 'Scan a project, inspect the findings, and export JSON or SARIF reports.', icon: 'terminal', href: '/docs/cli' },
-  { title: 'In your editor', description: 'See diagnostics beside the code, with explanations and safe quick fixes.', icon: 'code', href: '/docs/editor-integration' },
-  { title: 'In your pull request', description: 'Catch newly introduced issues with a summary that stays up to date.', icon: 'git-pull-request', href: '/docs/github-action' },
-  { title: 'With your coding agent', description: 'Install practical Astro guidance so the next generation starts stronger.', icon: 'sparkles', href: '/docs/agent-skills' }
+  { title: 'In your terminal', description: 'Scan locally and export results as JSON or SARIF.', icon: 'terminal', href: '/docs/cli' },
+  { title: 'In your editor', description: 'See issues and quick fixes as you write Astro components.', icon: 'code-xml', href: '/docs/editor-integration' },
+  { title: 'In pull requests', description: 'Flag new issues on GitHub before they reach your main branch.', icon: 'git-pull-request', href: '/docs/github-action' },
+  { title: 'With your agent', description: 'Give your coding agent Astro rules and examples to follow.', icon: 'sparkles', href: '/docs/agent-skills' }
 ]
 
 export const HOME_GRADES: readonly HomeGrade[] = [

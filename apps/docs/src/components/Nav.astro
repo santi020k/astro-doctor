@@ -3,7 +3,15 @@ import DocsSidebar from '@/components/DocsSidebar.astro'
 import GitHubIcon from '@/components/github-icon.astro'
 import LogoMark from '@/components/logo-mark.astro'
 
-import { Button, ButtonLink, Icon, Link, NavigationMenu, Sheet, ThemeToggle } from '@santi020k/lumen-astro'
+import Button from '@santi020k/lumen-astro/components/Button'
+import ButtonLink from '@santi020k/lumen-astro/components/ButtonLink'
+import Icon from '@santi020k/lumen-astro/components/Icon'
+import Link from '@santi020k/lumen-astro/components/Link'
+import NavigationMenu from '@santi020k/lumen-astro/components/NavigationMenu'
+import SearchDialog from '@santi020k/lumen-astro/components/SearchDialog'
+import SearchDialogTrigger from '@santi020k/lumen-astro/components/SearchDialogTrigger'
+import Sheet from '@santi020k/lumen-astro/components/Sheet'
+import ThemeToggle from '@santi020k/lumen-astro/components/ThemeToggle'
 
 import { GITHUB_URL, SITE_NAME } from '@/site.config'
 
@@ -20,26 +28,22 @@ const navigationItems = [
 
 <header class="site-header">
   <div class="container-docs">
-    <div class="site-header-shell" data-header-shell data-scrolled="false">
+    <div class="site-header-shell">
       <Link href="/" variant="inherit" class="site-header-brand" aria-label={`${SITE_NAME} home`}>
-        <LogoMark class="site-header-mark" />
-        <span class="site-header-brand-name">Astro Doctor<span class="
-          site-header-period
-        "
-                                                         >.</span></span>
+        <LogoMark />
       </Link>
 
       <NavigationMenu
-variant="unstyled"
-aria-label="Primary"
-class="site-primary-navigation"
+        variant="unstyled"
+        aria-label="Primary"
+        class="site-primary-navigation"
       >
         {navigationItems.map(item => (
           <Link
-href={item.href}
-variant="inherit"
-aria-current={item.active ? 'page' : undefined}
-class="site-navigation-link"
+            href={item.href}
+            variant="inherit"
+            aria-current={item.active ? 'page' : undefined}
+            class="site-navigation-link"
           >
             {item.label}
           </Link>
@@ -47,9 +51,18 @@ class="site-navigation-link"
       </NavigationMenu>
 
       <div class="site-header-actions">
+        <SearchDialogTrigger
+          target="docs-search"
+          fallbackHref="/docs"
+          aria-label="Search docs"
+          class="site-search"
+        >
+          <Icon name="search" decorative />
+          <span class="site-search-label">Search docs</span>
+        </SearchDialogTrigger>
         <div class="site-header-utilities">
           <ThemeToggle
-            controlled
+            storageKey="theme"
             aria-label="Dark color theme"
             class="site-theme-toggle"
             data-site-theme-toggle
@@ -65,11 +78,11 @@ class="site-navigation-link"
           </ButtonLink>
         </div>
         <ButtonLink
-href="/docs/quick-start"
-variant="unstyled"
-class="site-start-link"
+          href="/docs/quick-start"
+          variant="unstyled"
+          class="site-start-link"
         >
-          <span>Get started</span><span class="site-action-arrow"><Icon name="arrow-up-right" /></span>
+          Get started <Icon name="arrow-right" decorative />
         </ButtonLink>
         <Button
           variant="ghost"
@@ -78,6 +91,7 @@ class="site-start-link"
           aria-controls="site-navigation-panel"
           command="show-modal"
           commandfor="site-navigation-panel"
+          data-ui-owner="native"
           data-ui-sheet-trigger="site-navigation-panel"
         >
           <Icon name="menu" />
@@ -89,7 +103,7 @@ class="site-start-link"
 
 <noscript>
   <style is:inline>
-    .site-menu-trigger, .site-theme-toggle { display: none; }
+    .site-menu-trigger, .site-theme-toggle, .site-search { display: none; }
   </style>
   <div class="container-docs site-no-script-navigation">
     <NavigationMenu variant="unstyled" aria-label="Primary">
@@ -98,13 +112,23 @@ class="site-start-link"
   </div>
 </noscript>
 
+<SearchDialog id="docs-search" labels={{ title: 'Search docs', field: 'Find a guide or rule' }} />
+
 <Sheet id="site-navigation-panel" class="site-navigation-panel" aria-labelledby="site-navigation-title">
   <div class="site-menu-heading">
     <div>
       <span class="site-eyebrow">Astro Doctor</span>
       <h2 id="site-navigation-title">Explore the docs<span>.</span></h2>
     </div>
-    <Button variant="ghost" class="site-menu-close" aria-label="Close navigation" command="close" commandfor="site-navigation-panel" data-ui-sheet-close>
+    <Button
+      variant="ghost"
+      class="site-menu-close"
+      aria-label="Close navigation"
+      command="close"
+      commandfor="site-navigation-panel"
+      data-ui-owner="native"
+      data-ui-sheet-close
+    >
       <Icon name="x" />
     </Button>
   </div>
@@ -117,9 +141,11 @@ class="site-start-link"
 </Sheet>
 
 <script>
-  import { SITE_HEADER_SCROLL_THRESHOLD_PX } from '@/constants'
+  import { searchDocs } from '@/utils/search-docs'
 
-import { runLumenViewTransition } from '@santi020k/lumen-core'
+import { bindLumenSearchDialog } from '@santi020k/lumen-astro/search-dialog'
+
+  bindLumenSearchDialog('docs-search', searchDocs)
 
   let navigationController: AbortController | undefined
 
@@ -129,41 +155,21 @@ import { runLumenViewTransition } from '@santi020k/lumen-core'
     navigationController = new AbortController()
 
     const { signal } = navigationController
-    const header = document.querySelector<HTMLElement>('[data-header-shell]')
     const headerRegion = document.querySelector<HTMLElement>('.site-header')
     const themeToggle = document.querySelector<HTMLButtonElement>('[data-site-theme-toggle]')
     const navigationPanel = document.querySelector<HTMLDialogElement>('#site-navigation-panel')
     const desktopQuery = window.matchMedia('(min-width: 64rem)')
 
-    const updateHeader = (): void => {
-      if (header) header.dataset.scrolled = String(window.scrollY > SITE_HEADER_SCROLL_THRESHOLD_PX)
-    }
-
     const updateThemeControl = (): void => {
       const isDark = document.documentElement.dataset.theme === 'dark'
+      const canvas = getComputedStyle(document.documentElement).getPropertyValue('--theme-bg')
+
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', `hsl(${canvas})`)
 
       themeToggle?.setAttribute('title', isDark ? 'Switch to light theme' : 'Switch to dark theme')
-
-      themeToggle?.setAttribute('aria-pressed', String(isDark))
-
-      if (themeToggle) themeToggle.dataset.uiTheme = isDark ? 'dark' : 'light'
     }
 
-    themeToggle?.addEventListener('click', () => {
-      void runLumenViewTransition(document, () => {
-      const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
-
-      document.documentElement.dataset.theme = nextTheme
-
-      updateThemeControl()
-
-      try {
-        localStorage.setItem('theme', nextTheme)
-      } catch {
-        document.documentElement.dataset.theme = nextTheme
-      }
-    })
-    }, { signal })
+    document.addEventListener('ui:theme-change', updateThemeControl, { signal })
 
     desktopQuery.addEventListener('change', () => {
       if (desktopQuery.matches) navigationPanel?.close()
@@ -178,10 +184,6 @@ import { runLumenViewTransition } from '@santi020k/lumen-core'
 
       signal.addEventListener('abort', () => headerObserver.disconnect(), { once: true })
     }
-
-    window.addEventListener('scroll', updateHeader, { passive: true, signal })
-
-    updateHeader()
 
     updateThemeControl()
   }

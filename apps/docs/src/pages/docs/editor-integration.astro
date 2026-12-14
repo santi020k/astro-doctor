@@ -2,7 +2,7 @@
 import CodeBlock from '@/components/code-block.astro'
 import Docs from '@/layouts/Docs.astro'
 
-import { Callout } from '@santi020k/lumen-astro'
+import Callout from '@santi020k/lumen-astro/components/Callout'
 ---
 
 <Docs
@@ -23,7 +23,7 @@ import { Callout } from '@santi020k/lumen-astro'
 
   <p>
     Use the <a href="/docs/vscode-extension">VS Code Extension</a> for the native editor
-    experience in VS Code and VS Code-compatible editors such as Cursor. It activates for
+    experience in VS Code and VS Code-compatible editors such as Cursor. It activates for{' '}
     <code>.astro</code> files, starts the Astro Doctor language server, and wires diagnostics,
     hovers, quick fixes, status bar updates, and the Health Report sidebar into the editor.
   </p>
@@ -86,9 +86,11 @@ import { Callout } from '@santi020k/lumen-astro'
   />
 
   <Callout>
-    <strong>Experimental:</strong> The LSP protocol, options, and caching behavior may change between
-    releases, hence the <code>experimental-</code> prefix. The VS Code extension handles version
-    management automatically.
+    <p>
+      <strong>Experimental:</strong> The LSP protocol, options, and caching behavior may change between
+      releases, hence the <code>experimental-</code> prefix. The VS Code extension handles version
+      management automatically.
+    </p>
   </Callout>
 
   <h2>Rule configuration</h2>

@@ -2,7 +2,8 @@
 import CodeBlock from '@/components/code-block.astro'
 import Docs from '@/layouts/Docs.astro'
 
-import { Callout, Table } from '@santi020k/lumen-astro'
+import Callout from '@santi020k/lumen-astro/components/Callout'
+import Table from '@santi020k/lumen-astro/components/Table'
 ---
 
 <Docs
@@ -13,7 +14,7 @@ import { Callout, Table } from '@santi020k/lumen-astro'
   <header class="docs-page-header">
     <h1>Configuration</h1>
     <p class="docs-page-lead">
-      astro-doctor looks for a <code>doctor.config.*</code> file in the directory you scan.
+      Astro Doctor looks for a <code>doctor.config.*</code> file in the directory you scan.
       All configuration is optional — the defaults are sensible out of the box.
     </p>
   </header>
@@ -80,16 +81,16 @@ export default {
   <h3><code>preset</code></h3>
 
   <p>
-    Select the rule surface: <code>recommended</code> uses the high-signal defaults,
-    <code>strict</code> adds selected official Astro security and best-practice checks,
-    <code>all</code> enables every non-deprecated official Astro rule, and
+    Select the rule surface: <code>recommended</code> uses the high-signal defaults,{' '}
+    <code>strict</code> adds selected official Astro security and best-practice checks,{' '}
+    <code>all</code> enables every non-deprecated official Astro rule, and{' '}
     <code>ci</code> uses recommended coverage while failing on warnings.
   </p>
 
   <h3><code>rules</code></h3>
 
   <p>
-    Override the default severity of any rule. Accepted values: <code>'error'</code>,
+    Override the default severity of any rule. Accepted values: <code>'error'</code>,{' '}
     <code>'warn'</code>, <code>'off'</code>.
   </p>
 
@@ -104,7 +105,7 @@ export default {
   <h3><code>overrides</code></h3>
 
   <p>
-    Apply rule severities only to matching Astro file globs. Each entry requires a non-empty
+    Apply rule severities only to matching Astro file globs. Each entry requires a non-empty{' '}
     <code>files</code> array and a <code>rules</code> object. Project-audit rules remain
     project-wide.
   </p>
@@ -119,10 +120,10 @@ export default {
   <h3><code>failOn</code></h3>
 
   <p>
-    Controls when astro-doctor exits with a non-zero exit code:
+    Controls when Astro Doctor exits with a non-zero exit code:
   </p>
 
-  <Table aria-label="Failure threshold options" role="region" tabindex="0">
+  <Table aria-label="Failure threshold options" scrollCue>
     <table>
       <thead>
         <tr>
@@ -172,12 +173,16 @@ export default {
   />
 
   <Callout>
-    <strong>Tip:</strong> Adding <code>"$schema"</code> enables autocompletion and inline docs for
-    all rule names and values in VS Code, WebStorm, and any editor with JSON Schema support.
+    <p>
+      <strong>Tip:</strong> Adding <code>"$schema"</code> enables autocompletion and inline docs for
+      all rule names and values in VS Code, WebStorm, and any editor with JSON Schema support.
+    </p>
   </Callout>
 
   <Callout>
-    <strong>TypeScript is included:</strong> Astro Doctor loads <code>doctor.config.ts</code>
-    with its bundled loader. You do not need a separate TypeScript runtime dependency.
+    <p>
+      <strong>TypeScript is included:</strong> Astro Doctor loads <code>doctor.config.ts</code>{' '}
+      with its bundled loader. You do not need a separate TypeScript runtime dependency.
+    </p>
   </Callout>
 </Docs>

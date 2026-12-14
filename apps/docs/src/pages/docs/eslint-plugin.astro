@@ -3,7 +3,7 @@ import CodeBlock from '@/components/code-block.astro'
 import PackageManagerTabs from '@/components/PackageManagerTabs.astro'
 import Docs from '@/layouts/Docs.astro'
 
-import { Callout } from '@santi020k/lumen-astro'
+import Callout from '@santi020k/lumen-astro/components/Callout'
 ---
 
 <Docs
@@ -97,7 +97,9 @@ export default [
   />
 
   <Callout>
-    <strong>Tip:</strong> If you are using the Astro Doctor CLI instead of running ESLint directly, you can customize rule severities using a <code>doctor.config.ts</code> file. See the <a href="/docs/configuration">Configuration</a> page.
+    <p>
+      <strong>Tip:</strong> If you are using the Astro Doctor CLI instead of running ESLint directly, you can customize rule severities using a <code>doctor.config.ts</code> file. See the <a href="/docs/configuration">Configuration</a> page.
+    </p>
   </Callout>
 
   <h2>Available Rules</h2>

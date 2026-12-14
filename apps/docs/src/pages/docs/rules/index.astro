@@ -4,15 +4,27 @@ import Docs from '@/layouts/Docs.astro'
 
 import '../docs-pages.css'
 
-import { Badge, Icon, Link, Stat, StatLabel, StatValue } from '@santi020k/lumen-astro'
+import Badge from '@santi020k/lumen-astro/components/Badge'
+import Icon from '@santi020k/lumen-astro/components/Icon'
+import InputGroup from '@santi020k/lumen-astro/components/InputGroup'
+import Link from '@santi020k/lumen-astro/components/Link'
+import SearchField from '@santi020k/lumen-astro/components/SearchField'
+import Stat from '@santi020k/lumen-astro/components/Stat'
+import StatLabel from '@santi020k/lumen-astro/components/StatLabel'
+import StatValue from '@santi020k/lumen-astro/components/StatValue'
 
 import { CATEGORY_LABELS, PROJECT_AUDITS, RULES } from '@/data/rules'
 
-const categories = Object.entries(CATEGORY_LABELS).map(([category, label]) => ({
+const ruleGroups = Object.entries(CATEGORY_LABELS).map(([category, label]) => ({
   category,
   label,
   rules: RULES.filter(ruleDefinition => ruleDefinition.category === category)
 })).filter(categoryDefinition => categoryDefinition.rules.length > 0)
+
+const categories = [
+  ...ruleGroups,
+  { category: 'project-audits', label: 'Project audits', rules: PROJECT_AUDITS }
+]
 ---
 
 <Docs
@@ -21,26 +33,38 @@ const categories = Object.entries(CATEGORY_LABELS).map(([category, label]) => ({
   editPath="apps/docs/src/pages/docs/rules/index.astro"
 >
   <header class="docs-page-header">
-    <h1>Small checks.<br /><span class="docs-title-accent">Better foundations.</span></h1>
+    <h1>Rules and project audits</h1>
     <p class="docs-page-lead">
-      Understand what each rule catches, why it matters, and what a better pattern looks like.
-      Start with the defaults. Tune the checks to your project.
+      Look up a finding by name or category. Each check includes its default severity,
+      an example that triggers it, and a fix.
     </p>
   </header>
 
   <div class="docs-stat-strip" role="group" aria-label="Rule catalog coverage">
-    <Stat variant="bare">
+    <Stat variant="bare" tone="brand">
       <StatValue>{RULES.length}</StatValue>
       <StatLabel>Astro Doctor rules</StatLabel>
     </Stat>
-    <Stat variant="bare">
+    <Stat variant="bare" tone="brand">
       <StatValue>{PROJECT_AUDITS.length}</StatValue>
       <StatLabel>Project audits</StatLabel>
     </Stat>
-    <Stat variant="bare">
+    <Stat variant="bare" tone="brand">
       <StatValue>54</StatValue>
       <StatLabel>Official Astro rules</StatLabel>
     </Stat>
+  </div>
+
+  <div class="docs-catalog-filter" hidden>
+    <InputGroup>
+      <Icon name="search" decorative />
+      <SearchField
+        aria-label="Filter rules and project audits"
+        placeholder="Filter rules and audits"
+        autocomplete="off"
+      />
+    </InputGroup>
+    <span role="status"></span>
   </div>
 
   <nav class="docs-category-links" aria-label="Rule categories">
@@ -49,70 +73,49 @@ const categories = Object.entries(CATEGORY_LABELS).map(([category, label]) => ({
         {categoryDefinition.label}<Icon name="arrow-down" decorative />
       </Link>
     ))}
-    <Link href="#project-audits" variant="inherit">Project audits<Icon name="arrow-down" decorative /></Link>
   </nav>
 
-  <p>
-    Astro Doctor composes its rules with <code>eslint-plugin-astro</code>. The <code>all</code>
-    preset enables 63 unique ESLint checks after overlap deduplication, plus project audits.
-    Each rule below includes its default severity; you can change that in your configuration.
-  </p>
-
   {categories.map(categoryDefinition => (
-    <section aria-labelledby={categoryDefinition.category}>
+    <section aria-labelledby={categoryDefinition.category} data-rule-group>
       <h2 class="docs-catalog-heading" id={categoryDefinition.category}>
         {categoryDefinition.label}
         <span>{categoryDefinition.rules.length} checks</span>
       </h2>
+      {categoryDefinition.category === 'project-audits' && (
+        <p>
+          These checks examine configuration and relationships across files.
+          The label shows which preset enables each audit.
+        </p>
+      )}
       <ul class="docs-link-list">
         {categoryDefinition.rules.map(ruleDefinition => (
-          <li class="docs-catalog-row">
-            <Link class="docs-row-link" href={`/docs/rules/${ruleDefinition.slug}`} variant="inherit">
-              <span class="docs-row-copy">
-                <strong>{ruleDefinition.name}</strong>
-                <span>{ruleDefinition.description}</span>
-              </span>
-              <Icon name="arrow-up-right" decorative />
+          <li data-rule-search={`${categoryDefinition.label} ${CATEGORY_LABELS[ruleDefinition.category]} ${ruleDefinition.id}`}>
+            <Link class="docs-row-link docs-catalog-link" href={`/docs/rules/${ruleDefinition.slug}`} variant="inherit">
+              <strong>{ruleDefinition.name}</strong>
+              {'preset' in ruleDefinition ?
+                (
+                  <Badge variant="outline">{ruleDefinition.preset}</Badge>
+                ) :
+                (
+                  <Badge dot variant={ruleDefinition.severity === 'error' ? 'destructive' : 'warning'}>
+                    {ruleDefinition.severity === 'warn' ? 'warning' : 'error'}
+                  </Badge>
+                )}
+              <span class="docs-rule-description">{ruleDefinition.description}</span>
+              <Icon name="arrow-right" decorative />
             </Link>
-            <div class="docs-rule-meta">
-              <Badge variant={ruleDefinition.severity === 'error' ? 'destructive' : 'warning'}>
-                {ruleDefinition.severity === 'warn' ? 'warning' : 'error'}
-              </Badge>
-            </div>
           </li>
         ))}
       </ul>
     </section>
   ))}
 
-  <section aria-labelledby="project-audits">
-    <h2 class="docs-catalog-heading" id="project-audits">
-      Project audits<span>{PROJECT_AUDITS.length} checks</span>
-    </h2>
-    <p>
-      The CLI also evaluates configuration and relationships across files that an isolated ESLint
-      rule cannot see. Preset labels show where each audit is enabled.
-    </p>
-    <ul class="docs-link-list">
-      {PROJECT_AUDITS.map(projectAudit => (
-        <li class="docs-catalog-row">
-          <Link class="docs-row-link" href={`/docs/rules/${projectAudit.slug}`} variant="inherit">
-            <span class="docs-row-copy">
-              <strong>{projectAudit.name}</strong>
-              <span>{projectAudit.description}</span>
-            </span>
-            <Icon name="arrow-up-right" decorative />
-          </Link>
-          <div class="docs-rule-meta">
-            <Badge variant="outline">{projectAudit.preset}</Badge>
-          </div>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <h2>Make the rules yours</h2>
-  <p>Override individual severities in your <code>eslint.config.js</code>:</p>
+  <h2>Configure the checks</h2>
+  <p>
+    Astro Doctor combines its rules with <code>eslint-plugin-astro</code>. The <code>all</code>{' '}
+    preset enables 63 unique ESLint checks after removing overlaps. Override individual
+    severities in your ESLint config.
+  </p>
 
   <CodeBlock
     code={`import astroDoctorPlugin from '@santi020k/eslint-plugin-astro-doctor'
@@ -131,8 +134,66 @@ export default [
   />
 
   <p>
-    For CLI settings and project audits, use a
+    For CLI settings and project audits, use a{' '}
     <Link href="/docs/configuration"><code>doctor.config.*</code> file</Link>.
     Use <code>--fix</code> to apply automatic fixes offered by supported rules.
   </p>
 </Docs>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const filter = document.querySelector<HTMLElement>('.docs-catalog-filter')
+    const search = filter?.querySelector('input')
+    const status = filter?.querySelector('[role="status"]')
+
+    if (!filter?.hidden || !search || !status) return
+
+    const groups = [...document.querySelectorAll<HTMLElement>('[data-rule-group]')].map(section => {
+      const heading = section.querySelector('h2')
+      const anchor = document.querySelector<HTMLElement>(`.docs-category-links a[href="#${heading?.id}"]`)
+
+      const entries = [...section.querySelectorAll<HTMLElement>('[data-rule-search]')].map(row => ({
+        row,
+        text: `${row.dataset.ruleSearch} ${row.textContent}`.toLowerCase()
+      }))
+
+      return { section, anchor, entries, count: heading?.querySelector('span') }
+    })
+
+    const filterRules = (): void => {
+      const query = search.value.toLowerCase().trim()
+      const terms = query.split(/\s+/u)
+      let resultCount = 0
+
+      for (const { section, anchor, entries, count } of groups) {
+        let matches = 0
+
+        for (const { row, text } of entries) {
+          row.hidden = !terms.every(term => text.includes(term))
+
+          if (!row.hidden) matches += 1
+        }
+
+        section.hidden = matches === 0
+
+        if (anchor) anchor.hidden = section.hidden
+
+        if (count) count.textContent = `${matches} ${matches === 1 ? 'check' : 'checks'}`
+
+        resultCount += matches
+      }
+
+      const summary = resultCount > 0 ?
+        `${resultCount} ${resultCount === 1 ? 'match' : 'matches'}` :
+        'No matches. Try another term or clear the search.'
+
+      status.textContent = query ? summary : ''
+    }
+
+    filter.hidden = false
+
+    search.addEventListener('input', filterRules)
+
+    filterRules()
+  })
+</script>

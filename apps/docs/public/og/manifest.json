@@ -2,16 +2,16 @@
   "generatorVersion": "1.2.0",
   "routes": {
     "/": {
-      "alt": "Your agent writes bad Astro. This catches it. — Astro Doctor",
-      "description": "ESLint rules, CLI, GitHub Action, and AI agent skills for diagnosing and fixing common Astro mistakes before they reach production.",
+      "alt": "Take the pulse of your Astro site. — Astro Doctor",
+      "description": "Check Astro project health in your editor, terminal, and CI.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "index.webp",
           "primary": true,
-          "url": "/og/index.webp?v=fadc7d2b77fe",
-          "version": "fadc7d2b77fe",
+          "url": "/og/index.webp?v=30640ba2c0d2",
+          "version": "30640ba2c0d2",
           "width": 1200
         }
       ],
@@ -19,19 +19,19 @@
       "schemaTypes": [
         "SoftwareApplication"
       ],
-      "title": "Your agent writes bad Astro. This catches it."
+      "title": "Take the pulse of your Astro site."
     },
     "/docs/": {
       "alt": "Introduction — Astro Doctor",
-      "description": "What astro-doctor is, what it checks, and how it fits alongside eslint-plugin-astro in your Astro project.",
+      "description": "What Astro Doctor is, what it checks, and how it fits alongside eslint-plugin-astro in your Astro project.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs.webp",
           "primary": true,
-          "url": "/og/docs.webp?v=b0a13e7d410b",
-          "version": "b0a13e7d410b",
+          "url": "/og/docs.webp?v=7d38c304d2a4",
+          "version": "7d38c304d2a4",
           "width": 1200
         }
       ],
@@ -50,8 +50,8 @@
           "height": 630,
           "output": "docs/installation.webp",
           "primary": true,
-          "url": "/og/docs/installation.webp?v=5fbf79018b5e",
-          "version": "5fbf79018b5e",
+          "url": "/og/docs/installation.webp?v=ec1086a549dd",
+          "version": "ec1086a549dd",
           "width": 1200
         }
       ],
@@ -63,15 +63,15 @@
     },
     "/docs/quick-start/": {
       "alt": "Quick Start — Astro Doctor",
-      "description": "Get astro-doctor running in your project in 5 minutes — scan, score, and integrate with CI.",
+      "description": "Scan your Astro project, read the report, and add checks to ESLint and CI.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs/quick-start.webp",
           "primary": true,
-          "url": "/og/docs/quick-start.webp?v=affb6bbece51",
-          "version": "affb6bbece51",
+          "url": "/og/docs/quick-start.webp?v=198f1bc2abac",
+          "version": "198f1bc2abac",
           "width": 1200
         }
       ],
@@ -90,8 +90,8 @@
           "height": 630,
           "output": "docs/configuration.webp",
           "primary": true,
-          "url": "/og/docs/configuration.webp?v=d30b99ccfb22",
-          "version": "d30b99ccfb22",
+          "url": "/og/docs/configuration.webp?v=b9cc1f5f4d48",
+          "version": "b9cc1f5f4d48",
           "width": 1200
         }
       ],
@@ -110,8 +110,8 @@
           "height": 630,
           "output": "docs/eslint-plugin.webp",
           "primary": true,
-          "url": "/og/docs/eslint-plugin.webp?v=d6c238ad0f92",
-          "version": "d6c238ad0f92",
+          "url": "/og/docs/eslint-plugin.webp?v=01e1f0cf4791",
+          "version": "01e1f0cf4791",
           "width": 1200
         }
       ],
@@ -123,15 +123,15 @@
     },
     "/docs/cli/": {
       "alt": "CLI Reference — Astro Doctor",
-      "description": "All astro-doctor CLI commands, flags, and examples — scan, score, JSON reports, and CI integration.",
+      "description": "All Astro Doctor CLI commands, flags, and examples — scan, score, JSON reports, and CI integration.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs/cli.webp",
           "primary": true,
-          "url": "/og/docs/cli.webp?v=88f527754f45",
-          "version": "88f527754f45",
+          "url": "/og/docs/cli.webp?v=f48b5929683b",
+          "version": "f48b5929683b",
           "width": 1200
         }
       ],
@@ -143,15 +143,15 @@
     },
     "/docs/github-action/": {
       "alt": "GitHub Action — Astro Doctor",
-      "description": "Drop astro-doctor into your CI pipeline with PR diff mode, sticky PR comments, and configurable failure thresholds.",
+      "description": "Drop Astro Doctor into your CI pipeline with PR diff mode, sticky PR comments, and configurable failure thresholds.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs/github-action.webp",
           "primary": true,
-          "url": "/og/docs/github-action.webp?v=b2f4faaa2217",
-          "version": "b2f4faaa2217",
+          "url": "/og/docs/github-action.webp?v=da70c35967fb",
+          "version": "da70c35967fb",
           "width": 1200
         }
       ],
@@ -170,8 +170,8 @@
           "height": 630,
           "output": "docs/vscode-extension.webp",
           "primary": true,
-          "url": "/og/docs/vscode-extension.webp?v=10040bcf6e5a",
-          "version": "10040bcf6e5a",
+          "url": "/og/docs/vscode-extension.webp?v=10498b23225e",
+          "version": "10498b23225e",
           "width": 1200
         }
       ],
@@ -190,8 +190,8 @@
           "height": 630,
           "output": "docs/editor-integration.webp",
           "primary": true,
-          "url": "/og/docs/editor-integration.webp?v=3f7681980c4a",
-          "version": "3f7681980c4a",
+          "url": "/og/docs/editor-integration.webp?v=6c4cd70c580d",
+          "version": "6c4cd70c580d",
           "width": 1200
         }
       ],
@@ -203,15 +203,15 @@
     },
     "/docs/agent-skills/": {
       "alt": "Agent Skills — Astro Doctor",
-      "description": "Teach Claude, Cursor, and Copilot Workspace the astro-doctor rule set so AI-generated Astro code follows best practices.",
+      "description": "Teach Claude, Cursor, and Copilot Workspace the Astro Doctor rule set so AI-generated Astro code follows best practices.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs/agent-skills.webp",
           "primary": true,
-          "url": "/og/docs/agent-skills.webp?v=780a0126e447",
-          "version": "780a0126e447",
+          "url": "/og/docs/agent-skills.webp?v=4a3ad6cf5297",
+          "version": "4a3ad6cf5297",
           "width": 1200
         }
       ],
@@ -230,8 +230,8 @@
           "height": 630,
           "output": "docs/changelog.webp",
           "primary": true,
-          "url": "/og/docs/changelog.webp?v=fd80307f41e0",
-          "version": "fd80307f41e0",
+          "url": "/og/docs/changelog.webp?v=cce50d2af25d",
+          "version": "cce50d2af25d",
           "width": 1200
         }
       ],
@@ -243,15 +243,15 @@
     },
     "/docs/rules/": {
       "alt": "Rules Overview — Astro Doctor",
-      "description": "All astro-doctor ESLint rules organized by category — performance, accessibility, security, and best-practices.",
+      "description": "All Astro Doctor ESLint rules organized by category — performance, accessibility, security, and best-practices.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs/rules.webp",
           "primary": true,
-          "url": "/og/docs/rules.webp?v=0b5469472947",
-          "version": "0b5469472947",
+          "url": "/og/docs/rules.webp?v=98eb4dad5d93",
+          "version": "98eb4dad5d93",
           "width": 1200
         }
       ],
@@ -270,8 +270,8 @@
           "height": 630,
           "output": "docs/rules/no-client-load-overuse.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-client-load-overuse.webp?v=f24e94b92089",
-          "version": "f24e94b92089",
+          "url": "/og/docs/rules/no-client-load-overuse.webp?v=c511ad3f4564",
+          "version": "c511ad3f4564",
           "width": 1200
         }
       ],
@@ -290,8 +290,8 @@
           "height": 630,
           "output": "docs/rules/use-astro-image.webp",
           "primary": true,
-          "url": "/og/docs/rules/use-astro-image.webp?v=6fb831e1814a",
-          "version": "6fb831e1814a",
+          "url": "/og/docs/rules/use-astro-image.webp?v=f9fe4c7e421c",
+          "version": "f9fe4c7e421c",
           "width": 1200
         }
       ],
@@ -310,8 +310,8 @@
           "height": 630,
           "output": "docs/rules/require-image-dimensions.webp",
           "primary": true,
-          "url": "/og/docs/rules/require-image-dimensions.webp?v=5daa18ef02ae",
-          "version": "5daa18ef02ae",
+          "url": "/og/docs/rules/require-image-dimensions.webp?v=4990081f1cb4",
+          "version": "4990081f1cb4",
           "width": 1200
         }
       ],
@@ -330,8 +330,8 @@
           "height": 630,
           "output": "docs/rules/no-missing-alt.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-missing-alt.webp?v=35eb48664a53",
-          "version": "35eb48664a53",
+          "url": "/og/docs/rules/no-missing-alt.webp?v=16fec42abba3",
+          "version": "16fec42abba3",
           "width": 1200
         }
       ],
@@ -350,8 +350,8 @@
           "height": 630,
           "output": "docs/rules/no-set-html.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-set-html.webp?v=ed8d10a4339e",
-          "version": "ed8d10a4339e",
+          "url": "/og/docs/rules/no-set-html.webp?v=5177ca91c7fc",
+          "version": "5177ca91c7fc",
           "width": 1200
         }
       ],
@@ -370,8 +370,8 @@
           "height": 630,
           "output": "docs/rules/no-public-secret-env.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-public-secret-env.webp?v=1ab3ac32f219",
-          "version": "1ab3ac32f219",
+          "url": "/og/docs/rules/no-public-secret-env.webp?v=55bed2501b54",
+          "version": "55bed2501b54",
           "width": 1200
         }
       ],
@@ -390,8 +390,8 @@
           "height": 630,
           "output": "docs/rules/prefer-class-list.webp",
           "primary": true,
-          "url": "/og/docs/rules/prefer-class-list.webp?v=766d9a1ebd4e",
-          "version": "766d9a1ebd4e",
+          "url": "/og/docs/rules/prefer-class-list.webp?v=2b5c47985075",
+          "version": "2b5c47985075",
           "width": 1200
         }
       ],
@@ -410,8 +410,8 @@
           "height": 630,
           "output": "docs/rules/no-blocking-script.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-blocking-script.webp?v=a2f094bfd46b",
-          "version": "a2f094bfd46b",
+          "url": "/og/docs/rules/no-blocking-script.webp?v=9f1c8efe0d4f",
+          "version": "9f1c8efe0d4f",
           "width": 1200
         }
       ],
@@ -430,8 +430,8 @@
           "height": 630,
           "output": "docs/rules/no-unprocessed-script-surprises.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-unprocessed-script-surprises.webp?v=b97f521064f8",
-          "version": "b97f521064f8",
+          "url": "/og/docs/rules/no-unprocessed-script-surprises.webp?v=ae44d9855807",
+          "version": "ae44d9855807",
           "width": 1200
         }
       ],
@@ -450,8 +450,8 @@
           "height": 630,
           "output": "docs/rules/no-missing-lang.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-missing-lang.webp?v=1ec9e237b892",
-          "version": "1ec9e237b892",
+          "url": "/og/docs/rules/no-missing-lang.webp?v=c2cdaddbac37",
+          "version": "c2cdaddbac37",
           "width": 1200
         }
       ],
@@ -470,8 +470,8 @@
           "height": 630,
           "output": "docs/rules/require-island-fallback.webp",
           "primary": true,
-          "url": "/og/docs/rules/require-island-fallback.webp?v=97524a56ed72",
-          "version": "97524a56ed72",
+          "url": "/og/docs/rules/require-island-fallback.webp?v=43c7c274bb32",
+          "version": "43c7c274bb32",
           "width": 1200
         }
       ],
@@ -490,8 +490,8 @@
           "height": 630,
           "output": "docs/rules/no-process-env.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-process-env.webp?v=cb0850757853",
-          "version": "cb0850757853",
+          "url": "/og/docs/rules/no-process-env.webp?v=f68a2e452355",
+          "version": "f68a2e452355",
           "width": 1200
         }
       ],
@@ -510,8 +510,8 @@
           "height": 630,
           "output": "docs/rules/prefer-content-collections.webp",
           "primary": true,
-          "url": "/og/docs/rules/prefer-content-collections.webp?v=29c1da8a61bf",
-          "version": "29c1da8a61bf",
+          "url": "/og/docs/rules/prefer-content-collections.webp?v=5c7c61190399",
+          "version": "5c7c61190399",
           "width": 1200
         }
       ],
@@ -530,8 +530,8 @@
           "height": 630,
           "output": "docs/rules/no-disabled-origin-check.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-disabled-origin-check.webp?v=a41cbdbde289",
-          "version": "a41cbdbde289",
+          "url": "/og/docs/rules/no-disabled-origin-check.webp?v=037cd031751c",
+          "version": "037cd031751c",
           "width": 1200
         }
       ],
@@ -550,8 +550,8 @@
           "height": 630,
           "output": "docs/rules/no-insecure-session-cookie.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-insecure-session-cookie.webp?v=d79f5e5a908e",
-          "version": "d79f5e5a908e",
+          "url": "/og/docs/rules/no-insecure-session-cookie.webp?v=e20e46ea131c",
+          "version": "e20e46ea131c",
           "width": 1200
         }
       ],
@@ -570,8 +570,8 @@
           "height": 630,
           "output": "docs/rules/no-open-allowed-domains.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-open-allowed-domains.webp?v=fc20db4bbc9e",
-          "version": "fc20db4bbc9e",
+          "url": "/og/docs/rules/no-open-allowed-domains.webp?v=b8ddf5c78d0b",
+          "version": "b8ddf5c78d0b",
           "width": 1200
         }
       ],
@@ -590,8 +590,8 @@
           "height": 630,
           "output": "docs/rules/no-legacy-astro-7-experimental-flags.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-legacy-astro-7-experimental-flags.webp?v=b51a6ecbd3ba",
-          "version": "b51a6ecbd3ba",
+          "url": "/og/docs/rules/no-legacy-astro-7-experimental-flags.webp?v=023311d41535",
+          "version": "023311d41535",
           "width": 1200
         }
       ],
@@ -610,8 +610,8 @@
           "height": 630,
           "output": "docs/rules/prefer-env-schema.webp",
           "primary": true,
-          "url": "/og/docs/rules/prefer-env-schema.webp?v=b653bb7cc81f",
-          "version": "b653bb7cc81f",
+          "url": "/og/docs/rules/prefer-env-schema.webp?v=24081a4356b1",
+          "version": "24081a4356b1",
           "width": 1200
         }
       ],
@@ -630,8 +630,8 @@
           "height": 630,
           "output": "docs/rules/prefer-pnpm.webp",
           "primary": true,
-          "url": "/og/docs/rules/prefer-pnpm.webp?v=d6f85a0c9152",
-          "version": "d6f85a0c9152",
+          "url": "/og/docs/rules/prefer-pnpm.webp?v=e69f56fc6def",
+          "version": "e69f56fc6def",
           "width": 1200
         }
       ],
@@ -650,8 +650,8 @@
           "height": 630,
           "output": "docs/rules/require-action-input-schema.webp",
           "primary": true,
-          "url": "/og/docs/rules/require-action-input-schema.webp?v=68b52e180e55",
-          "version": "68b52e180e55",
+          "url": "/og/docs/rules/require-action-input-schema.webp?v=a7d920c0d467",
+          "version": "a7d920c0d467",
           "width": 1200
         }
       ],
@@ -670,8 +670,8 @@
           "height": 630,
           "output": "docs/rules/require-client-router-script-lifecycle.webp",
           "primary": true,
-          "url": "/og/docs/rules/require-client-router-script-lifecycle.webp?v=e3901c5cca5a",
-          "version": "e3901c5cca5a",
+          "url": "/og/docs/rules/require-client-router-script-lifecycle.webp?v=eaaa0545238b",
+          "version": "eaaa0545238b",
           "width": 1200
         }
       ],
@@ -690,8 +690,8 @@
           "height": 630,
           "output": "docs/rules/require-content-config.webp",
           "primary": true,
-          "url": "/og/docs/rules/require-content-config.webp?v=909f524fac5e",
-          "version": "909f524fac5e",
+          "url": "/og/docs/rules/require-content-config.webp?v=47abf86da650",
+          "version": "47abf86da650",
           "width": 1200
         }
       ],
@@ -710,8 +710,8 @@
           "height": 630,
           "output": "docs/rules/require-fetch-default-export.webp",
           "primary": true,
-          "url": "/og/docs/rules/require-fetch-default-export.webp?v=cb28bf1d1e30",
-          "version": "cb28bf1d1e30",
+          "url": "/og/docs/rules/require-fetch-default-export.webp?v=619033b8298a",
+          "version": "619033b8298a",
           "width": 1200
         }
       ],

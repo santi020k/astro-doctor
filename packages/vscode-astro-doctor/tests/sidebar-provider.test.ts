@@ -74,12 +74,13 @@ describe('buildSidebarHtml', () => {
     expect(html).toContain('<html lang="en">')
   })
 
-  test('uses the nonce for both style and script tags', () => {
+  test('uses the nonce for styles and scripts and avoids blocked inline style attributes', () => {
     const nonce = 'uniquenonce'
     const html = buildSidebarHtml(nonce)
     const occurrences = html.split(nonce).length - 1
 
     expect(occurrences).toBeGreaterThanOrEqual(4)
+    expect(html).not.toMatch(/\sstyle\s*=/i)
   })
 
   test('escapes diagnostic and error content before rendering it', () => {

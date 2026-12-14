@@ -144,9 +144,10 @@ jobs:
           fi
 
           RELEASE_SHA=$(git rev-list -n 1 "v${VERSION}")
-          git tag -fa v1 "$RELEASE_SHA" -m "Update v1 to v${VERSION}"
+          MAJOR_TAG="v${VERSION%%.*}"
+          git tag -fa "$MAJOR_TAG" "$RELEASE_SHA" -m "Update ${MAJOR_TAG} to v${VERSION}"
           bash scripts/check-validated-commit.sh --require-current
-          git push --force origin refs/tags/v1
+          git push --force origin "refs/tags/${MAJOR_TAG}"
         env:
           HUSKY: 0
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

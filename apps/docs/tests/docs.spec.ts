@@ -56,7 +56,7 @@ for (const width of [DOCS_MOBILE_WIDTH_PX, DOCS_DESKTOP_WIDTH_PX]) {
 
           expect(response?.status()).toBe(200)
 
-          await expect(page).toHaveTitle(/astro-doctor/u)
+          await expect(page).toHaveTitle(/Astro Doctor$/u)
 
           await expect(page.locator('main h1')).toHaveCount(1)
 
@@ -153,13 +153,116 @@ test('theme, tabs, and copy continue working across client navigation', async ({
 
   await page.goBack()
 
-  await expect(page.locator('main h1')).toContainText('Your agent writes')
+  await expect(page.locator('main h1')).toContainText('Take the pulse')
 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 
   await page.reload()
 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+})
+
+test('the sample scan previews fixes and links to the corresponding rules', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+
+  await page.goto('/')
+
+  await page.getByRole('button', { name: 'Copy scan command' }).click()
+
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('pnpm dlx @santi020k/astro-doctor@latest')
+
+  const scan = page.getByRole('region', { name: 'Example scan' })
+  const preview = scan.getByRole('switch', { name: 'Preview fixes' })
+
+  await expect(scan.getByText('88', { exact: true })).toBeVisible()
+
+  await expect(scan.getByRole('link', { name: /no-missing-alt/u })).toHaveAttribute('href', '/docs/rules/no-missing-alt')
+
+  await preview.press('Space')
+
+  await expect(scan.getByText('100', { exact: true })).toBeVisible()
+
+  await expect(scan.getByText('No issues')).toBeVisible()
+
+  await scan.getByRole('link', { name: /Added image alt text/u }).click()
+
+  await expect(page.locator('main h1')).toHaveText('no-missing-alt')
+
+  await page.getByRole('button', { name: 'Copy rule ID' }).click()
+
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('astro-doctor/no-missing-alt')
+})
+
+test('search opens from the keyboard and works across page swaps', async ({ page }) => {
+  await page.goto('/')
+
+  const trigger = page.getByRole('button', { name: 'Search docs' })
+  const dialog = page.getByRole('dialog', { name: 'Search docs' })
+  const field = dialog.getByRole('searchbox')
+
+  await expect(trigger).toBeVisible()
+
+  await page.keyboard.press('Control+k')
+
+  await expect(field).toBeFocused()
+
+  await field.fill('missing alt')
+
+  const result = dialog.getByRole('link', { name: /no-missing-alt/u })
+
+  await expect(result).toBeVisible()
+
+  await expect(dialog).toHaveCSS('opacity', '1')
+
+  const accessibility = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+
+  expect(accessibility.violations).toEqual([])
+
+  await field.press('ArrowDown')
+
+  await expect(result).toBeFocused()
+
+  await result.press('Enter')
+
+  await expect(page.locator('main h1')).toHaveText('no-missing-alt')
+
+  await page.setViewportSize({ width: DOCS_MOBILE_WIDTH_PX, height: DOCS_VIEWPORT_HEIGHT_PX })
+
+  await trigger.click()
+
+  await field.fill('quick start')
+
+  await expect(dialog.getByRole('link').first()).toContainText('Quick Start')
+
+  await field.press('Escape')
+
+  await expect(dialog).not.toBeVisible()
+
+  await expect(trigger).toBeFocused()
+})
+
+test('the rules filter supports multiple words, empty results and clearing', async ({ page }) => {
+  await page.goto('/docs/rules')
+
+  const catalog = page.locator('main article')
+  const checks = catalog.locator('[data-rule-group]')
+  const filter = catalog.getByRole('searchbox', { name: 'Filter rules and project audits' })
+
+  await filter.fill('client load')
+
+  await expect(checks.getByRole('link', { name: /no-client-load-overuse/u })).toBeVisible()
+
+  await expect(checks.getByRole('link', { name: /no-missing-alt/u })).not.toBeVisible()
+
+  await filter.fill('unknown rule number')
+
+  await expect(catalog.getByRole('status')).toContainText('No matches')
+
+  await expect(catalog.getByRole('heading', { name: /Performance/u })).not.toBeVisible()
+
+  await filter.clear()
+
+  await expect(checks.getByRole('link', { name: /no-missing-alt/u })).toBeVisible()
 })
 
 test('mobile navigation opens before the optional dialog controller loads', async ({ page }) => {
@@ -316,7 +419,11 @@ test('content remains readable without JavaScript', async ({ browser }) => {
 
   await page.goto('/')
 
-  await expect(page.getByRole('heading', { name: 'Good habits. Where you already work.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Where to run Astro Doctor' })).toBeVisible()
+
+  await page.getByRole('switch', { name: 'Preview fixes' }).check()
+
+  await expect(page.getByText('No issues')).toBeVisible()
 
   await expect(page.getByRole('navigation', { name: 'Primary', exact: true })).toBeVisible()
 

@@ -91,6 +91,16 @@
     "clean": {
       "cache": false
     },
+    "@santi020k/astro-doctor-docs#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"],
+      "outputLogs": "errors-only",
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/design/branding/pulse.svg",
+        "$TURBO_ROOT$/design/branding/astro-doctor-wordmark.svg"
+      ]
+    },
     "@santi020k/astro-doctor#test": {
       "dependsOn": [
         "^build"

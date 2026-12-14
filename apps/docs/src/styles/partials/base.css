@@ -16,6 +16,7 @@
     color: hsl(var(--ink));
     font-family: var(--font-sans);
     text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
     scroll-padding-top: var(--site-header-height);
     scroll-behavior: smooth;
   }

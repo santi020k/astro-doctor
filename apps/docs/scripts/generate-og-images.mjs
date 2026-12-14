@@ -16,7 +16,7 @@ import { definePageMetadata } from '@santi020k/og/metadata'
 import { definePresetConfig } from '@santi020k/og/presets'
 
 import { ALL_RULES } from '../src/data/rules.ts'
-import { SITE_URL } from '../src/site.config.ts'
+import { SITE_NAME, SITE_URL } from '../src/site.config.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
@@ -28,22 +28,22 @@ const spec = (output, props) => SPECS.push(definePageMetadata({
   badge: props.type,
   category: props.category,
   description: props.description,
-  image: { alt: `${props.title} — Astro Doctor`, output },
+  image: { alt: `${props.title} — ${SITE_NAME}`, output },
   pathname: output === 'index.webp' ? '/' : `/${output.replace(/\.webp$/u, '')}/`,
   title: props.title
 }))
 
 // Homepage
 spec('index.webp', {
-  title: 'Your agent writes bad Astro. This catches it.',
-  description: 'ESLint rules, CLI, GitHub Action, and AI agent skills for diagnosing and fixing common Astro mistakes before they reach production.',
+  title: 'Take the pulse of your Astro site.',
+  description: 'Check Astro project health in your editor, terminal, and CI.',
   type: 'Home'
 })
 
 // Docs — Getting Started
 spec('docs.webp', {
   title: 'Introduction',
-  description: 'What astro-doctor is, what it checks, and how it fits alongside eslint-plugin-astro in your Astro project.',
+  description: 'What Astro Doctor is, what it checks, and how it fits alongside eslint-plugin-astro in your Astro project.',
   type: 'Docs'
 })
 
@@ -55,7 +55,7 @@ spec('docs/installation.webp', {
 
 spec('docs/quick-start.webp', {
   title: 'Quick Start',
-  description: 'Get astro-doctor running in your project in 5 minutes — scan, score, and integrate with CI.',
+  description: 'Scan your Astro project, read the report, and add checks to ESLint and CI.',
   type: 'Docs'
 })
 
@@ -74,13 +74,13 @@ spec('docs/eslint-plugin.webp', {
 
 spec('docs/cli.webp', {
   title: 'CLI Reference',
-  description: 'All astro-doctor CLI commands, flags, and examples — scan, score, JSON reports, and CI integration.',
+  description: 'All Astro Doctor CLI commands, flags, and examples — scan, score, JSON reports, and CI integration.',
   type: 'CLI'
 })
 
 spec('docs/github-action.webp', {
   title: 'GitHub Action',
-  description: 'Drop astro-doctor into your CI pipeline with PR diff mode, sticky PR comments, and configurable failure thresholds.',
+  description: 'Drop Astro Doctor into your CI pipeline with PR diff mode, sticky PR comments, and configurable failure thresholds.',
   type: 'GitHub Action'
 })
 
@@ -98,7 +98,7 @@ spec('docs/editor-integration.webp', {
 
 spec('docs/agent-skills.webp', {
   title: 'Agent Skills',
-  description: 'Teach Claude, Cursor, and Copilot Workspace the astro-doctor rule set so AI-generated Astro code follows best practices.',
+  description: 'Teach Claude, Cursor, and Copilot Workspace the Astro Doctor rule set so AI-generated Astro code follows best practices.',
   type: 'AI Skills'
 })
 
@@ -111,7 +111,7 @@ spec('docs/changelog.webp', {
 // Docs — Rules
 spec('docs/rules.webp', {
   title: 'Rules Overview',
-  description: 'All astro-doctor ESLint rules organized by category — performance, accessibility, security, and best-practices.',
+  description: 'All Astro Doctor ESLint rules organized by category — performance, accessibility, security, and best-practices.',
   type: 'Rules'
 })
 
@@ -149,14 +149,14 @@ export default definePresetConfig({
     brand: {
       domain: SITE_DOMAIN,
       logo: 'public/favicon.svg',
-      name: 'Astro Doctor'
+      name: SITE_NAME
     },
     theme: {
-      accent: '#fa832e',
-      background: '#090b10',
-      foreground: '#e9eaed',
-      muted: '#a8abb3',
-      panel: '#101319'
+      accent: '#84f4be',
+      background: '#1b1826',
+      foreground: '#faf8f5',
+      muted: '#bdb8ce',
+      panel: '#272334'
     },
     variant: 'docs'
   },

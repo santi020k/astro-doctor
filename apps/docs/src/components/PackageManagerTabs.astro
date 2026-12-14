@@ -1,5 +1,5 @@
 ---
-import { CodeTabs } from '@santi020k/lumen-astro'
+import CodeTabs from '@santi020k/lumen-astro/components/CodeTabs'
 
 interface Props {
   pnpm?: string
@@ -30,10 +30,22 @@ const tabs = [
   class="pm-tabs"
   items={tabs}
   storageKey="astro-doctor-preferred-pm"
+  recoveryLabel="Select and copy the command"
+  scrollCue
   wrap={false}
 />
 
 <style is:global>
+  .pm-tabs [data-slot="code"] {
+    background: var(--ui-code-bg);
+  }
+
+  .pm-tabs [data-slot="code"] > pre {
+    width: calc(100% - 3rem);
+    padding-inline-end: 0.75rem;
+    border-radius: 0;
+  }
+
   .pm-tabs[data-slot="code-tabs"] {
     margin: 1.25rem 0;
   }

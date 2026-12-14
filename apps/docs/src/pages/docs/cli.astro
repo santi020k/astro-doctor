@@ -2,12 +2,12 @@
 import CodeBlock from '@/components/code-block.astro'
 import Docs from '@/layouts/Docs.astro'
 
-import { Table } from '@santi020k/lumen-astro'
+import Table from '@santi020k/lumen-astro/components/Table'
 ---
 
 <Docs
   title="CLI Reference"
-  description="All astro-doctor CLI commands, flags, and examples."
+  description="All Astro Doctor CLI commands, flags, and examples."
   editPath="apps/docs/src/pages/docs/cli.astro"
 >
   <header class="docs-page-header">
@@ -75,7 +75,7 @@ astro-doctor --no-score`}
 
   <p>
     Writes the portable skill to <code>skills/astro-doctor.md</code> and offers GitHub Actions
-    setup. Use <code>--agent-hooks</code> for Claude Code and Cursor copies,
+    setup. Use <code>--agent-hooks</code> for Claude Code and Cursor copies,{' '}
     <code>--dry-run</code> to preview changes, or <code>--yes</code> to accept the setup prompts.
   </p>
 
@@ -84,7 +84,7 @@ astro-doctor --no-score`}
   <h3><code>baseline create|update|prune</code></h3>
 
   <p>
-    Saves the current findings to <code>.astro-doctor-baseline.json</code>. Subsequent scans with
+    Saves the current findings to <code>.astro-doctor-baseline.json</code>. Subsequent scans with{' '}
     <code>--baseline</code> report only findings that are not already recorded, making gradual
     adoption practical in existing projects. Reports include new and existing finding counts;
     resolved counts are shown only for full, unfiltered scans. Resolved means no longer reported
@@ -105,7 +105,7 @@ astro-doctor baseline prune --output ./config/astro-baseline.json`}
   <p>
     <code>baseline prune</code> removes only recorded occurrences no longer reported, retaining
     the original timestamp and never accepting new findings. It requires a full scan and rejects
-    file scopes, category filters, explicit project selections, fix flags, and
+    file scopes, category filters, explicit project selections, fix flags, and{' '}
     <code>--no-lint</code>. Astro parse failures block baseline comparisons and leave the baseline unchanged. Run pruning with the same
     preset and configuration used to create the baseline; disabling a rule also removes its findings.
   </p>
@@ -134,10 +134,10 @@ astro-doctor explain-config src/pages/index.astro --preset strict --json`}
     Simulates the same safe fixes as <code>--fix</code> and prints unified diffs, the net count of
     findings removed, and remaining findings. Source files and the ESLint cache stay unchanged.
     Diagnostic counts, scores, and failure gates describe the simulated result. JSON reports include
-    an optional <code>fixPreview</code> object; baseline reports include
+    an optional <code>fixPreview</code> object; baseline reports include{' '}
     <code>baselineProgress</code>, with <code>resolvedCount</code> omitted for partial scans.
     Combining previews with a baseline shows projected progress after fixes.
-    Use console or JSON output without category filters, <code>--score</code>,
+    Use console or JSON output without category filters, <code>--score</code>,{' '}
     <code>--fix</code>, or <code>--no-lint</code>.
   </p>
 
@@ -158,7 +158,7 @@ astro-doctor explain-config src/pages/index.astro --preset strict --json`}
 
   <h2>Options</h2>
 
-  <Table aria-label="CLI options" role="region" tabindex="0">
+  <Table aria-label="CLI options" scrollCue>
     <table>
       <thead>
         <tr>
@@ -286,7 +286,7 @@ astro-doctor explain-config src/pages/index.astro --preset strict --json`}
 
   <h2>Exit codes</h2>
 
-  <Table aria-label="CLI exit codes" role="region" tabindex="0">
+  <Table aria-label="CLI exit codes" scrollCue>
     <table>
       <thead>
         <tr>

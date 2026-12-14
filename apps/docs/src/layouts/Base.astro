@@ -8,7 +8,7 @@ import { getOgImagePath } from '@/lib/generated-social-image'
 
 import '@/styles/global.css'
 
-import { SkipLink } from '@santi020k/lumen-astro'
+import SkipLink from '@santi020k/lumen-astro/components/SkipLink'
 import UIPrimitives from '@santi020k/lumen-astro/runtime'
 import MetadataHead from '@santi020k/og/astro/head'
 import {
@@ -57,7 +57,7 @@ const resolvedOgImage = ogImage ?
 const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE_URL).href
 const fullTitle = title === SITE_NAME ? title : `${title} · ${SITE_NAME}`
 const metadataDescription = description.replace(/<([^>]+)>/gu, '$1')
-const resolvedOgImageAlt = ogImageAlt ?? `${title} — ${SITE_NAME}`
+const resolvedOgImageAlt = ogImageAlt ?? fullTitle
 const imageType = new URL(resolvedOgImage).pathname.endsWith('.png') ? 'image/png' : 'image/webp'
 
 const site = defineSite({
@@ -163,7 +163,7 @@ const breadcrumbsJsonLd = breadcrumbs.length > 0 ?
     <MetadataHead {page} site={site.options} />
     <meta name="title" content={fullTitle} />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f98d2f" />
+    <meta name="theme-color" content="#1b1826" />
     <ClientRouter />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -184,10 +184,10 @@ const breadcrumbsJsonLd = breadcrumbs.length > 0 ?
       })()
     </script>
 
-    <script type="application/ld+json" is:inline set:html={websiteJsonLd} />
-    <script type="application/ld+json" is:inline set:html={softwareJsonLd} />
-    {articleJsonLd && <script type="application/ld+json" is:inline set:html={articleJsonLd} />}
-    {breadcrumbsJsonLd && <script type="application/ld+json" is:inline set:html={breadcrumbsJsonLd} />}
+    <script type="application/ld+json" is:inline set:html={websiteJsonLd}></script>
+    <script type="application/ld+json" is:inline set:html={softwareJsonLd}></script>
+    {articleJsonLd && <script type="application/ld+json" is:inline set:html={articleJsonLd}></script>}
+    {breadcrumbsJsonLd && <script type="application/ld+json" is:inline set:html={breadcrumbsJsonLd}></script>}
   </head>
   <body>
     <SkipLink href="#main-content">Skip to content</SkipLink>
@@ -197,6 +197,5 @@ const breadcrumbsJsonLd = breadcrumbs.length > 0 ?
     </main>
     <Footer />
     <UIPrimitives />
-
   </body>
 </html>

@@ -10,9 +10,9 @@
 <h1 align="center">Diagnostic CLI</h1>
 
 <p align="center">
-  <a href="https://npmjs.com/package/@santi020k/astro-doctor"><img src="https://img.shields.io/npm/v/@santi020k/astro-doctor.svg?style=flat-square&amp;color=a55117" alt="npm version"></a>
-  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-13967e?style=flat-square" alt="License: MIT"></a>
-  <a href="https://npmjs.com/package/@santi020k/astro-doctor"><img src="https://img.shields.io/npm/dt/@santi020k/astro-doctor.svg?style=flat-square&amp;colorA=000000&amp;colorB=000000" alt="npm downloads"></a>
+  <a href="https://npmjs.com/package/@santi020k/astro-doctor"><img src="https://img.shields.io/npm/v/@santi020k/astro-doctor.svg?style=flat-square&amp;color=067354" alt="npm version"></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-1b1826?style=flat-square" alt="License: MIT"></a>
+  <a href="https://npmjs.com/package/@santi020k/astro-doctor"><img src="https://img.shields.io/npm/dt/@santi020k/astro-doctor.svg?style=flat-square&amp;colorA=1b1826&amp;colorB=1b1826" alt="npm downloads"></a>
 </p>
 
 <p align="center">
@@ -83,7 +83,7 @@ console.log(formatConsoleReport(result))
 ## GitHub Actions
 
 ```yaml
-- uses: santi020k/astro-doctor@v1
+- uses: santi020k/astro-doctor@v2
   with:
     fail-on: error   # error | warning | off
     min-score: 90    # minimum passing health score (0–100)

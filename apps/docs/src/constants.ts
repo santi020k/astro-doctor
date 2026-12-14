@@ -1,1 +1,0 @@
-export const SITE_HEADER_SCROLL_THRESHOLD_PX = 16

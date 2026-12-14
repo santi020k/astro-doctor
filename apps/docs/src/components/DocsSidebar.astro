@@ -1,5 +1,8 @@
 ---
-import { Badge, Link, Sidebar } from '@santi020k/lumen-astro'
+import Icon from '@santi020k/lumen-astro/components/Icon'
+import Sidebar from '@santi020k/lumen-astro/components/Sidebar'
+import SidebarItem from '@santi020k/lumen-astro/components/SidebarItem'
+import type { LumenIconName } from '@santi020k/lumen-core'
 
 import { DOCS_NAV } from '@/data/nav'
 
@@ -9,41 +12,49 @@ interface Props {
 
 const { placement = 'rail' } = Astro.props
 const currentPath = Astro.url.pathname.replace(/\/$/, '')
+
+const sectionIcons: Record<string, LumenIconName> = {
+  'Getting Started': 'book-open',
+  Reference: 'terminal',
+  Rules: 'list-checks'
+}
 ---
 
 <Sidebar
-variant="unstyled"
-class:list={['docs-sidebar', { 'docs-sidebar-rail': placement === 'rail', 'docs-sidebar-menu': placement === 'menu' }]}
+  class:list={['docs-sidebar', { 'docs-sidebar-rail': placement === 'rail', 'docs-sidebar-menu': placement === 'menu' }]}
 >
   <nav class="docs-sidebar-navigation" aria-label="Documentation">
-    {DOCS_NAV.map((section, index) => (
+    {DOCS_NAV.map(section => (
       <div class="docs-sidebar-section">
-        <h2 class="docs-sidebar-heading"><span aria-hidden="true">0{index + 1}</span>{section.title}</h2>
+        <h2 class="docs-sidebar-heading">
+          <Icon name={sectionIcons[section.title]} decorative />
+          {section.title}
+        </h2>
         <ul>
-          {section.items.map(item => {
-            const isActive = currentPath === item.href || currentPath === item.href + '/index'
-
-            return (
-              <li>
-                <Link
-href={item.href}
-variant="inherit"
-class="docs-sidebar-link"
-aria-current={isActive ? 'page' : undefined}
-                >
-                  <span>{item.label}</span>
-                  {item.badge && (
-<Badge
-variant="secondary"
-class="docs-sidebar-badge"
->{item.badge}</Badge>
-)}
-                </Link>
-              </li>
-            )
-          })}
+          {section.items.map(item => (
+            <li>
+              <SidebarItem
+                href={item.href}
+                label={item.label}
+                badge={item.badge}
+                class="docs-sidebar-link"
+                current={currentPath === item.href || currentPath === item.href + '/index'}
+              />
+            </li>
+          ))}
         </ul>
       </div>
     ))}
   </nav>
 </Sidebar>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const navigation = document.querySelector<HTMLElement>('.docs-sidebar-rail .docs-sidebar-navigation')
+    const activeLink = navigation?.querySelector<HTMLElement>('[aria-current="page"]')
+
+    if (navigation && activeLink && activeLink.offsetTop + activeLink.offsetHeight > navigation.clientHeight) {
+      navigation.scrollTop = activeLink.offsetTop - activeLink.offsetHeight
+    }
+  })
+</script>
