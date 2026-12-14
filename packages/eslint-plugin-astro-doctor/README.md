@@ -41,7 +41,7 @@ pnpm add -D @santi020k/eslint-plugin-astro-doctor
 import astroDoctorPlugin from '@santi020k/eslint-plugin-astro-doctor'
 
 export default [
-  astroDoctorPlugin.configs.recommended,
+  astroDoctorPlugin.configs.recommended
   // astroDoctorPlugin.configs.strict,
   // astroDoctorPlugin.configs.all,
 ]
@@ -78,24 +78,19 @@ export default [
       'astro-doctor/no-set-html': 'warn',
       'astro-doctor/prefer-class-list': 'warn',
       'astro-doctor/no-process-env': 'warn',
-      'astro-doctor/prefer-content-collections': 'warn',
-    },
-  },
+      'astro-doctor/prefer-content-collections': 'warn'
+    }
+  }
 ]
 ```
 
-### With `@santi020k/eslint-config-basic`
+### With Pawl
 
-If your project already uses `@santi020k/eslint-config-basic`, Astro Doctor integrates directly:
+If your project uses [Pawl](https://pawl.santi020k.com), switch on its `astro-doctor` pack. It installs this plugin
+and applies the `recommended` config to `.astro` files:
 
-```js
-// eslint.config.js
-import { defineConfig } from '@santi020k/eslint-config-basic'
-import astroDoctorPlugin from '@santi020k/eslint-plugin-astro-doctor'
-
-export default await defineConfig({
-  frameworks: { astro: true },
-}, astroDoctorPlugin.configs.recommended)
+```bash
+npx @santi020k/pawl add astro-doctor
 ```
 
 ## Proprietary Rules

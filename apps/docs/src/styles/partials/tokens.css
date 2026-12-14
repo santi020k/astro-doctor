@@ -11,72 +11,72 @@
   color-scheme: dark;
 
   /* Backgrounds */
-  --theme-bg:       253 22.6% 12.2%;
-  --surface:        254 20% 17%;
-  --surface-muted:  253 18% 21%;
+  --theme-bg: 253 22.6% 12.2%;
+  --surface: 254 20% 17%;
+  --surface-muted: 253 18% 21%;
   --surface-strong: 253 16% 25%;
-  --line:           253 13% 32%;
+  --line: 253 13% 32%;
 
   /* Text */
-  --ink:            36 33% 97%;
-  --ink-soft:       254 18% 80%;
-  --ink-muted:      254 13% 72%;
+  --ink: 36 33% 97%;
+  --ink-soft: 254 18% 80%;
+  --ink-muted: 254 13% 72%;
 
-  --brand:          151 83.6% 73.7%;
-  --brand-solid:    151 78% 65%;
-  --brand-soft:     163 25% 17%;
+  --brand: 151 83.6% 73.7%;
+  --brand-solid: 151 78% 65%;
+  --brand-soft: 163 25% 17%;
 
-  --accent:         259 85% 82%;
-  --accent-soft:    259 32% 23%;
+  --accent: 259 85% 82%;
+  --accent-soft: 259 32% 23%;
 
   /* Semantic */
-  --success:        142 71% 45%;
-  --warning:        38 92% 55%;
-  --danger:         0 84% 65%;
-  --scan-error:     351 100% 80%;
-  --scan-warning:   36 100% 77%;
-  --info:           210 90% 60%;
+  --success: 142 71% 45%;
+  --warning: 38 92% 55%;
+  --danger: 0 84% 65%;
+  --scan-error: 351 100% 80%;
+  --scan-warning: 36 100% 77%;
+  --info: 210 90% 60%;
 
-  --grade-s:        270 70% 70%;
-  --grade-a:        142 69% 55%;
-  --grade-b:        210 90% 60%;
-  --grade-c:        38 92% 55%;
-  --grade-d:        25 95% 58%;
-  --grade-f:        0 84% 65%;
+  --grade-s: 270 70% 70%;
+  --grade-a: 142 69% 55%;
+  --grade-b: 210 90% 60%;
+  --grade-c: 38 92% 55%;
+  --grade-d: 25 95% 58%;
+  --grade-f: 0 84% 65%;
 }
 
 /* ─── Light mode ─────────────────────────────────────────────────────────────── */
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --theme-bg:       36 33% 97%;
-  --surface:        0 0% 100%;
-  --surface-muted:  30 20% 95%;
+  --theme-bg: 36 33% 97%;
+  --surface: 0 0% 100%;
+  --surface-muted: 30 20% 95%;
   --surface-strong: 30 15% 89%;
-  --line:           30 12% 82%;
+  --line: 30 12% 82%;
 
-  --ink:            253 22.6% 12.2%;
-  --ink-soft:       253 12% 34%;
-  --ink-muted:      253 8%  41%;
+  --ink: 253 22.6% 12.2%;
+  --ink-soft: 253 12% 34%;
+  --ink-muted: 253 8% 41%;
 
-  --brand:          163 90% 23.7%;
-  --brand-solid:    163 90% 21%;
-  --brand-soft:     151 52% 91%;
+  --brand: 163 90% 23.7%;
+  --brand-solid: 163 90% 21%;
+  --brand-soft: 151 52% 91%;
 
-  --accent:         259 47% 41%;
-  --accent-soft:    259 60% 94%;
+  --accent: 259 47% 41%;
+  --accent-soft: 259 60% 94%;
 
-  --success:        142 76% 25%;
-  --warning:        38 92% 29%;
-  --danger:         0 72% 45%;
-  --info:           210 88% 39%;
+  --success: 142 76% 25%;
+  --warning: 38 92% 29%;
+  --danger: 0 72% 45%;
+  --info: 210 88% 39%;
 
-  --grade-s:        270 62% 42%;
-  --grade-a:        142 70% 30%;
-  --grade-b:        210 85% 40%;
-  --grade-c:        38 92% 32%;
-  --grade-d:        25 95% 40%;
-  --grade-f:        0 72% 46%;
+  --grade-s: 270 62% 42%;
+  --grade-a: 142 70% 30%;
+  --grade-b: 210 85% 40%;
+  --grade-c: 38 92% 32%;
+  --grade-d: 25 95% 40%;
+  --grade-f: 0 72% 46%;
 }
 
 :root {
@@ -90,28 +90,27 @@
 /* ─── Tailwind v4 theme tokens ───────────────────────────────────────────────── */
 @theme {
   /* Colors mapped from CSS vars */
-  --color-bg:             hsl(var(--theme-bg));
-  --color-surface:        hsl(var(--surface));
-  --color-surface-muted:  hsl(var(--surface-muted));
+  --color-bg: hsl(var(--theme-bg));
+  --color-surface: hsl(var(--surface));
+  --color-surface-muted: hsl(var(--surface-muted));
   --color-surface-strong: hsl(var(--surface-strong));
-  --color-line:           hsl(var(--line));
-  --color-ink:            hsl(var(--ink));
-  --color-ink-soft:       hsl(var(--ink-soft));
-  --color-ink-muted:      hsl(var(--ink-muted));
-  --color-brand:          hsl(var(--brand));
-  --color-brand-solid:    hsl(var(--brand-solid));
-  --color-brand-soft:     hsl(var(--brand-soft));
-  --color-accent:         hsl(var(--accent));
-  --color-accent-soft:    hsl(var(--accent-soft));
-  --color-success:        hsl(var(--success));
-  --color-warning:        hsl(var(--warning));
-  --color-danger:         hsl(var(--danger));
-  --color-info:           hsl(var(--info));
+  --color-line: hsl(var(--line));
+  --color-ink: hsl(var(--ink));
+  --color-ink-soft: hsl(var(--ink-soft));
+  --color-ink-muted: hsl(var(--ink-muted));
+  --color-brand: hsl(var(--brand));
+  --color-brand-solid: hsl(var(--brand-solid));
+  --color-brand-soft: hsl(var(--brand-soft));
+  --color-accent: hsl(var(--accent));
+  --color-accent-soft: hsl(var(--accent-soft));
+  --color-success: hsl(var(--success));
+  --color-warning: hsl(var(--warning));
+  --color-danger: hsl(var(--danger));
+  --color-info: hsl(var(--info));
 
   /* Typography */
-  --font-sans: 'Lumen Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: ui-monospace, 'Cascadia Code', 'Fira Code', Menlo, Consolas, monospace;
-
+  --font-sans: "Lumen Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "Fira Code", Menlo, Consolas, monospace;
 }
 
 [data-slot="code"] {

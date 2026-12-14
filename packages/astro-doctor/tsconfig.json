@@ -10,8 +10,5 @@
       "vscode-languageserver-textdocument": ["./node_modules/vscode-languageserver-textdocument/lib/umd/main.d.ts"]
     }
   },
-  "include": [
-    "src/**/*",
-    "bin/**/*"
-  ]
+  "include": ["src/**/*", "bin/**/*"]
 }

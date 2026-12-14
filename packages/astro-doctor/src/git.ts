@@ -5,7 +5,8 @@ import { join } from 'node:path'
 
 import { isProjectAuditRelevantPath } from './scanner/project-audit.js'
 
-const isScanRelevantPath = (filePath: string): boolean => filePath.endsWith('.astro') || isProjectAuditRelevantPath(filePath)
+const isScanRelevantPath = (filePath: string): boolean =>
+  filePath.endsWith('.astro') || isProjectAuditRelevantPath(filePath)
 
 /**
  * Run a git command and return raw stdout, or throw with a clean message on failure.
@@ -24,10 +25,11 @@ const runGitCommand = (args: string[], cwd: string): string => {
 /**
  * Run a git command and return trimmed, non-empty stdout lines.
  */
-const git = (args: string[], cwd: string): string[] => runGitCommand(args, cwd)
-  .split(/\r?\n/u)
-  .map(line => line.trim())
-  .filter(Boolean)
+const git = (args: string[], cwd: string): string[] =>
+  runGitCommand(args, cwd)
+    .split(/\r?\n/u)
+    .map(line => line.trim())
+    .filter(Boolean)
 
 /**
  * Run a `git diff --name-only -z` command and return the NUL-delimited paths verbatim.
@@ -35,15 +37,9 @@ const git = (args: string[], cwd: string): string[] => runGitCommand(args, cwd)
  * NUL (rather than newline) is the only safe delimiter for paths that may themselves
  * contain newlines, so entries must not be trimmed.
  */
-const gitDiffPaths = (args: string[], cwd: string): string[] => runGitCommand(args, cwd)
-  .split('\0')
-  .filter(Boolean)
+const gitDiffPaths = (args: string[], cwd: string): string[] => runGitCommand(args, cwd).split('\0').filter(Boolean)
 
-export const extractRevision = (
-  cwd: string,
-  revision: string,
-  destinationDirectory: string
-): void => {
+export const extractRevision = (cwd: string, revision: string, destinationDirectory: string): void => {
   const archiveDirectory = mkdtempSync(join(tmpdir(), 'astro-doctor-git-archive-'))
   const archivePath = join(archiveDirectory, 'snapshot.tar')
 
@@ -89,14 +85,9 @@ export const resolveBaseRevision = (cwd: string, base?: string): string => {
  * Return absolute paths of Astro Doctor files currently staged (git add-ed) in the given directory.
  */
 export const getStagedAstroFiles = (cwd: string): string[] => {
-  const paths = gitDiffPaths(
-    ['diff', '--cached', '--relative', '--name-only', '-z', '--diff-filter=ACMR'],
-    cwd
-  )
+  const paths = gitDiffPaths(['diff', '--cached', '--relative', '--name-only', '-z', '--diff-filter=ACMR'], cwd)
 
-  return paths
-    .filter(path => isScanRelevantPath(path))
-    .map(path => `${cwd}/${path}`)
+  return paths.filter(path => isScanRelevantPath(path)).map(path => `${cwd}/${path}`)
 }
 
 /**
@@ -113,7 +104,5 @@ export const getDiffAstroFiles = (cwd: string, base?: string): string[] => {
     cwd
   )
 
-  return paths
-    .filter(path => isScanRelevantPath(path))
-    .map(path => `${cwd}/${path}`)
+  return paths.filter(path => isScanRelevantPath(path)).map(path => `${cwd}/${path}`)
 }

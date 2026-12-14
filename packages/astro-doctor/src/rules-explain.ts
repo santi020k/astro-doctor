@@ -1,13 +1,16 @@
 import astroDoctorPlugin from '@santi020k/eslint-plugin-astro-doctor'
 
-const RULE_DETAILS: Record<string, {
-  category: string
-  severity: string
-  why: string
-  bad: string
-  good: string
-  docs?: string
-}> = {
+const RULE_DETAILS: Record<
+  string,
+  {
+    category: string
+    severity: string
+    why: string
+    bad: string
+    good: string
+    docs?: string
+  }
+> = {
   'no-blocking-script': {
     category: 'performance',
     severity: 'error',
@@ -19,7 +22,7 @@ const RULE_DETAILS: Record<string, {
   'no-client-load-overuse': {
     category: 'performance',
     severity: 'warning',
-    why: 'client:load hydrates every matching component immediately at page load, sending JavaScript to the browser even for components the user may never interact with. Overuse defeats Astro\'s islands architecture.',
+    why: "client:load hydrates every matching component immediately at page load, sending JavaScript to the browser even for components the user may never interact with. Overuse defeats Astro's islands architecture.",
     bad: '<HeavyWidget client:load />\n<Sidebar client:load />\n<Footer client:load />',
     good: '<HeavyWidget client:idle />\n<Sidebar client:visible />\n<!-- Only truly critical UI should use client:load -->',
     docs: 'https://docs.astro.build/en/reference/directives-reference/#client-directives'
@@ -27,7 +30,7 @@ const RULE_DETAILS: Record<string, {
   'use-astro-image': {
     category: 'performance',
     severity: 'warning',
-    why: 'Raw <img> tags bypass Astro\'s image optimization. astro:assets generates modern formats (WebP/AVIF), compresses images, infers dimensions to prevent layout shift, and lazy-loads by default.',
+    why: "Raw <img> tags bypass Astro's image optimization. astro:assets generates modern formats (WebP/AVIF), compresses images, infers dimensions to prevent layout shift, and lazy-loads by default.",
     bad: '<img src="/hero.png" alt="Hero" />',
     good: 'import heroImage from \'../assets/hero.png\'\n---\n<Image src={heroImage} alt="Hero" />',
     docs: 'https://docs.astro.build/en/guides/images/'
@@ -116,14 +119,14 @@ const RULE_DETAILS: Record<string, {
     category: 'best-practices',
     severity: 'warning',
     why: 'ClientRouter navigation does not reload the document, so DOMContentLoaded only initializes the first page. Astro provides astro:page-load for initialization after every navigation.',
-    bad: 'document.addEventListener(\'DOMContentLoaded\', initialize)',
-    good: 'document.addEventListener(\'astro:page-load\', initialize)',
+    bad: "document.addEventListener('DOMContentLoaded', initialize)",
+    good: "document.addEventListener('astro:page-load', initialize)",
     docs: 'https://docs.astro.build/en/guides/view-transitions/#script-behavior-with-view-transitions'
   },
   'no-process-env': {
     category: 'best-practices',
     severity: 'warning',
-    why: 'process.env is a Node.js-only API. In Astro, components may run in edge runtimes, Deno, or client-side contexts where process is undefined. It also bypasses Astro\'s type-safe env validation.',
+    why: "process.env is a Node.js-only API. In Astro, components may run in edge runtimes, Deno, or client-side contexts where process is undefined. It also bypasses Astro's type-safe env validation.",
     bad: 'const apiKey = process.env.MY_API_KEY',
     good: 'const apiKey = import.meta.env.MY_API_KEY\n// Or with the env schema in astro.config.*:  \nimport { MY_API_KEY } from "astro:env/server"',
     docs: 'https://docs.astro.build/en/guides/environment-variables/'
@@ -212,9 +215,19 @@ const explainRule = (ruleId: string): void => {
 
   console.log(`Why this matters:\n  ${detail.why}\n`)
 
-  console.log(`Bad:\n${detail.bad.split('\n').map(l => `  ${l}`).join('\n')}\n`)
+  console.log(
+    `Bad:\n${detail.bad
+      .split('\n')
+      .map(l => `  ${l}`)
+      .join('\n')}\n`
+  )
 
-  console.log(`Good:\n${detail.good.split('\n').map(l => `  ${l}`).join('\n')}\n`)
+  console.log(
+    `Good:\n${detail.good
+      .split('\n')
+      .map(l => `  ${l}`)
+      .join('\n')}\n`
+  )
 
   if (detail.docs) {
     console.log(`Docs: ${detail.docs}\n`)

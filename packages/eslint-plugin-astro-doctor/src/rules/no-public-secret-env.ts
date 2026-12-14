@@ -22,12 +22,16 @@ const isImportMetaEnv = (node: unknown): boolean => {
 
   const metaProperty = node.object
 
-  return isRecord(metaProperty) && metaProperty.type === 'MetaProperty' &&
+  return (
+    isRecord(metaProperty) &&
+    metaProperty.type === 'MetaProperty' &&
     getPropertyName(metaProperty.meta, false) === 'import' &&
     getPropertyName(metaProperty.property, false) === 'meta'
+  )
 }
 
-const looksLikeSecret = (variableName: string): boolean => variableName.startsWith(PUBLIC_ENV_PREFIX) &&
+const looksLikeSecret = (variableName: string): boolean =>
+  variableName.startsWith(PUBLIC_ENV_PREFIX) &&
   variableName.split('_').some(namePart => SECRET_ENV_NAME_PARTS.has(namePart))
 
 export default createRule({

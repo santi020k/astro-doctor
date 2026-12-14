@@ -6,9 +6,8 @@ import { createRule, isAstroFile } from '../utils/rule.js'
 const IMAGE_ELEMENT_NAMES = new Set(['img', 'Image', 'Picture'])
 const ALT_ATTRIBUTE_NAME = 'alt'
 
-const hasAltAttribute = (
-  attributes: readonly AstroAttributeNode[]
-): boolean => attributes.some(attributeNode => attributeNode.name === ALT_ATTRIBUTE_NAME)
+const hasAltAttribute = (attributes: readonly AstroAttributeNode[]): boolean =>
+  attributes.some(attributeNode => attributeNode.name === ALT_ATTRIBUTE_NAME)
 
 export default createRule({
   meta: {

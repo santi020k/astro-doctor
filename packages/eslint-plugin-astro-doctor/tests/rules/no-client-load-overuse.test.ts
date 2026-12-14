@@ -21,12 +21,12 @@ ruleTester.run('no-client-load-overuse', rule, {
   valid: [
     // client:idle is fine — hydrates after initial load
     {
-      code: '---\nimport Counter from \'./Counter.tsx\'\n---\n<Counter client:idle />',
+      code: "---\nimport Counter from './Counter.tsx'\n---\n<Counter client:idle />",
       filename: 'test.astro'
     },
     // client:visible is fine — hydrates on viewport entry
     {
-      code: '---\nimport Counter from \'./Counter.tsx\'\n---\n<Counter client:visible />',
+      code: "---\nimport Counter from './Counter.tsx'\n---\n<Counter client:visible />",
       filename: 'test.astro'
     },
     // client:media is fine — hydrates on media query match
@@ -41,7 +41,7 @@ ruleTester.run('no-client-load-overuse', rule, {
     },
     // No client directive at all — pure SSR component
     {
-      code: '---\nimport Header from \'./Header.astro\'\n---\n<Header />',
+      code: "---\nimport Header from './Header.astro'\n---\n<Header />",
       filename: 'test.astro'
     },
     // Plain HTML elements should not trigger the rule
@@ -51,12 +51,12 @@ ruleTester.run('no-client-load-overuse', rule, {
     },
     // Non-astro files are ignored
     {
-      code: 'const directive = \'client:load\'',
+      code: "const directive = 'client:load'",
       filename: 'test.ts'
     },
     // Single client:load is within the default max of 1
     {
-      code: '---\nimport Counter from \'./Counter.tsx\'\n---\n<Counter client:load />',
+      code: "---\nimport Counter from './Counter.tsx'\n---\n<Counter client:load />",
       filename: 'test.astro'
     },
     // Single client:load with additional props — still within max
@@ -68,8 +68,8 @@ ruleTester.run('no-client-load-overuse', rule, {
     {
       code: [
         '---',
-        'import A from \'./A.tsx\'',
-        'import B from \'./B.tsx\'',
+        "import A from './A.tsx'",
+        "import B from './B.tsx'",
         '---',
         '<A client:load />',
         '<B client:load />'
@@ -83,8 +83,8 @@ ruleTester.run('no-client-load-overuse', rule, {
     {
       code: [
         '---',
-        'import A from \'./A.tsx\'',
-        'import B from \'./B.tsx\'',
+        "import A from './A.tsx'",
+        "import B from './B.tsx'",
         '---',
         '<A client:load />',
         '<B client:load />'
@@ -96,9 +96,9 @@ ruleTester.run('no-client-load-overuse', rule, {
     {
       code: [
         '---',
-        'import A from \'./A.tsx\'',
-        'import B from \'./B.tsx\'',
-        'import C from \'./C.tsx\'',
+        "import A from './A.tsx'",
+        "import B from './B.tsx'",
+        "import C from './C.tsx'",
         '---',
         '<A client:load />',
         '<B client:load />',
@@ -110,7 +110,7 @@ ruleTester.run('no-client-load-overuse', rule, {
     },
     // max: 0 — any client:load triggers; reports one error per occurrence
     {
-      code: '---\nimport Counter from \'./Counter.tsx\'\n---\n<Counter client:load />',
+      code: "---\nimport Counter from './Counter.tsx'\n---\n<Counter client:load />",
       filename: 'test.astro',
       options: [{ max: 0 }],
       errors: [{ messageId: 'preferLazyDirective' }]
@@ -119,8 +119,8 @@ ruleTester.run('no-client-load-overuse', rule, {
     {
       code: [
         '---',
-        'import A from \'./A.tsx\'',
-        'import B from \'./B.tsx\'',
+        "import A from './A.tsx'",
+        "import B from './B.tsx'",
         '---',
         '<A client:load />',
         '<B client:load />'

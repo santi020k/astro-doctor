@@ -59,9 +59,7 @@ describe('discoverAstroFiles', () => {
 
   test('ignores node_modules directory', async () => {
     mkdirSync(join(testDirectory, 'node_modules', 'some-pkg'), { recursive: true })
-    writeFileSync(
-      join(testDirectory, 'node_modules', 'some-pkg', 'component.astro'), '---\n---\n<div />'
-    )
+    writeFileSync(join(testDirectory, 'node_modules', 'some-pkg', 'component.astro'), '---\n---\n<div />')
     writeFileSync(join(testDirectory, 'index.astro'), '---\n---\n<h1>Hello</h1>')
 
     const discoveredFiles = await discoverAstroFiles(testDirectory)
@@ -93,11 +91,7 @@ describe('discoverAstroFiles', () => {
     writeFileSync(join(testDirectory, 'index.astro'), '---\n---\n<h1>Hello</h1>')
     writeFileSync(join(testDirectory, 'utils.ts'), 'export const value = 1')
 
-    const resolvedFiles = resolveAstroFiles(testDirectory, [
-      'index.astro',
-      'utils.ts',
-      'missing.astro'
-    ])
+    const resolvedFiles = resolveAstroFiles(testDirectory, ['index.astro', 'utils.ts', 'missing.astro'])
 
     expect(resolvedFiles).toEqual([join(testDirectory, 'index.astro')])
   })

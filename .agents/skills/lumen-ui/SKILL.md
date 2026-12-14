@@ -1,4 +1,5 @@
 ---
+
 name: lumen-ui
 description: Build, restyle, review, or migrate product interfaces with the Lumen UI component library for Astro, React, or standards-based Web Components. Use when a request mentions Lumen UI, @santi020k/lumen packages, Lumen components or tokens, or asks an AI agent to create an accessible interface that should use Lumen instead of inventing primitives.
 ---

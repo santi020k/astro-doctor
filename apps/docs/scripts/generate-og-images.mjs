@@ -24,14 +24,17 @@ const SITE_DOMAIN = new URL(SITE_URL).hostname
 // ─── Page specs ───────────────────────────────────────────────────────────────
 const SPECS = []
 
-const spec = (output, props) => SPECS.push(definePageMetadata({
-  badge: props.type,
-  category: props.category,
-  description: props.description,
-  image: { alt: `${props.title} — ${SITE_NAME}`, output },
-  pathname: output === 'index.webp' ? '/' : `/${output.replace(/\.webp$/u, '')}/`,
-  title: props.title
-}))
+const spec = (output, props) =>
+  SPECS.push(
+    definePageMetadata({
+      badge: props.type,
+      category: props.category,
+      description: props.description,
+      image: { alt: `${props.title} — ${SITE_NAME}`, output },
+      pathname: output === 'index.webp' ? '/' : `/${output.replace(/\.webp$/u, '')}/`,
+      title: props.title
+    })
+  )
 
 // Homepage
 spec('index.webp', {
@@ -43,13 +46,15 @@ spec('index.webp', {
 // Docs — Getting Started
 spec('docs.webp', {
   title: 'Introduction',
-  description: 'What Astro Doctor is, what it checks, and how it fits alongside eslint-plugin-astro in your Astro project.',
+  description:
+    'What Astro Doctor is, what it checks, and how it fits alongside eslint-plugin-astro in your Astro project.',
   type: 'Docs'
 })
 
 spec('docs/installation.webp', {
   title: 'Installation',
-  description: 'Step-by-step setup for the CLI, ESLint plugin, VS Code extension, and GitHub Action. Zero config required.',
+  description:
+    'Step-by-step setup for the CLI, ESLint plugin, VS Code extension, and GitHub Action. Zero config required.',
   type: 'Docs'
 })
 
@@ -61,14 +66,16 @@ spec('docs/quick-start.webp', {
 
 spec('docs/configuration.webp', {
   title: 'Configuration',
-  description: 'Full reference for doctor.config.ts — custom rules, severity overrides, ignored paths, and per-project settings.',
+  description:
+    'Full reference for doctor.config.ts — custom rules, severity overrides, ignored paths, and per-project settings.',
   type: 'Docs'
 })
 
 // Docs — Reference
 spec('docs/eslint-plugin.webp', {
   title: 'ESLint Plugin',
-  description: 'The core engine behind Astro Doctor, available as a standalone ESLint plugin for any flat-config setup.',
+  description:
+    'The core engine behind Astro Doctor, available as a standalone ESLint plugin for any flat-config setup.',
   type: 'ESLint Plugin'
 })
 
@@ -80,25 +87,29 @@ spec('docs/cli.webp', {
 
 spec('docs/github-action.webp', {
   title: 'GitHub Action',
-  description: 'Drop Astro Doctor into your CI pipeline with PR diff mode, sticky PR comments, and configurable failure thresholds.',
+  description:
+    'Drop Astro Doctor into your CI pipeline with PR diff mode, sticky PR comments, and configurable failure thresholds.',
   type: 'GitHub Action'
 })
 
 spec('docs/vscode-extension.webp', {
   title: 'VS Code Extension',
-  description: 'Inline diagnostics, hovers, quick fixes, status bar score, and a health sidebar — all inside VS Code and Cursor.',
+  description:
+    'Inline diagnostics, hovers, quick fixes, status bar score, and a health sidebar — all inside VS Code and Cursor.',
   type: 'VS Code'
 })
 
 spec('docs/editor-integration.webp', {
   title: 'Editor Integration',
-  description: 'LSP-based diagnostics, hovers, and quick fixes for VS Code, Cursor, Neovim, WebStorm, and any LSP-capable editor.',
+  description:
+    'LSP-based diagnostics, hovers, and quick fixes for VS Code, Cursor, Neovim, WebStorm, and any LSP-capable editor.',
   type: 'LSP'
 })
 
 spec('docs/agent-skills.webp', {
   title: 'Agent Skills',
-  description: 'Teach Claude, Cursor, and Copilot Workspace the Astro Doctor rule set so AI-generated Astro code follows best practices.',
+  description:
+    'Teach Claude, Cursor, and Copilot Workspace the Astro Doctor rule set so AI-generated Astro code follows best practices.',
   type: 'AI Skills'
 })
 
@@ -111,7 +122,8 @@ spec('docs/changelog.webp', {
 // Docs — Rules
 spec('docs/rules.webp', {
   title: 'Rules Overview',
-  description: 'All Astro Doctor ESLint rules organized by category — performance, accessibility, security, and best-practices.',
+  description:
+    'All Astro Doctor ESLint rules organized by category — performance, accessibility, security, and best-practices.',
   type: 'Rules'
 })
 
@@ -125,22 +137,26 @@ for (const rule of ALL_RULES) {
 }
 
 export default definePresetConfig({
-  cards: createCards(SPECS, page => ({
-    badge: page.badge,
-    category: page.category,
-    description: page.description,
-    title: page.title,
-    variant: 'docs'
-  }), {
-    output: page => page.image.output,
-    route: page => ({
-      alt: page.image.alt,
+  cards: createCards(
+    SPECS,
+    page => ({
+      badge: page.badge,
+      category: page.category,
       description: page.description,
-      pathname: page.pathname,
-      schemaTypes: page.pathname === '/' ? ['SoftwareApplication'] : ['TechArticle'],
-      title: page.title
-    })
-  }),
+      title: page.title,
+      variant: 'docs'
+    }),
+    {
+      output: page => page.image.output,
+      route: page => ({
+        alt: page.image.alt,
+        description: page.description,
+        pathname: page.pathname,
+        schemaTypes: page.pathname === '/' ? ['SoftwareApplication'] : ['TechArticle'],
+        title: page.title
+      })
+    }
+  ),
   clean: true,
   concurrency: 'auto',
   outputDirectory: 'public/og',

@@ -14,15 +14,10 @@ interface AstroAttributeLike {
   readonly value?: unknown
 }
 
-const hasAttribute = (
-  attributes: readonly AstroAttributeLike[],
-  attributeName: string
-): boolean => attributes.some(attributeNode => attributeNode.name === attributeName)
+const hasAttribute = (attributes: readonly AstroAttributeLike[], attributeName: string): boolean =>
+  attributes.some(attributeNode => attributeNode.name === attributeName)
 
-const getAttributeValue = (
-  attributes: readonly AstroAttributeLike[],
-  attributeName: string
-): string | undefined => {
+const getAttributeValue = (attributes: readonly AstroAttributeLike[], attributeName: string): string | undefined => {
   const attributeNode = attributes.find(innerAttributeNode => innerAttributeNode.name === attributeName)
 
   return typeof attributeNode?.value === 'string' ? attributeNode.value : undefined
@@ -33,8 +28,7 @@ export default createRule({
     type: 'suggestion',
     hasSuggestions: true,
     docs: {
-      description:
-        'Disallow render-blocking <script src="..."> tags — add defer, async, or type="module"',
+      description: 'Disallow render-blocking <script src="..."> tags — add defer, async, or type="module"',
       category: 'performance',
       recommended: true,
       url: `${RULE_DOCS_BASE_URL}/no-blocking-script`
@@ -68,23 +62,26 @@ export default createRule({
             const startPosition = elementNode.position?.start
 
             reportAstroNode(
-              context, elementNode, 'blockingScript', startPosition ?
-                [{
-                  messageId: 'addDefer',
-                  fix: fixer => {
-                    const elementStartIndex = context.sourceCode.getIndexFromLoc({
-                      line: startPosition.line,
-                      column: Math.max(0, startPosition.column - 1)
-                    })
+              context,
+              elementNode,
+              'blockingScript',
+              startPosition
+                ? [
+                    {
+                      messageId: 'addDefer',
+                      fix: fixer => {
+                        const elementStartIndex = context.sourceCode.getIndexFromLoc({
+                          line: startPosition.line,
+                          column: Math.max(0, startPosition.column - 1)
+                        })
 
-                    const tagNameEndIndex = elementStartIndex + SCRIPT_ELEMENT_NAME.length + 1
+                        const tagNameEndIndex = elementStartIndex + SCRIPT_ELEMENT_NAME.length + 1
 
-                    return fixer.insertTextAfterRange(
-                      [tagNameEndIndex - 1, tagNameEndIndex], ' defer'
-                    )
-                  }
-                }] :
-                undefined
+                        return fixer.insertTextAfterRange([tagNameEndIndex - 1, tagNameEndIndex], ' defer')
+                      }
+                    }
+                  ]
+                : undefined
             )
           }
         })

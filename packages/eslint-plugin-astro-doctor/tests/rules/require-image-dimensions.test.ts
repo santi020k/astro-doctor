@@ -33,8 +33,8 @@ ruleTester.run('require-image-dimensions', rule, {
     {
       code: [
         '---',
-        'import { Image } from \'astro:assets\'',
-        'import hero from \'../assets/hero.png\'',
+        "import { Image } from 'astro:assets'",
+        "import hero from '../assets/hero.png'",
         '---',
         '<Image src={hero} alt="Hero" />'
       ].join('\n'),

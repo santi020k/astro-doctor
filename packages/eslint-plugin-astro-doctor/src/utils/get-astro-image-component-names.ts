@@ -11,9 +11,8 @@ export const getAstroImageComponentNames = (context: Rule.RuleContext): Readonly
     for (const specifierNode of statementNode.specifiers) {
       if (specifierNode.type !== 'ImportSpecifier') continue
 
-      const importedName = specifierNode.imported.type === 'Identifier' ?
-        specifierNode.imported.name :
-        specifierNode.imported.value
+      const importedName =
+        specifierNode.imported.type === 'Identifier' ? specifierNode.imported.name : specifierNode.imported.value
 
       if (typeof importedName === 'string' && IMAGE_COMPONENT_NAMES.has(importedName)) {
         componentNames.add(specifierNode.local.name)

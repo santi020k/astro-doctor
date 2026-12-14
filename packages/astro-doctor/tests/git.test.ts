@@ -160,9 +160,7 @@ describe('getDiffAstroFiles', () => {
 
   test('auto-detects the base branch when none is provided', () => {
     // First call: rev-parse main (succeeds), second call: git diff
-    mockExec
-      .mockReturnValueOnce('abc123')
-      .mockReturnValueOnce(nulDelimited(['src/pages/index.astro']))
+    mockExec.mockReturnValueOnce('abc123').mockReturnValueOnce(nulDelimited(['src/pages/index.astro']))
 
     const result = getDiffAstroFiles('/project')
 

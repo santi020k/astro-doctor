@@ -20,7 +20,7 @@ ruleTester.run('no-blocking-script', rule, {
   valid: [
     // Inline script body — no src, doesn't block parser
     {
-      code: '---\n---\n<script>console.log(\'hello\')</script>',
+      code: "---\n---\n<script>console.log('hello')</script>",
       filename: 'test.astro'
     },
     // External script with defer
@@ -40,7 +40,7 @@ ruleTester.run('no-blocking-script', rule, {
     },
     // Astro-processed script (no is:inline, no src) — bundled and deferred
     {
-      code: '---\nimport { something } from \'./lib\'\n---\n<script>something()</script>',
+      code: "---\nimport { something } from './lib'\n---\n<script>something()</script>",
       filename: 'test.astro'
     },
     // Non-astro files are ignored
@@ -54,13 +54,17 @@ ruleTester.run('no-blocking-script', rule, {
     {
       code: '---\n---\n<script src="https://cdn.example.com/widget.js"></script>',
       filename: 'test.astro',
-      errors: [{
-        messageId: 'blockingScript',
-        suggestions: [{
-          messageId: 'addDefer',
-          output: '---\n---\n<script defer src="https://cdn.example.com/widget.js"></script>'
-        }]
-      }]
+      errors: [
+        {
+          messageId: 'blockingScript',
+          suggestions: [
+            {
+              messageId: 'addDefer',
+              output: '---\n---\n<script defer src="https://cdn.example.com/widget.js"></script>'
+            }
+          ]
+        }
+      ]
     },
     // is:inline + src without defer/async
     {
@@ -70,12 +74,7 @@ ruleTester.run('no-blocking-script', rule, {
     },
     // Multiple blocking scripts — one error each
     {
-      code: [
-        '---',
-        '---',
-        '<script src="/analytics.js"></script>',
-        '<script src="/widget.js"></script>'
-      ].join('\n'),
+      code: ['---', '---', '<script src="/analytics.js"></script>', '<script src="/widget.js"></script>'].join('\n'),
       filename: 'test.astro',
       errors: [
         { messageId: 'blockingScript', suggestions: 1 },

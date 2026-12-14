@@ -15,19 +15,14 @@ if (!packageManagerExecutable) {
 
 try {
   execFileSync(
-    ...getPackageManagerCommand(packageManagerExecutable, [
-      'pack',
-      '--pack-destination',
-      temporaryDirectory,
-    ]),
+    ...getPackageManagerCommand(packageManagerExecutable, ['pack', '--pack-destination', temporaryDirectory]),
     {
       cwd: packageDirectory,
-      stdio: 'pipe',
-    },
+      stdio: 'pipe'
+    }
   )
 
-  const tarballName = readdirSync(temporaryDirectory)
-    .find(fileName => fileName.endsWith('.tgz'))
+  const tarballName = readdirSync(temporaryDirectory).find(fileName => fileName.endsWith('.tgz'))
 
   if (!tarballName) {
     throw new Error('pnpm pack did not create a package tarball')
@@ -39,12 +34,12 @@ try {
       'attw',
       join(temporaryDirectory, tarballName),
       '--profile',
-      'esm-only',
+      'esm-only'
     ]),
     {
       cwd: packageDirectory,
-      stdio: 'inherit',
-    },
+      stdio: 'inherit'
+    }
   )
 } finally {
   rmSync(temporaryDirectory, { force: true, recursive: true })

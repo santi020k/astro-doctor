@@ -20,8 +20,7 @@ export default createRule({
   meta: {
     type: 'suggestion',
     docs: {
-      description:
-        'Enforce class:list over template literals or string concatenation for dynamic class names',
+      description: 'Enforce class:list over template literals or string concatenation for dynamic class names',
       category: 'best-practices',
       recommended: true,
       url: `${RULE_DOCS_BASE_URL}/prefer-class-list`

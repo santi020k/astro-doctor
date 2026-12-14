@@ -12,14 +12,10 @@ export const buildIgnorePatterns = (extraIgnore: readonly string[] = []): string
   ...extraIgnore
 ]
 
-const toAbsolutePath = (
-  rootDirectory: string, filePath: string
-): string => isAbsolute(filePath) ? filePath : resolve(rootDirectory, filePath)
+const toAbsolutePath = (rootDirectory: string, filePath: string): string =>
+  isAbsolute(filePath) ? filePath : resolve(rootDirectory, filePath)
 
-export const discoverAstroFiles = async (
-  rootDirectory: string,
-  ignore: readonly string[] = []
-): Promise<string[]> => {
+export const discoverAstroFiles = async (rootDirectory: string, ignore: readonly string[] = []): Promise<string[]> => {
   const discoveredFiles = await glob(ASTRO_FILE_GLOB, {
     cwd: rootDirectory,
     absolute: true,
@@ -29,11 +25,9 @@ export const discoverAstroFiles = async (
   return discoveredFiles.sort()
 }
 
-export const resolveAstroFiles = (
-  rootDirectory: string,
-  filePaths: readonly string[]
-): string[] => filePaths
-  .filter(filePath => filePath.endsWith(ASTRO_FILE_EXTENSION))
-  .map(filePath => toAbsolutePath(rootDirectory, filePath))
-  .filter(filePath => existsSync(filePath))
-  .sort()
+export const resolveAstroFiles = (rootDirectory: string, filePaths: readonly string[]): string[] =>
+  filePaths
+    .filter(filePath => filePath.endsWith(ASTRO_FILE_EXTENSION))
+    .map(filePath => toAbsolutePath(rootDirectory, filePath))
+    .filter(filePath => existsSync(filePath))
+    .sort()

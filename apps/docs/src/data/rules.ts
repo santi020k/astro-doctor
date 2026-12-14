@@ -188,7 +188,7 @@ const publicUrl = import.meta.env.PUBLIC_API_URL
     category: 'best-practices',
     severity: 'warn',
     description: 'Use class:list directive for conditional or dynamic class names.',
-    why: 'Template-literal class composition is error-prone (extra spaces, false-y values leaking). class:list is Astro\'s idiomatic way to build class strings — it handles objects, arrays, and conditionals correctly.',
+    why: "Template-literal class composition is error-prone (extra spaces, false-y values leaking). class:list is Astro's idiomatic way to build class strings — it handles objects, arrays, and conditionals correctly.",
     bad: {
       label: 'String concatenation / template literals',
       code: `---
@@ -330,7 +330,7 @@ import Chart from '../components/Chart.tsx'
     category: 'best-practices',
     severity: 'warn',
     description: 'Disallow process.env in Astro files — use import.meta.env instead.',
-    why: 'process.env is a Node.js-specific API that does not work in client-side contexts. import.meta.env is Astro\'s standard for environment variables: it works in both server and client code, respects the PUBLIC_ prefix for client-safe exposure, and is type-safe with the Astro env schema.',
+    why: "process.env is a Node.js-specific API that does not work in client-side contexts. import.meta.env is Astro's standard for environment variables: it works in both server and client code, respects the PUBLIC_ prefix for client-safe exposure, and is type-safe with the Astro env schema.",
     bad: {
       label: 'Using process.env',
       code: `---
@@ -393,7 +393,7 @@ export const PROJECT_AUDIT_RULES: readonly ProjectAuditRule[] = [
     category: 'security',
     severity: 'warn',
     preset: 'recommended',
-    description: 'Keep Astro\'s built-in CSRF origin check enabled.',
+    description: "Keep Astro's built-in CSRF origin check enabled.",
     why: 'Astro checks the Origin header for on-demand rendered pages to help prevent cross-site request forgery. Setting security.checkOrigin to false removes that protection from form submissions and other state-changing requests unless the application supplies an equivalent defense.',
     bad: {
       label: 'Origin checking disabled',
@@ -407,7 +407,7 @@ export default defineConfig({
 })`
     },
     good: {
-      label: 'Use Astro\'s secure default',
+      label: "Use Astro's secure default",
       language: 'typescript',
       code: `import { defineConfig } from 'astro/config'
 

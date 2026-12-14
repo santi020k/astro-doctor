@@ -44,7 +44,7 @@ const structuredData = JSON.stringify({ '@context': 'https://schema.org' })
       filename: 'test.astro'
     },
     {
-      code: '<script is:inline>console.log(\'ignored\')</script>',
+      code: "<script is:inline>console.log('ignored')</script>",
       filename: 'test.html'
     }
   ],

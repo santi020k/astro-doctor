@@ -44,9 +44,9 @@ const startingPoints: StartingPoint[] = [
   }
 ]
 
-const categories = Object.entries(CATEGORY_LABELS).filter(([category]) => (
+const categories = Object.entries(CATEGORY_LABELS).filter(([category]) =>
   RULES.some(ruleDefinition => ruleDefinition.category === category)
-))
+)
 ---
 
 <Docs

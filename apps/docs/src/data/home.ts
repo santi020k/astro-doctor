@@ -15,10 +15,30 @@ interface HomeGrade {
 }
 
 export const HOME_FEATURES: readonly HomeFeature[] = [
-  { title: 'In your terminal', description: 'Scan locally and export results as JSON or SARIF.', icon: 'terminal', href: '/docs/cli' },
-  { title: 'In your editor', description: 'See issues and quick fixes as you write Astro components.', icon: 'code-xml', href: '/docs/editor-integration' },
-  { title: 'In pull requests', description: 'Flag new issues on GitHub before they reach your main branch.', icon: 'git-pull-request', href: '/docs/github-action' },
-  { title: 'With your agent', description: 'Give your coding agent Astro rules and examples to follow.', icon: 'sparkles', href: '/docs/agent-skills' }
+  {
+    title: 'In your terminal',
+    description: 'Scan locally and export results as JSON or SARIF.',
+    icon: 'terminal',
+    href: '/docs/cli'
+  },
+  {
+    title: 'In your editor',
+    description: 'See issues and quick fixes as you write Astro components.',
+    icon: 'code-xml',
+    href: '/docs/editor-integration'
+  },
+  {
+    title: 'In pull requests',
+    description: 'Flag new issues on GitHub before they reach your main branch.',
+    icon: 'git-pull-request',
+    href: '/docs/github-action'
+  },
+  {
+    title: 'With your agent',
+    description: 'Give your coding agent Astro rules and examples to follow.',
+    icon: 'sparkles',
+    href: '/docs/agent-skills'
+  }
 ]
 
 export const HOME_GRADES: readonly HomeGrade[] = [
@@ -31,5 +51,8 @@ export const HOME_GRADES: readonly HomeGrade[] = [
 ]
 
 export const HOME_RULE_SLUGS: readonly string[] = [
-  'no-client-load-overuse', 'no-missing-alt', 'no-set-html', 'prefer-content-collections'
+  'no-client-load-overuse',
+  'no-missing-alt',
+  'no-set-html',
+  'prefer-content-collections'
 ]

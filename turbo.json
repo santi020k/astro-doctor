@@ -1,26 +1,18 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalEnv": [
-    "VITEST",
-    "QUALITY_TASK_RUNTIME"
-  ],
+  "agentGuidance": false,
+  "globalEnv": ["VITEST", "QUALITY_TASK_RUNTIME"],
   "globalDependencies": [
     "skills/SKILL.md",
     "scripts/copy-agent-skill.mjs",
     "tsconfig.base.json",
-    "tsconfig.eslint.json",
-    "eslint.config.js",
     "scripts/check-package-exports.mjs",
     "scripts/utils/get-package-manager-command.mjs"
   ],
   "tasks": {
     "build": {
-      "dependsOn": [
-        "^build"
-      ],
-      "outputs": [
-        "dist/**"
-      ],
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"],
       "outputLogs": "errors-only"
     },
     "dev": {
@@ -28,49 +20,25 @@
       "persistent": true
     },
     "typecheck": {
-      "dependsOn": [
-        "^build"
-      ],
+      "dependsOn": ["^build"],
       "outputLogs": "errors-only"
     },
     "test": {
-      "dependsOn": [
-        "^build"
-      ],
+      "dependsOn": ["^build"],
       "outputs": [],
       "outputLogs": "errors-only"
     },
     "test:coverage": {
-      "dependsOn": [
-        "build"
-      ],
-      "outputs": [
-        "coverage/**"
-      ],
-      "outputLogs": "errors-only"
-    },
-    "lint": {
-      "dependsOn": [
-        "^build"
-      ],
-      "outputLogs": "errors-only"
-    },
-    "lint:fix": {
-      "dependsOn": [
-        "^build"
-      ],
+      "dependsOn": ["build"],
+      "outputs": ["coverage/**"],
       "outputLogs": "errors-only"
     },
     "check:exports": {
-      "dependsOn": [
-        "build"
-      ],
+      "dependsOn": ["build"],
       "outputLogs": "errors-only"
     },
     "check": {
-      "dependsOn": [
-        "^build"
-      ],
+      "dependsOn": ["^build"],
       "outputLogs": "errors-only"
     },
     "preview": {
@@ -83,29 +51,17 @@
     "//#lint:knip": {
       "outputLogs": "errors-only"
     },
-    "//#lint:repo": {
-      "dependsOn": [
-        "^build"
-      ],
-      "outputLogs": "errors-only"
-    },
     "clean": {
       "cache": false
     },
     "@santi020k/astro-doctor-docs#build": {
       "dependsOn": ["^build"],
+      "cache": false,
       "outputs": ["dist/**"],
-      "outputLogs": "errors-only",
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/design/branding/pulse.svg",
-        "$TURBO_ROOT$/design/branding/astro-doctor-wordmark.svg"
-      ]
+      "outputLogs": "errors-only"
     },
     "@santi020k/astro-doctor#test": {
-      "dependsOn": [
-        "^build"
-      ],
+      "dependsOn": ["^build"],
       "outputs": [],
       "outputLogs": "errors-only",
       "inputs": [
@@ -120,13 +76,8 @@
       ]
     },
     "@santi020k/astro-doctor#test:coverage": {
-      "dependsOn": [
-        "build",
-        "^build"
-      ],
-      "outputs": [
-        "coverage/**"
-      ],
+      "dependsOn": ["build", "^build"],
+      "outputs": ["coverage/**"],
       "outputLogs": "errors-only",
       "inputs": [
         "$TURBO_DEFAULT$",
@@ -139,20 +90,8 @@
         "$TURBO_ROOT$/scripts/constants.ts"
       ]
     },
-    "@santi020k/astro-doctor-docs#build": {
-      "dependsOn": [
-        "^build"
-      ],
-      "cache": false,
-      "outputs": [
-        "dist/**"
-      ],
-      "outputLogs": "errors-only"
-    },
     "@santi020k/astro-doctor-docs#typecheck": {
-      "dependsOn": [
-        "build"
-      ],
+      "dependsOn": ["build"],
       "outputLogs": "errors-only"
     }
   },

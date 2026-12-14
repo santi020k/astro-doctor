@@ -3,10 +3,7 @@ import { join, relative } from 'node:path'
 import { performance } from 'node:perf_hooks'
 
 import type { AstroDoctorRule, RuleCategory } from '@santi020k/eslint-plugin-astro-doctor'
-import astroDoctorPlugin, {
-  ASTRO_ESLINT_PLUGINS,
-  getAstroRuleCategory
-} from '@santi020k/eslint-plugin-astro-doctor'
+import astroDoctorPlugin, { ASTRO_ESLINT_PLUGINS, getAstroRuleCategory } from '@santi020k/eslint-plugin-astro-doctor'
 
 import * as typescriptParser from '@typescript-eslint/parser'
 import * as astroParser from 'astro-eslint-parser'
@@ -82,16 +79,15 @@ const collectEslintDiagnostics = (results: ESLint.LintResult[]): Diagnostic[] =>
 }
 
 export const buildEslintConfig = (options: ScanOptions): ESLint.Options => {
-  const pluginRules = options.rules ?
-    Object.fromEntries(
-      Object.entries(options.rules).filter(([ruleId]) => getProjectRuleMeta(ruleId) === undefined)
-    ) :
-    {}
+  const pluginRules = options.rules
+    ? Object.fromEntries(Object.entries(options.rules).filter(([ruleId]) => getProjectRuleMeta(ruleId) === undefined))
+    : {}
 
-  const overrideConfigs = options.overrides?.map(override => ({
-    files: [...override.files],
-    rules: override.rules
-  })) ?? []
+  const overrideConfigs =
+    options.overrides?.map(override => ({
+      files: [...override.files],
+      rules: override.rules
+    })) ?? []
 
   return {
     cwd: options.directory,
@@ -133,11 +129,18 @@ const lintAstroFiles = async (options: ScanOptions, astroFiles: string[], projec
   let fixPreview: FixPreview | undefined
   const eslint = new ESLint(buildEslintConfig(options))
 
-  const originalDiagnostics = options.fixDryRun ?
-    collectEslintDiagnostics(await new ESLint(buildEslintConfig({
-      ...options, fix: false, fixDryRun: false, cache: false
-    })).lintFiles(astroFiles)) :
-    []
+  const originalDiagnostics = options.fixDryRun
+    ? collectEslintDiagnostics(
+        await new ESLint(
+          buildEslintConfig({
+            ...options,
+            fix: false,
+            fixDryRun: false,
+            cache: false
+          })
+        ).lintFiles(astroFiles)
+      )
+    : []
 
   const eslintResults = await eslint.lintFiles(astroFiles)
   const invalidFile = eslintResults.find(fileResult => fileResult.fatalErrorCount > 0)
@@ -154,10 +157,16 @@ const lintAstroFiles = async (options: ScanOptions, astroFiles: string[], projec
 
       if (original === fileResult.output) return []
 
-      return [{
-        filePath: fileResult.filePath,
-        diff: formatFixDiff(relative(options.fixPreviewRoot ?? options.directory, fileResult.filePath).replaceAll('\\', '/'), original, fileResult.output)
-      }]
+      return [
+        {
+          filePath: fileResult.filePath,
+          diff: formatFixDiff(
+            relative(options.fixPreviewRoot ?? options.directory, fileResult.filePath).replaceAll('\\', '/'),
+            original,
+            fileResult.output
+          )
+        }
+      ]
     })
 
     const remainingDiagnostics = collectEslintDiagnostics(eslintResults)
@@ -188,9 +197,9 @@ export const scan = async (options: ScanOptions): Promise<ScanResult> => {
   const scanStartedAt = performance.now()
   const discoveryStartedAt = performance.now()
 
-  const astroFiles = options.files ?
-    resolveAstroFiles(options.directory, options.files) :
-    await discoverAstroFiles(options.directory, options.ignore)
+  const astroFiles = options.files
+    ? resolveAstroFiles(options.directory, options.files)
+    : await discoverAstroFiles(options.directory, options.ignore)
 
   const discoveryFinishedAt = performance.now()
 
@@ -209,11 +218,13 @@ export const scan = async (options: ScanOptions): Promise<ScanResult> => {
   const auditFinishedAt = performance.now()
   const allDiagnostics: Diagnostic[] = []
 
-  let fixPreview: FixPreview | undefined = options.fixDryRun ?
-    {
-      changes: [], fixedCount: 0, remainingCount: projectDiagnostics.length
-    } :
-    undefined
+  let fixPreview: FixPreview | undefined = options.fixDryRun
+    ? {
+        changes: [],
+        fixedCount: 0,
+        remainingCount: projectDiagnostics.length
+      }
+    : undefined
 
   const lintStartedAt = performance.now()
 
@@ -233,14 +244,11 @@ export const scan = async (options: ScanOptions): Promise<ScanResult> => {
   const cache = options.fixDryRun ? false : options.cache
 
   const diagnostics =
-    categories && categories.length > 0 ?
-      allDiagnostics.filter(diagnostic => categories.includes(diagnostic.category)) :
-      allDiagnostics
+    categories && categories.length > 0
+      ? allDiagnostics.filter(diagnostic => categories.includes(diagnostic.category))
+      : allDiagnostics
 
-  const fileCount = new Set([
-    ...astroFiles,
-    ...diagnostics.map(diagnostic => diagnostic.filePath)
-  ]).size
+  const fileCount = new Set([...astroFiles, ...diagnostics.map(diagnostic => diagnostic.filePath)]).size
 
   const timings: ScanTimings = {
     discoveryMs: roundDuration(discoveryFinishedAt - discoveryStartedAt),

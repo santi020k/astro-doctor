@@ -1,14 +1,12 @@
 ---
-import ScanReport from '@/components/scan-report.astro'
-import Base from '@/layouts/Base.astro'
-
 import ButtonLink from '@santi020k/lumen-astro/components/ButtonLink'
 import CopyButton from '@santi020k/lumen-astro/components/CopyButton'
 import Icon from '@santi020k/lumen-astro/components/Icon'
 import ScrollReveal from '@santi020k/lumen-astro/components/ScrollReveal'
-
+import ScanReport from '@/components/scan-report.astro'
 import { HOME_FEATURES, HOME_GRADES, HOME_RULE_SLUGS } from '@/data/home'
 import { ALL_RULES, CATEGORY_LABELS, PROJECT_AUDITS, RULES } from '@/data/rules'
+import Base from '@/layouts/Base.astro'
 import { SITE_NAME } from '@/site.config'
 
 const featuredRules = ALL_RULES.filter(rule => HOME_RULE_SLUGS.includes(rule.slug))

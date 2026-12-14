@@ -12,8 +12,7 @@ export default createRule({
   meta: {
     type: 'problem',
     docs: {
-      description:
-        'Warn against the use of set:html to prevent potential XSS vulnerabilities',
+      description: 'Warn against the use of set:html to prevent potential XSS vulnerabilities',
       category: 'security',
       recommended: true,
       url: `${RULE_DOCS_BASE_URL}/no-set-html`

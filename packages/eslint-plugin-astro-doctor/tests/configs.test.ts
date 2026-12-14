@@ -31,11 +31,12 @@ describe('Astro Doctor configs', () => {
 
   test('all exposes all non-deprecated official Astro rules', () => {
     const rules = astroDoctorPlugin.configs.all?.rules ?? {}
-    const activeAstroRuleIds = Object.entries(rules)
-      .filter(([ruleId, severity]) => ruleId.startsWith('astro/') && severity !== 'off')
-    const nonDeprecatedAstroRuleCount = Object.entries(astroPlugin.rules)
-      .filter(([ruleName, rule]) => ruleName !== 'valid-compile' && !rule.meta?.deprecated)
-      .length
+    const activeAstroRuleIds = Object.entries(rules).filter(
+      ([ruleId, severity]) => ruleId.startsWith('astro/') && severity !== 'off'
+    )
+    const nonDeprecatedAstroRuleCount = Object.entries(astroPlugin.rules).filter(
+      ([ruleName, rule]) => ruleName !== 'valid-compile' && !rule.meta?.deprecated
+    ).length
 
     expect(getAstroEcosystemRuleCount()).toBe(nonDeprecatedAstroRuleCount)
     expect(activeAstroRuleIds).toHaveLength(nonDeprecatedAstroRuleCount)
@@ -49,14 +50,10 @@ describe('Astro Doctor configs', () => {
       overrideConfig: [astroDoctorPlugin.configs.strict],
       ignore: false
     })
-    const results = await eslint.lintText(
-      '---\n---\n<img src="/hero.png">', { filePath: 'index.astro' }
-    )
+    const results = await eslint.lintText('---\n---\n<img src="/hero.png">', { filePath: 'index.astro' })
 
     expect(results[0]?.messages).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ ruleId: 'astro-doctor/no-missing-alt' })
-      ])
+      expect.arrayContaining([expect.objectContaining({ ruleId: 'astro-doctor/no-missing-alt' })])
     )
   })
 
@@ -71,10 +68,12 @@ describe('Astro Doctor configs', () => {
     )
 
     expect(results[0]?.fatalErrorCount).toBe(0)
-    expect(results[0]?.messages).toEqual(expect.arrayContaining([
-      expect.objectContaining({ ruleId: 'astro-doctor/no-process-env' }),
-      expect.objectContaining({ ruleId: 'astro-doctor/no-missing-alt' })
-    ]))
+    expect(results[0]?.messages).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ ruleId: 'astro-doctor/no-process-env' }),
+        expect.objectContaining({ ruleId: 'astro-doctor/no-missing-alt' })
+      ])
+    )
   })
 
   test('exposes normalized upstream rule metadata', () => {

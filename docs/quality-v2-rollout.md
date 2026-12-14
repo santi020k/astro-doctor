@@ -43,11 +43,9 @@ variable use a separate task identity.
 The release audit identified glob cancellation, minimatch amplification and
 Astro output-directory advisories. The direct glob catalog now uses 14.0.6;
 scoped overrides constrain vulnerable glob 9–14 and minimatch 7–11 consumers
-to 14.0.6 and 11.0.9. Import-x 4 consumers use 4.18.1 because older versions
-rely on the removed matcher regular-expression API. Existing scanner fixtures
-and dependency-security tests verify discovery, ignores, cancellation and
-import-boundary enforcement. Remove these overrides when upstream ranges cover
-the patched versions.
+to 14.0.6 and 11.0.9. Existing scanner fixtures and dependency-security tests
+verify discovery, ignores and cancellation. Remove these overrides when upstream
+ranges cover the patched versions.
 
 [Glob 14 migration notes](https://github.com/isaacs/node-glob/blob/main/changelog.md)
 and [minimatch 11 migration notes](https://github.com/isaacs/minimatch/blob/main/changelog.md)
@@ -68,3 +66,14 @@ Shared compiler and ESLint configuration and the root package-export checker are
 explicit Turbo inputs. A regression fixture runs the actual Turbo dry-run graph
 and verifies these edits invalidate cached checks while unrelated README edits
 retain the same task hashes. Full selection alone does not invalidate cached tasks.
+
+## Peer dependency qualification
+
+Pawl and `eslint-plugin-astro` both declare `eslint-plugin-jsx-a11y` as an
+optional peer, and it resolves to 6.10.2, whose own peer range stops at ESLint 9.
+No Pawl policy or repository configuration enables its rules, so
+`peerDependencyRules` accepts ESLint 10 for that plugin alone. Remove the
+allowance when the plugin declares ESLint 10 support or is no longer installed.
+
+The Vite security override resolves to `^8.3.5` rather than an exact version so
+peers such as vitefu accept the patched 8.3 line Astro installs.

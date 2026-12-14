@@ -6,15 +6,15 @@ import type * as vscode from 'vscode'
 import { resolveNodeCommand } from '../src/utils/resolve-node-command'
 
 vi.mock('node:child_process', () => ({
-  execFile: vi.fn(),
+  execFile: vi.fn()
 }))
 
 const makeMockConfig = (nodePath = '') => ({
-  get: vi.fn((_key: string, defaultValue?: unknown) => nodePath || defaultValue),
+  get: vi.fn((_key: string, defaultValue?: unknown) => nodePath || defaultValue)
 })
 
 const makeMockOutputChannel = () => ({
-  appendLine: vi.fn(),
+  appendLine: vi.fn()
 })
 
 const execFileMock = vi.mocked(execFile)
@@ -33,7 +33,7 @@ describe('resolveNodeCommand', () => {
 
     const result = await resolveNodeCommand(
       configuration as unknown as vscode.WorkspaceConfiguration,
-      outputChannel as unknown as vscode.OutputChannel,
+      outputChannel as unknown as vscode.OutputChannel
     )
 
     expect(result).toBe('/custom/node')
@@ -53,12 +53,12 @@ describe('resolveNodeCommand', () => {
 
     const result = await resolveNodeCommand(
       configuration as unknown as vscode.WorkspaceConfiguration,
-      outputChannel as unknown as vscode.OutputChannel,
+      outputChannel as unknown as vscode.OutputChannel
     )
 
     expect(result).toBe('/Users/example/.nvm/versions/node/v22.23.1/bin/node')
     expect(outputChannel.appendLine).toHaveBeenCalledWith(
-      'Astro Doctor: resolved Node.js runtime at /Users/example/.nvm/versions/node/v22.23.1/bin/node',
+      'Astro Doctor: resolved Node.js runtime at /Users/example/.nvm/versions/node/v22.23.1/bin/node'
     )
   })
 
@@ -72,7 +72,7 @@ describe('resolveNodeCommand', () => {
 
     const result = await resolveNodeCommand(
       makeMockConfig() as unknown as vscode.WorkspaceConfiguration,
-      makeMockOutputChannel() as unknown as vscode.OutputChannel,
+      makeMockOutputChannel() as unknown as vscode.OutputChannel
     )
 
     expect(result).toBe('node')

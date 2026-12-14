@@ -4,7 +4,10 @@ Astro Doctor is a diagnostic CLI and ESLint plugin for Astro codebases.
 It was inspired by **[react-doctor](https://github.com/millionco/react-doctor)** by Million Software, Inc —
 an excellent tool that does the same for React. Same concept, same philosophy, built for Astro.
 
-ESLint configuration powered by [`@santi020k/eslint-config-basic`](https://github.com/santi020k/eslint-config-basic).
+Linting and formatting powered by [Pawl](https://pawl.santi020k.com) with the shared
+[`@santi020k/pawl-policy`](https://www.npmjs.com/package/@santi020k/pawl-policy). Biome lints and formats;
+ESLint runs the plugin packs. `pnpm lint` runs `pawl check` and `pnpm lint:fix` runs `pawl fix`. Policy lives
+in `pawl.config.ts`; existing findings are recorded in `.pawl/baseline.json` and new ones fail the check.
 
 For a full AI context file, see `llms.txt`.
 
@@ -86,6 +89,7 @@ pnpm typecheck
 ## Astro-Specific Knowledge
 
 ### Client Directives (Performance)
+
 - `client:load` — hydrates immediately on page load. Most aggressive; use sparingly.
 - `client:idle` — hydrates after the page is done with initial load. Preferred for non-critical UI.
 - `client:visible` — hydrates when the component enters the viewport. Best for below-the-fold content.
@@ -93,14 +97,17 @@ pnpm typecheck
 - `client:only` — skips SSR entirely; renders only on the client.
 
 ### Image Optimization
+
 - Prefer `<Image>` or `<Picture>` from `astro:assets` over raw `<img>`.
 - `<Image>` enforces `alt`, `width`, `height`, and runs build-time optimization.
 
 ### Security
+
 - `set:html` injects raw HTML — potential XSS if the value is user-controlled.
 - Always sanitize values passed to `set:html`.
 
 ### Content Collections
+
 - Prefer `getCollection()` / `getEntry()` over direct `import.meta.glob()` for typed, validated content.
 
 ## Imported Claude Cowork project instructions

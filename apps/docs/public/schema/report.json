@@ -75,10 +75,7 @@
     "baselineProgress": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "newCount",
-        "existingCount"
-      ],
+      "required": ["newCount", "existingCount"],
       "properties": {
         "newCount": {
           "type": "integer",
@@ -97,11 +94,7 @@
     "fixPreview": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "changes",
-        "fixedCount",
-        "remainingCount"
-      ],
+      "required": ["changes", "fixedCount", "remainingCount"],
       "properties": {
         "fixedCount": {
           "type": "integer",
@@ -116,10 +109,7 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "filePath",
-              "diff"
-            ],
+            "required": ["filePath", "diff"],
             "properties": {
               "filePath": {
                 "type": "string"

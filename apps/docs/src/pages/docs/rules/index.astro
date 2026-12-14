@@ -15,16 +15,15 @@ import StatValue from '@santi020k/lumen-astro/components/StatValue'
 
 import { CATEGORY_LABELS, PROJECT_AUDITS, RULES } from '@/data/rules'
 
-const ruleGroups = Object.entries(CATEGORY_LABELS).map(([category, label]) => ({
-  category,
-  label,
-  rules: RULES.filter(ruleDefinition => ruleDefinition.category === category)
-})).filter(categoryDefinition => categoryDefinition.rules.length > 0)
+const ruleGroups = Object.entries(CATEGORY_LABELS)
+  .map(([category, label]) => ({
+    category,
+    label,
+    rules: RULES.filter(ruleDefinition => ruleDefinition.category === category)
+  }))
+  .filter(categoryDefinition => categoryDefinition.rules.length > 0)
 
-const categories = [
-  ...ruleGroups,
-  { category: 'project-audits', label: 'Project audits', rules: PROJECT_AUDITS }
-]
+const categories = [...ruleGroups, { category: 'project-audits', label: 'Project audits', rules: PROJECT_AUDITS }]
 ---
 
 <Docs

@@ -72,9 +72,7 @@ pnpm add -D @santi020k/eslint-plugin-astro-doctor
 // eslint.config.js
 import astroDoctorPlugin from '@santi020k/eslint-plugin-astro-doctor'
 
-export default [
-  astroDoctorPlugin.configs.recommended,
-]
+export default [astroDoctorPlugin.configs.recommended]
 ```
 
 ### 3. Install agent skills
@@ -112,7 +110,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0   # required for diff mode
+          fetch-depth: 0 # required for diff mode
       - uses: santi020k/astro-doctor@v2
 ```
 
@@ -283,18 +281,18 @@ export default {
     // Promote to error — no client:load allowed in this project
     'astro-doctor/no-client-load-overuse': 'error',
     // Disable if you sanitize set:html globally
-    'astro-doctor/no-set-html': 'off',
+    'astro-doctor/no-set-html': 'off'
   },
   overrides: [
     {
       files: ['src/legacy/**'],
       rules: {
-        'astro-doctor/no-set-html': 'off',
-      },
-    },
+        'astro-doctor/no-set-html': 'off'
+      }
+    }
   ],
   ignore: ['src/legacy/**'],
-  failOn: 'error',
+  failOn: 'error'
 } satisfies AstroDoctorConfig
 ```
 
@@ -317,14 +315,14 @@ Or in JSON:
 ```yaml
 - uses: santi020k/astro-doctor@v2
   with:
-    working-directory: '.'      # directory to scan
-    fail-on: 'error'            # error | warning | off
-    min-score: '0'              # minimum passing health score (0–100)
-    comment: 'true'             # post sticky PR summary comment
-    diff-only: 'true'           # on PRs, report only newly introduced diagnostics
-    json-report: ''             # path to write JSON report (optional)
-    sarif-report: ''            # path to write SARIF 2.1.0 (optional)
-    upload-sarif: 'false'       # upload to GitHub Code Scanning
+    working-directory: "." # directory to scan
+    fail-on: "error" # error | warning | off
+    min-score: "0" # minimum passing health score (0–100)
+    comment: "true" # post sticky PR summary comment
+    diff-only: "true" # on PRs, report only newly introduced diagnostics
+    json-report: "" # path to write JSON report (optional)
+    sarif-report: "" # path to write SARIF 2.1.0 (optional)
+    upload-sarif: "false" # upload to GitHub Code Scanning
 ```
 
 Set `security-events: write` in the workflow permissions when `upload-sarif` is enabled.
@@ -427,7 +425,7 @@ react-doctor is a fantastic tool that deterministically scans React codebases fo
 
 Astro Doctor brings the same philosophy to [Astro](https://astro.build). If you work with React, go check out [react-doctor](https://github.com/millionco/react-doctor) — it's excellent.
 
-ESLint configuration powered by [`@santi020k/eslint-config-basic`](https://github.com/santi020k/eslint-config-basic).
+Linting and formatting powered by [Pawl](https://pawl.santi020k.com) with [`@santi020k/pawl-policy`](https://www.npmjs.com/package/@santi020k/pawl-policy).
 
 ---
 

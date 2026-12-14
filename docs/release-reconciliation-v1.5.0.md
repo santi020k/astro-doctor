@@ -5,18 +5,18 @@ Inventory verified on 2026-10-08. Preparation uses an independent checkout at
 existing diagnostic-improvements worktree remain untouched. Both implementation chats were idle
 when preparation began. The README author had finished and left documented pending integrations.
 
-| Source | Disposition | Evidence |
-| --- | --- | --- |
-| `main` / `origin/main` | Already included | `3b93970cfee81c4dd15ea63bfeb9c20cbcd2668f` is the release base. |
-| Existing `release/v1.5.0` worktree | Integrated | `eb4de45369dee337ea7ab468ff01800fecbb24e2` retains docs, Lumen v4, tooling, rules, Action hardening, fix previews, config explanations, baseline progress and pruning. |
-| `feature/diagnostic-workflows` | Already included | `5109556f03f3de38c95c8e2c6e7a7cf5106f1fa5` is an ancestor of the release. |
-| Dependabot Actions branch / PR #54 | Already included | `8eb2441378b97eea098401b628d79c0f23570da5` is an ancestor. |
-| Dependabot production dependencies / PR #55 | Already included | `eb6e6cfaaf9f8ac3fa78e641a62709885ca87d8d` is an ancestor; newer compatible resolutions and security fixes remain. |
-| Dependabot Turbo / PR #56 | Already included | `d6152cf008d4db6f53eddbdf93b8a9e1abacdf33` is an ancestor; release uses 2.11.7. |
-| Dependabot Lumen Astro / PR #57 | Already included | `c41f2d207c987914a954b3b69b46b04147f32487` is an ancestor; release deliberately advances to Lumen 4. |
-| Six primary-checkout README edits and six `docs/assets/readme` files | Integrated | Copied patch applied with three-way context; originals preserved. Corrected canonical docs link and duplicate “up to” wording. |
-| `stash@{0}` | Intentional historical scope | Obsolete CI/publishing snapshot; current exact-commit validation supersedes it. Preserved in the original repository. |
-| `stash@{1}`, `stash@{2}`, `stash@{3}` | Intentional historical scope | Duplicate lint-staged snapshots of old package-manager tabs/dependencies and consumed changesets. Current docs use the maintained Lumen implementation. Reapplication would regress completed work; snapshots preserved. |
+| Source                                                               | Disposition                  | Evidence                                                                                                                                                                                                                 |
+| -------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `main` / `origin/main`                                               | Already included             | `3b93970cfee81c4dd15ea63bfeb9c20cbcd2668f` is the release base.                                                                                                                                                          |
+| Existing `release/v1.5.0` worktree                                   | Integrated                   | `eb4de45369dee337ea7ab468ff01800fecbb24e2` retains docs, Lumen v4, tooling, rules, Action hardening, fix previews, config explanations, baseline progress and pruning.                                                   |
+| `feature/diagnostic-workflows`                                       | Already included             | `5109556f03f3de38c95c8e2c6e7a7cf5106f1fa5` is an ancestor of the release.                                                                                                                                                |
+| Dependabot Actions branch / PR #54                                   | Already included             | `8eb2441378b97eea098401b628d79c0f23570da5` is an ancestor.                                                                                                                                                               |
+| Dependabot production dependencies / PR #55                          | Already included             | `eb6e6cfaaf9f8ac3fa78e641a62709885ca87d8d` is an ancestor; newer compatible resolutions and security fixes remain.                                                                                                       |
+| Dependabot Turbo / PR #56                                            | Already included             | `d6152cf008d4db6f53eddbdf93b8a9e1abacdf33` is an ancestor; release uses 2.11.7.                                                                                                                                          |
+| Dependabot Lumen Astro / PR #57                                      | Already included             | `c41f2d207c987914a954b3b69b46b04147f32487` is an ancestor; release deliberately advances to Lumen 4.                                                                                                                     |
+| Six primary-checkout README edits and six `docs/assets/readme` files | Integrated                   | Copied patch applied with three-way context; originals preserved. Corrected canonical docs link and duplicate “up to” wording.                                                                                           |
+| `stash@{0}`                                                          | Intentional historical scope | Obsolete CI/publishing snapshot; current exact-commit validation supersedes it. Preserved in the original repository.                                                                                                    |
+| `stash@{1}`, `stash@{2}`, `stash@{3}`                                | Intentional historical scope | Duplicate lint-staged snapshots of old package-manager tabs/dependencies and consumed changesets. Current docs use the maintained Lumen implementation. Reapplication would regress completed work; snapshots preserved. |
 
 No source branches, worktree checkouts, stashes, or original uncommitted files were deleted or reset.
 Remote `main` and all four Dependabot branches were checked live. No additional remote feature

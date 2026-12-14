@@ -3,10 +3,9 @@ import { resolve } from 'node:path'
 
 import { parseJSON5 } from 'confbox'
 import { createJiti } from 'jiti'
-
-import { isPlainObject } from './utils/is-plain-object.js'
 import { isPresetName } from './presets.js'
 import type { AstroDoctorConfig } from './types.js'
+import { isPlainObject } from './utils/is-plain-object.js'
 
 const CONFIG_FILE_NAMES = [
   'doctor.config.ts',
@@ -20,17 +19,17 @@ const CONFIG_FILE_NAMES = [
 const jiti = createJiti(import.meta.url)
 const VALID_FAIL_ON = new Set(['error', 'warning', 'off'])
 const VALID_RULE_VALUES = new Set(['error', 'warn', 'off'])
-const isFailOnValue = (value: unknown): value is NonNullable<AstroDoctorConfig['failOn']> => typeof value === 'string' && VALID_FAIL_ON.has(value)
+const isFailOnValue = (value: unknown): value is NonNullable<AstroDoctorConfig['failOn']> =>
+  typeof value === 'string' && VALID_FAIL_ON.has(value)
 
-const isRuleSeverity = (
-  value: unknown
-): value is NonNullable<AstroDoctorConfig['rules']>[string] => typeof value === 'string' && VALID_RULE_VALUES.has(value)
+const isRuleSeverity = (value: unknown): value is NonNullable<AstroDoctorConfig['rules']>[string] =>
+  typeof value === 'string' && VALID_RULE_VALUES.has(value)
 
-const isStringArray = (value: unknown): value is string[] => Array.isArray(value) && value.every(item => typeof item === 'string')
+const isStringArray = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every(item => typeof item === 'string')
 
-const isRulesConfig = (value: unknown): value is NonNullable<AstroDoctorConfig['rules']> => (
+const isRulesConfig = (value: unknown): value is NonNullable<AstroDoctorConfig['rules']> =>
   isPlainObject(value) && Object.values(value).every(ruleValue => isRuleSeverity(ruleValue))
-)
 
 const describeConfigValue = (value: unknown): string => {
   if (typeof value === 'string') return value
@@ -47,9 +46,7 @@ const validateFailOn = (failOn: unknown): AstroDoctorConfig['failOn'] => {
 
   if (isFailOnValue(failOn)) return failOn
 
-  throw new Error(
-    `Invalid failOn value "${describeConfigValue(failOn)}". Expected "error", "warning", or "off".`
-  )
+  throw new Error(`Invalid failOn value "${describeConfigValue(failOn)}". Expected "error", "warning", or "off".`)
 }
 
 const validatePreset = (preset: unknown): AstroDoctorConfig['preset'] => {
@@ -66,9 +63,7 @@ const validateThreshold = (threshold: unknown): AstroDoctorConfig['threshold'] =
   if (threshold === undefined) return undefined
 
   if (typeof threshold !== 'number' || !Number.isFinite(threshold)) {
-    throw new TypeError(
-      `Invalid threshold: expected a number 0–100, got "${describeConfigValue(threshold)}".`
-    )
+    throw new TypeError(`Invalid threshold: expected a number 0–100, got "${describeConfigValue(threshold)}".`)
   }
 
   if (threshold < 0 || threshold > 100) {
@@ -195,7 +190,9 @@ export const loadConfig = async (directory: string): Promise<AstroDoctorConfig |
     if (!existsSync(filePath)) continue
 
     try {
-      return fileName.endsWith('.json') || fileName.endsWith('.jsonc') ? loadJsonConfig(filePath) : (await loadModuleConfig(filePath))
+      return fileName.endsWith('.json') || fileName.endsWith('.jsonc')
+        ? loadJsonConfig(filePath)
+        : await loadModuleConfig(filePath)
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
 

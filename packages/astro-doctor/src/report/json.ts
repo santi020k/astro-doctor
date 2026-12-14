@@ -26,23 +26,22 @@ export const formatJsonReport = (
   diagnostics: result.diagnostics,
   ...(result.fixPreview === undefined ? {} : { fixPreview: result.fixPreview }),
   ...(result.baselineProgress === undefined ? {} : { baselineProgress: result.baselineProgress }),
-  ...(projects && projects.length > 0 ?
-    {
-      projects: projects.map(p => ({
-        name: p.name,
-        directory: p.directory,
-        fileCount: p.fileCount,
-        errorCount: p.errorCount,
-        warningCount: p.warningCount,
-        score: p.score,
-        scoreLabel: p.scoreLabel,
-        scoreBreakdown: p.scoreBreakdown,
-        diagnostics: p.diagnostics
-      }))
-    } :
-    {})
+  ...(projects && projects.length > 0
+    ? {
+        projects: projects.map(p => ({
+          name: p.name,
+          directory: p.directory,
+          fileCount: p.fileCount,
+          errorCount: p.errorCount,
+          warningCount: p.warningCount,
+          score: p.score,
+          scoreLabel: p.scoreLabel,
+          scoreBreakdown: p.scoreBreakdown,
+          diagnostics: p.diagnostics
+        }))
+      }
+    : {})
 })
 
-export const serializeJsonReport = (
-  report: JsonReport, compact: boolean
-): string => compact ? JSON.stringify(report) : JSON.stringify(report, null, 2)
+export const serializeJsonReport = (report: JsonReport, compact: boolean): string =>
+  compact ? JSON.stringify(report) : JSON.stringify(report, null, 2)

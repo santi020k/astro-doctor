@@ -4,7 +4,12 @@ import test from 'node:test'
 import { getPackageManagerCommand } from './get-package-manager-command.mjs'
 
 test('runs JavaScript package manager entry points through Node', () => {
-  for (const entryPoint of ['/opt/pnpm/bin/pnpm.cjs', '/opt/pnpm/bin/pnpm.js', '/opt/pnpm/bin/pnpm.mjs', 'C:\\pnpm\\bin\\PNPM.CJS']) {
+  for (const entryPoint of [
+    '/opt/pnpm/bin/pnpm.cjs',
+    '/opt/pnpm/bin/pnpm.js',
+    '/opt/pnpm/bin/pnpm.mjs',
+    'C:\\pnpm\\bin\\PNPM.CJS'
+  ]) {
     assert.deepEqual(getPackageManagerCommand(entryPoint, ['pack']), [process.execPath, [entryPoint, 'pack']])
   }
 })

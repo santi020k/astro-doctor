@@ -2,15 +2,14 @@ import { existsSync, statSync } from 'node:fs'
 import { matchesGlob, relative, resolve } from 'node:path'
 
 import { ESLint } from 'eslint'
-
+import type { PresetName } from './presets.js'
+import { getProjectRuleMeta } from './project-rules.js'
 import { buildIgnorePatterns, discoverAstroFiles } from './scanner/file-discovery.js'
 import { buildEslintConfig } from './scanner/index.js'
 import { isProjectAuditDiscoveryPath } from './scanner/project-audit.js'
+import type { AstroDoctorConfig } from './types.js'
 import { isFileInDirectory } from './utils/is-file-in-directory.js'
 import { isPlainObject } from './utils/is-plain-object.js'
-import type { PresetName } from './presets.js'
-import { getProjectRuleMeta } from './project-rules.js'
-import type { AstroDoctorConfig } from './types.js'
 
 interface ConfigExplanation {
   readonly directory: string
@@ -38,16 +37,16 @@ const getConfigRules = (config: unknown): Record<string, unknown> => {
   return isPlainObject(configRules) ? configRules : {}
 }
 
-const getMatchingIgnorePatterns = (
-  directory: string, filePath: string, config: AstroDoctorConfig
-): string[] => {
+const getMatchingIgnorePatterns = (directory: string, filePath: string, config: AstroDoctorConfig): string[] => {
   const relativePath = relative(directory, filePath).replaceAll('\\', '/')
 
   return buildIgnorePatterns(config.ignore).filter(pattern => matchesGlob(relativePath, pattern))
 }
 
 const getMatchingOverrides = async (
-  directory: string, filePath: string, config: AstroDoctorConfig
+  directory: string,
+  filePath: string,
+  config: AstroDoctorConfig
 ): Promise<number[]> => {
   const matches: number[] = []
 
@@ -68,7 +67,9 @@ const getMatchingOverrides = async (
 }
 
 const isDiscoveryExcluded = async (
-  directory: string, filePath: string, config: AstroDoctorConfig
+  directory: string,
+  filePath: string,
+  config: AstroDoctorConfig
 ): Promise<boolean> => {
   if (!filePath.endsWith('.astro')) return !isProjectAuditDiscoveryPath(directory, filePath, config.ignore)
 
@@ -118,16 +119,21 @@ export const explainConfig = async (
   }
 }
 
-export const formatConfigExplanation = (explanation: ConfigExplanation): string => [
-  `Configuration for ${explanation.filePath}`,
-  `Project: ${explanation.directory}`,
-  `Preset: ${explanation.preset}`,
-  `Ignored: ${explanation.ignored ? 'yes' : 'no'}`,
-  `Excluded by full-scan discovery: ${explanation.discoveryExcluded ? 'yes' : 'no'}`,
-  `Matching ignore patterns: ${explanation.ignorePatterns.join(', ') || 'none'}`,
-  `Matching overrides (zero-based, applied in order): ${explanation.matchedOverrides.join(', ') || 'none'}`,
-  'Template rules:',
-  ...Object.entries(explanation.rules).sort(([firstRule], [secondRule]) => firstRule.localeCompare(secondRule)).map(([ruleId, severity]) => `  ${severity}  ${ruleId}`),
-  'Project audit rules (file overrides do not apply):',
-  ...Object.entries(explanation.projectRules).sort(([firstRule], [secondRule]) => firstRule.localeCompare(secondRule)).map(([ruleId, severity]) => `  ${severity}  ${ruleId}`)
-].join('\n')
+export const formatConfigExplanation = (explanation: ConfigExplanation): string =>
+  [
+    `Configuration for ${explanation.filePath}`,
+    `Project: ${explanation.directory}`,
+    `Preset: ${explanation.preset}`,
+    `Ignored: ${explanation.ignored ? 'yes' : 'no'}`,
+    `Excluded by full-scan discovery: ${explanation.discoveryExcluded ? 'yes' : 'no'}`,
+    `Matching ignore patterns: ${explanation.ignorePatterns.join(', ') || 'none'}`,
+    `Matching overrides (zero-based, applied in order): ${explanation.matchedOverrides.join(', ') || 'none'}`,
+    'Template rules:',
+    ...Object.entries(explanation.rules)
+      .sort(([firstRule], [secondRule]) => firstRule.localeCompare(secondRule))
+      .map(([ruleId, severity]) => `  ${severity}  ${ruleId}`),
+    'Project audit rules (file overrides do not apply):',
+    ...Object.entries(explanation.projectRules)
+      .sort(([firstRule], [secondRule]) => firstRule.localeCompare(secondRule))
+      .map(([ruleId, severity]) => `  ${severity}  ${ruleId}`)
+  ].join('\n')

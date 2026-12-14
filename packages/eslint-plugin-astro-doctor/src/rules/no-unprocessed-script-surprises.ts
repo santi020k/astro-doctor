@@ -13,8 +13,7 @@ export default createRule({
   meta: {
     type: 'suggestion',
     docs: {
-      description:
-        'Warn when script attributes opt out of Astro script processing, bundling, and deduplication',
+      description: 'Warn when script attributes opt out of Astro script processing, bundling, and deduplication',
       category: 'performance',
       recommended: true,
       url: `${RULE_DOCS_BASE_URL}/no-unprocessed-script-surprises`

@@ -30,7 +30,7 @@ ruleTester.run('no-missing-lang', rule, {
     },
     // <html> with a dynamic lang expression
     {
-      code: '---\nconst lang = \'fr\'\n---\n<html lang={lang}><head></head><body></body></html>',
+      code: "---\nconst lang = 'fr'\n---\n<html lang={lang}><head></head><body></body></html>",
       filename: 'test.astro'
     },
     // Component without an <html> element — layout fragments are fine
@@ -45,7 +45,7 @@ ruleTester.run('no-missing-lang', rule, {
     },
     // dynamic lang for i18n (Astro.currentLocale pattern)
     {
-      code: '---\n---\n<html lang={Astro.currentLocale ?? \'en\'}><head></head><body></body></html>',
+      code: "---\n---\n<html lang={Astro.currentLocale ?? 'en'}><head></head><body></body></html>",
       filename: 'test.astro'
     },
     // Non-astro files are ignored

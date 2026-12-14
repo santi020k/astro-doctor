@@ -8,9 +8,7 @@ import { SITE_URL } from './src/site.config'
 export default defineConfig({
   site: SITE_URL,
   output: 'static',
-  integrations: [
-    sitemap()
-  ],
+  integrations: [sitemap()],
   markdown: {
     shikiConfig: {
       themes: {
@@ -25,7 +23,7 @@ export default defineConfig({
     build: {
       rollupOptions: {
         output: {
-          manualChunks: moduleId => moduleId.includes('/libphonenumber-js/') ? 'phone-formatting' : undefined
+          manualChunks: moduleId => (moduleId.includes('/libphonenumber-js/') ? 'phone-formatting' : undefined)
         }
       }
     }

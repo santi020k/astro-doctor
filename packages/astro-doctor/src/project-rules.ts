@@ -90,6 +90,5 @@ export const PROJECT_RULES: readonly ProjectRuleMeta[] = [
   }
 ]
 
-export const getProjectRuleMeta = (
-  ruleId: string
-): ProjectRuleMeta | undefined => PROJECT_RULES.find(projectRule => projectRule.ruleId === ruleId)
+export const getProjectRuleMeta = (ruleId: string): ProjectRuleMeta | undefined =>
+  PROJECT_RULES.find(projectRule => projectRule.ruleId === ruleId)

@@ -4,8 +4,7 @@ import { test } from 'node:test'
 
 import { Linter } from 'eslint'
 
-const formatsRequire = createRequire(import.meta.resolve('@santi020k/eslint-config-formats'))
-const markdownRequire = createRequire(formatsRequire.resolve('@eslint/markdown'))
+const markdownRequire = createRequire(import.meta.resolve('@eslint/markdown'))
 const mathRequire = createRequire(markdownRequire.resolve('micromark-extension-math'))
 const { renderToString } = mathRequire('katex')
 const markdown = markdownRequire('@eslint/markdown').default
@@ -28,17 +27,13 @@ test('KaTeX preserves ordinary mathematical rendering', () => {
 test('Markdown linting continues to parse inline, display, and incomplete math', () => {
   const linter = new Linter()
 
-  const fixtures = [
-    '# Math\n\n$a+b$\n',
-    '# Math\n\n$$\na+b\n$$\n',
-    '# Math\n\n$\\unknown{x}\n',
-  ]
+  const fixtures = ['# Math\n\n$a+b$\n', '# Math\n\n$$\na+b\n$$\n', '# Math\n\n$\\unknown{x}\n']
 
   const configuration = {
     files: ['**/*.md'],
     plugins: { markdown },
     language: 'markdown/gfm',
-    languageOptions: { math: true },
+    languageOptions: { math: true }
   }
 
   for (const fixture of fixtures) {
@@ -69,29 +64,4 @@ test('patched glob preserves discovery, ignores and aborts', async context => {
   controller.abort(new Error('Fixture cancelled'))
 
   await assert.rejects(glob('**/*', { cwd: directory, signal: controller.signal }), /Fixture cancelled/u)
-})
-
-test('shared import boundary rules preserve patched matcher behavior', async () => {
-  const { ESLint } = await import('eslint')
-  const { default: configuration } = await import('../eslint.config.js')
-  const entry = (await configuration).find(config => config.plugins?.import)
-
-  assert.ok(entry)
-
-  const eslint = new ESLint({
-    overrideConfigFile: true,
-    overrideConfig: [{
-      plugins: { 'import-x': entry.plugins.import },
-      rules: { 'import-x/no-internal-modules': ['error', { forbid: ['**/internal/**'] }] },
-    }],
-  })
-
-  const denied = await eslint.lintText('import value from "./internal/secret.js"', { filePath: 'fixture.js' })
-  const allowed = await eslint.lintText('import value from "./public.js"', { filePath: 'fixture.js' })
-
-  assert.equal(denied[0].messages.length, 1)
-
-  assert.equal(denied[0].messages[0].ruleId, 'import-x/no-internal-modules')
-
-  assert.equal(allowed[0].messages.length, 0)
 })

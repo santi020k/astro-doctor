@@ -13,3 +13,4 @@ apps/docs/.astro/
 *.vsix
 apps/docs/test-results/
 apps/docs/playwright-report/
+.pawl/backups/

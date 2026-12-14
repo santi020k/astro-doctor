@@ -32,8 +32,8 @@ ruleTester.run('no-missing-alt', rule, {
     {
       code: [
         '---',
-        'import { Image } from \'astro:assets\'',
-        'import hero from \'../assets/hero.png\'',
+        "import { Image } from 'astro:assets'",
+        "import hero from '../assets/hero.png'",
         '---',
         '<Image src={hero} alt="Hero image" />'
       ].join('\n'),
@@ -61,8 +61,8 @@ ruleTester.run('no-missing-alt', rule, {
     {
       code: [
         '---',
-        'import { Image } from \'astro:assets\'',
-        'import hero from \'../assets/hero.png\'',
+        "import { Image } from 'astro:assets'",
+        "import hero from '../assets/hero.png'",
         '---',
         '<Image src={hero} width={800} height={400} />'
       ].join('\n'),
@@ -71,12 +71,7 @@ ruleTester.run('no-missing-alt', rule, {
     },
     // Multiple images missing alt — one error per image
     {
-      code: [
-        '---',
-        '---',
-        '<img src="/a.png" />',
-        '<img src="/b.png" />'
-      ].join('\n'),
+      code: ['---', '---', '<img src="/a.png" />', '<img src="/b.png" />'].join('\n'),
       filename: 'test.astro',
       errors: [{ messageId: 'missingAlt' }, { messageId: 'missingAlt' }]
     },

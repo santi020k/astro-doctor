@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync
+} from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -14,13 +24,15 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 const require = createRequire(import.meta.url)
 const turbo = join(dirname(require.resolve('turbo/package.json')), 'bin/turbo')
 
-test('shared compiler, lint and export inputs invalidate actual Turbo task hashes', context => {
+test('shared compiler and export inputs invalidate actual Turbo task hashes', context => {
   const directory = mkdtempSync(join(tmpdir(), 'astro-task-cache-'))
   const environment = gitEnvironment()
 
   context.after(() => rmSync(directory, { recursive: true, force: true }))
 
-  const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, env: environment, encoding: 'utf8' }).split('\0').filter(Boolean)
+  const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, env: environment, encoding: 'utf8' })
+    .split('\0')
+    .filter(Boolean)
 
   for (const file of tracked) {
     if (!existsSync(join(root, file)) || !lstatSync(join(root, file)).isFile()) continue
@@ -35,12 +47,16 @@ test('shared compiler, lint and export inputs invalidate actual Turbo task hashe
   execFileSync('git', ['init', '--quiet'], { cwd: directory, env: environment })
 
   const hashes = (extraEnvironment = {}) => {
-    const output = execFileSync(process.execPath, [turbo, 'run', 'build', 'typecheck', 'lint', 'check:exports', 'test', 'test:coverage', '--dry=json'], {
-      cwd: directory,
-      env: { ...environment, ...extraEnvironment },
-      encoding: 'utf8',
-      maxBuffer: TURBO_DRY_RUN_MAX_BUFFER_BYTES,
-    })
+    const output = execFileSync(
+      process.execPath,
+      [turbo, 'run', 'build', 'typecheck', 'check:exports', 'test', 'test:coverage', '--dry=json'],
+      {
+        cwd: directory,
+        env: { ...environment, ...extraEnvironment },
+        encoding: 'utf8',
+        maxBuffer: TURBO_DRY_RUN_MAX_BUFFER_BYTES
+      }
+    )
 
     const { tasks } = JSON.parse(output)
 
@@ -54,10 +70,8 @@ test('shared compiler, lint and export inputs invalidate actual Turbo task hashe
 
   const inputs = [
     ['tsconfig.base.json', ['build', 'typecheck']],
-    ['tsconfig.eslint.json', ['lint']],
-    ['eslint.config.js', ['lint']],
     ['scripts/check-package-exports.mjs', ['check:exports']],
-    ['scripts/utils/get-package-manager-command.mjs', ['check:exports']],
+    ['scripts/utils/get-package-manager-command.mjs', ['check:exports']]
   ]
 
   for (const [file, tasks] of inputs) {

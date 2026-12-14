@@ -38,16 +38,19 @@ describe('diagnostic workflows', () => {
     expect(consoleLog).not.toHaveBeenCalled()
   })
 
-  test.each(['README.md', 'style.css', 'src/utils/helper.ts', 'src/utils/helper.js', 'src/utils/helper.mjs'])('explains unsupported %s as excluded from discovery', async fileName => {
-    mkdirSync(join(directory, 'src', 'utils'), { recursive: true })
-    writeFileSync(join(directory, fileName), 'fixture')
-    const consoleLog = vi.spyOn(console, 'log').mockImplementation(vi.fn())
+  test.each(['README.md', 'style.css', 'src/utils/helper.ts', 'src/utils/helper.js', 'src/utils/helper.mjs'])(
+    'explains unsupported %s as excluded from discovery',
+    async fileName => {
+      mkdirSync(join(directory, 'src', 'utils'), { recursive: true })
+      writeFileSync(join(directory, fileName), 'fixture')
+      const consoleLog = vi.spyOn(console, 'log').mockImplementation(vi.fn())
 
-    await runCli(['explain-config', fileName, '--dir', directory, '--json'])
-    const explanation: unknown = JSON.parse(String(consoleLog.mock.calls.at(-1)?.[0]))
+      await runCli(['explain-config', fileName, '--dir', directory, '--json'])
+      const explanation: unknown = JSON.parse(String(consoleLog.mock.calls.at(-1)?.[0]))
 
-    expect(explanation).toMatchObject({ ignored: true, discoveryExcluded: true })
-  })
+      expect(explanation).toMatchObject({ ignored: true, discoveryExcluded: true })
+    }
+  )
 
   test('scans and previews TypeScript frontmatter without a false clean score', async () => {
     const source = '---\nconst token: string = process.env.SECRET\n---\n<img src="/hero.png" />'
@@ -58,10 +61,12 @@ describe('diagnostic workflows', () => {
     const result = await scan({ directory })
 
     expect(result.score).toBeLessThan(100)
-    expect(result.diagnostics).toEqual(expect.arrayContaining([
-      expect.objectContaining({ ruleId: 'astro-doctor/no-process-env' }),
-      expect.objectContaining({ ruleId: 'astro-doctor/no-missing-alt' })
-    ]))
+    expect(result.diagnostics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ ruleId: 'astro-doctor/no-process-env' }),
+        expect.objectContaining({ ruleId: 'astro-doctor/no-missing-alt' })
+      ])
+    )
 
     const preview = await scan({ directory, fixDryRun: true })
 
@@ -85,11 +90,13 @@ describe('diagnostic workflows', () => {
     writeFileSync(join(directory, 'index.astro'), '---\nconst token =\n---\n<div />')
     const result = await scan({ directory, failOnParseError: false })
 
-    expect(result.diagnostics).toEqual(expect.arrayContaining([
-      expect.objectContaining({ ruleId: 'astro-doctor/parse-error', severity: 'error' })
-    ]))
+    expect(result.diagnostics).toEqual(
+      expect.arrayContaining([expect.objectContaining({ ruleId: 'astro-doctor/parse-error', severity: 'error' })])
+    )
     expect(result.score).toBeLessThan(100)
-    await expect(scan({ directory, failOnParseError: false, fixDryRun: true })).rejects.toThrow('source could not be parsed')
+    await expect(scan({ directory, failOnParseError: false, fixDryRun: true })).rejects.toThrow(
+      'source could not be parsed'
+    )
   })
 
   test.each([
@@ -97,31 +104,55 @@ describe('diagnostic workflows', () => {
     { rootPreset: 'strict', projectPreset: 'recommended', lifecycleSeverity: undefined, cliPreset: undefined },
     { rootPreset: 'recommended', projectPreset: 'recommended', lifecycleSeverity: 'error', cliPreset: 'strict' },
     { rootPreset: 'recommended', projectPreset: 'recommended', lifecycleSeverity: 'error', cliPreset: 'all' }
-  ])('applies root=$rootPreset project=$projectPreset CLI=$cliPreset consistently', async ({ rootPreset, projectPreset, lifecycleSeverity, cliPreset }) => {
-    const project = join(directory, 'apps', 'one')
+  ])(
+    'applies root=$rootPreset project=$projectPreset CLI=$cliPreset consistently',
+    async ({ rootPreset, projectPreset, lifecycleSeverity, cliPreset }) => {
+      const project = join(directory, 'apps', 'one')
 
-    mkdirSync(project, { recursive: true })
-    writeFileSync(join(directory, 'pnpm-workspace.yaml'), 'packages:\n  - apps/*\n')
-    writeFileSync(join(directory, 'doctor.config.json'), JSON.stringify({ preset: rootPreset }))
-    writeFileSync(join(project, 'package.json'), JSON.stringify({ dependencies: { astro: '^7.0.0' } }))
-    writeFileSync(join(project, 'doctor.config.json'), JSON.stringify({ preset: projectPreset }))
-    writeFileSync(join(project, 'index.astro'), '<ClientRouter /><script>document.addEventListener("DOMContentLoaded", () => {})</script>')
-    const consoleLog = vi.spyOn(console, 'log').mockImplementation(vi.fn())
+      mkdirSync(project, { recursive: true })
+      writeFileSync(join(directory, 'pnpm-workspace.yaml'), 'packages:\n  - apps/*\n')
+      writeFileSync(join(directory, 'doctor.config.json'), JSON.stringify({ preset: rootPreset }))
+      writeFileSync(join(project, 'package.json'), JSON.stringify({ dependencies: { astro: '^7.0.0' } }))
+      writeFileSync(join(project, 'doctor.config.json'), JSON.stringify({ preset: projectPreset }))
+      writeFileSync(
+        join(project, 'index.astro'),
+        '<ClientRouter /><script>document.addEventListener("DOMContentLoaded", () => {})</script>'
+      )
+      const consoleLog = vi.spyOn(console, 'log').mockImplementation(vi.fn())
 
-    await runCli(['explain-config', 'apps/one/index.astro', '--dir', directory, '--json', ...(cliPreset === undefined ? [] : ['--preset', cliPreset])])
-    const explanation = JSON.parse(String(consoleLog.mock.calls.at(-1)?.[0])) as {
-      preset: string
-      projectRules: Record<string, string>
+      await runCli([
+        'explain-config',
+        'apps/one/index.astro',
+        '--dir',
+        directory,
+        '--json',
+        ...(cliPreset === undefined ? [] : ['--preset', cliPreset])
+      ])
+      const explanation = JSON.parse(String(consoleLog.mock.calls.at(-1)?.[0])) as {
+        preset: string
+        projectRules: Record<string, string>
+      }
+
+      expect(explanation.preset).toBe(cliPreset ?? projectPreset)
+      expect(explanation.projectRules['astro-doctor/require-client-router-script-lifecycle']).toBe(lifecycleSeverity)
+
+      await runCli([
+        '--dir',
+        directory,
+        '--json',
+        '--fail-on',
+        'off',
+        ...(cliPreset === undefined ? [] : ['--preset', cliPreset])
+      ])
+      const result = JSON.parse(String(consoleLog.mock.calls.at(-1)?.[0])) as { diagnostics: { ruleId: string }[] }
+
+      expect(
+        result.diagnostics.some(
+          diagnostic => diagnostic.ruleId === 'astro-doctor/require-client-router-script-lifecycle'
+        )
+      ).toBe(lifecycleSeverity === 'error')
     }
-
-    expect(explanation.preset).toBe(cliPreset ?? projectPreset)
-    expect(explanation.projectRules['astro-doctor/require-client-router-script-lifecycle']).toBe(lifecycleSeverity)
-
-    await runCli(['--dir', directory, '--json', '--fail-on', 'off', ...(cliPreset === undefined ? [] : ['--preset', cliPreset])])
-    const result = JSON.parse(String(consoleLog.mock.calls.at(-1)?.[0])) as { diagnostics: { ruleId: string }[] }
-
-    expect(result.diagnostics.some(diagnostic => diagnostic.ruleId === 'astro-doctor/require-client-router-script-lifecycle')).toBe(lifecycleSeverity === 'error')
-  })
+  )
 
   test('workspace fix previews apply from the invocation root with distinct targets', async () => {
     writeFileSync(join(directory, 'pnpm-workspace.yaml'), 'packages:\n  - apps/*\n')
@@ -138,7 +169,7 @@ describe('diagnostic workflows', () => {
     const result = JSON.parse(String(consoleLog.mock.calls.at(-1)?.[0])) as {
       fixPreview: { changes: { diff: string }[] }
     }
-    const patch = result.fixPreview.changes.map(change => change.diff).join('\n') + '\n'
+    const patch = `${result.fixPreview.changes.map(change => change.diff).join('\n')}\n`
 
     expect(patch).toContain('a/apps/one/index.astro')
     expect(patch).toContain('a/apps/two/index.astro')
@@ -154,9 +185,11 @@ describe('diagnostic workflows', () => {
     const result = await scan({ directory, fixDryRun: true, cache: true })
 
     expect(readFileSync(filePath, 'utf8')).toBe(source)
-    expect(result.fixPreview?.changes).toEqual([expect.objectContaining({
-      filePath
-    })])
+    expect(result.fixPreview?.changes).toEqual([
+      expect.objectContaining({
+        filePath
+      })
+    ])
     expect(result.fixPreview?.changes[0]?.diff).toContain('+const title = import.meta.env.SITE_TITLE')
 
     expect(result.fixPreview?.fixedCount).toBeGreaterThan(0)
@@ -185,15 +218,18 @@ describe('diagnostic workflows', () => {
   test('explains preset, ordered overrides and ignored files using scan configuration', async () => {
     mkdirSync(join(directory, 'src'), { recursive: true })
     writeFileSync(join(directory, 'src', 'index.astro'), '<div />')
-    writeFileSync(join(directory, 'doctor.config.json'), JSON.stringify({
-      preset: 'strict',
-      ignore: ['src/index.astro'],
-      overrides: [
-        { files: ['src/**/*.astro'], rules: { 'astro-doctor/no-missing-alt': 'warn' } },
-        { files: ['src/index.astro'], rules: { 'astro-doctor/no-missing-alt': 'off' } },
-        { files: ['other/**'], rules: { 'astro-doctor/no-missing-lang': 'off' } }
-      ]
-    }))
+    writeFileSync(
+      join(directory, 'doctor.config.json'),
+      JSON.stringify({
+        preset: 'strict',
+        ignore: ['src/index.astro'],
+        overrides: [
+          { files: ['src/**/*.astro'], rules: { 'astro-doctor/no-missing-alt': 'warn' } },
+          { files: ['src/index.astro'], rules: { 'astro-doctor/no-missing-alt': 'off' } },
+          { files: ['other/**'], rules: { 'astro-doctor/no-missing-lang': 'off' } }
+        ]
+      })
+    )
     const consoleLog = vi.spyOn(console, 'log').mockImplementation(vi.fn())
 
     await runCli(['explain-config', 'src/index.astro', '--dir', directory, '--json'])
@@ -425,9 +461,12 @@ describe('diagnostic workflows', () => {
       writeFileSync(join(project, 'package.json'), JSON.stringify({ name: project, dependencies: { astro: '^7.0.0' } }))
       writeFileSync(join(project, 'index.astro'), '<img src="/hero.png" alt="Hero" />')
     }
-    writeFileSync(join(firstProject, 'doctor.config.json'), JSON.stringify({
-      overrides: [{ files: ['index.astro'], rules: { 'astro-doctor/no-missing-alt': 'warn' } }]
-    }))
+    writeFileSync(
+      join(firstProject, 'doctor.config.json'),
+      JSON.stringify({
+        overrides: [{ files: ['index.astro'], rules: { 'astro-doctor/no-missing-alt': 'warn' } }]
+      })
+    )
     const consoleLog = vi.spyOn(console, 'log').mockImplementation(vi.fn())
 
     await runCli(['baseline', 'create', '--dir', directory])
@@ -439,7 +478,9 @@ describe('diagnostic workflows', () => {
     })
     await runCli(['explain-config', 'apps/one/index.astro', '--dir', directory, '--json'])
     expect(JSON.parse(String(consoleLog.mock.calls.at(-1)?.[0]))).toMatchObject({
-      directory: firstProject, matchedOverrides: [0], rules: { 'astro-doctor/no-missing-alt': 'warn' }
+      directory: firstProject,
+      matchedOverrides: [0],
+      rules: { 'astro-doctor/no-missing-alt': 'warn' }
     })
   })
 
@@ -447,15 +488,20 @@ describe('diagnostic workflows', () => {
     mkdirSync(join(directory, 'source'), { recursive: true })
     mkdirSync(join(directory, 'src'), { recursive: true })
     writeFileSync(join(directory, 'package.json'), JSON.stringify({ dependencies: { astro: '^7.0.0' } }))
-    writeFileSync(join(directory, 'astro.config.mjs'), 'export default { srcDir: \'source\', fetchFile: \'runtime\' }')
+    writeFileSync(join(directory, 'astro.config.mjs'), "export default { srcDir: 'source', fetchFile: 'runtime' }")
     writeFileSync(join(directory, 'source/runtime.ts'), 'export const handler = {}')
     writeFileSync(join(directory, 'source/helper.ts'), 'export const helper = true')
     writeFileSync(join(directory, 'src/fetch.ts'), 'export const unused = true')
     const result = await scan({ directory, rules: { 'astro-doctor/require-fetch-default-export': 'warn' } })
 
-    expect(result.diagnostics).toEqual(expect.arrayContaining([
-      expect.objectContaining({ filePath: join(directory, 'source/runtime.ts'), ruleId: 'astro-doctor/require-fetch-default-export' })
-    ]))
+    expect(result.diagnostics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          filePath: join(directory, 'source/runtime.ts'),
+          ruleId: 'astro-doctor/require-fetch-default-export'
+        })
+      ])
+    )
     const consoleLog = vi.spyOn(console, 'log').mockImplementation(vi.fn())
 
     const fixtures = [
@@ -477,9 +523,9 @@ describe('diagnostic workflows', () => {
     writeFileSync(join(directory, 'doctor.config.json'), JSON.stringify({ ignore: ['astro.config.mjs'] }))
     const result = await scan({ directory, ignore: ['astro.config.mjs'] })
 
-    expect(result.diagnostics).toEqual(expect.arrayContaining([
-      expect.objectContaining({ ruleId: 'astro-doctor/no-disabled-origin-check' })
-    ]))
+    expect(result.diagnostics).toEqual(
+      expect.arrayContaining([expect.objectContaining({ ruleId: 'astro-doctor/no-disabled-origin-check' })])
+    )
     const consoleLog = vi.spyOn(console, 'log').mockImplementation(vi.fn())
 
     await runCli(['explain-config', 'astro.config.mjs', '--dir', directory, '--json'])
@@ -496,7 +542,8 @@ describe('diagnostic workflows', () => {
     await runCli(['explain-config', 'astro.config.mjs', '--dir', directory, '--json'])
 
     expect(JSON.parse(String(consoleLog.mock.calls.at(-1)?.[0]))).toMatchObject({
-      rules: {}, projectRules: { 'astro-doctor/no-disabled-origin-check': 'warn' }
+      rules: {},
+      projectRules: { 'astro-doctor/no-disabled-origin-check': 'warn' }
     })
     await runCli(['explain-config', 'missing.astro', '--dir', directory])
     expect(process.exitCode).toBe(1)
@@ -528,7 +575,9 @@ describe('diagnostic workflows', () => {
     await runCli(['explain-config', '.hidden.astro', '--dir', directory, '--json'])
 
     expect(JSON.parse(String(consoleLog.mock.calls.at(-1)?.[0]))).toMatchObject({
-      ignored: true, discoveryExcluded: true, ignorePatterns: []
+      ignored: true,
+      discoveryExcluded: true,
+      ignorePatterns: []
     })
     const result = await scan({ directory })
 

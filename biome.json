@@ -1,0 +1,203 @@
+{
+  "extends": ["@santi020k/pawl/biome", "@santi020k/pawl/biome/tailwind", "@santi020k/pawl/biome/turbo"],
+  "files": {
+    "includes": [
+      "!**/CHANGELOG.md",
+      "!agent/skills/lumen-ui",
+      "!apps/docs/public/og/manifest.json",
+      "!apps/docs/src/lib/generated-social-image.ts"
+    ]
+  },
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "javascript": {
+    "globals": ["HTMLRewriter", "WebSocketPair"]
+  },
+  "linter": {
+    "rules": {
+      "correctness": {
+        "noUnusedVariables": {
+          "level": "warn",
+          "options": {
+            "ignoreRestSiblings": true
+          }
+        },
+        "noConstantCondition": "error",
+        "noUnresolvedImports": "error",
+        "noUnusedImports": "error",
+        "noUnusedInstantiation": "error",
+        "useValidTypeof": "error"
+      },
+      "nursery": {
+        "noUselessSpread": "warn",
+        "useCatchErrorName": "warn",
+        "useConsistentFunctionStyle": "warn",
+        "useIncludes": "warn",
+        "useStringStartsEndsWith": "warn",
+        "noDynamicDelete": "warn",
+        "noExcessiveNestedBlocks": "warn",
+        "noFloatingPromises": "error",
+        "noMisusedPromises": "error",
+        "noSelfImport": "error",
+        "noUnsafeReturn": "error",
+        "noUselessAssignment": "error",
+        "noUselessTypeAssertion": "error",
+        "noYamlEmptySequenceEntries": "error",
+        "useAwaitThenable": "error",
+        "useConsistentHeadingLevel": "error",
+        "useFencedCodeLanguage": "error",
+        "useNullishCoalescing": {
+          "level": "warn",
+          "options": {
+            "ignorePrimitives": {
+              "string": true
+            }
+          }
+        },
+        "usePromiseRejectErrors": "error"
+      },
+      "complexity": {
+        "noBannedTypes": "error"
+      },
+      "performance": {
+        "noAwaitInLoops": "warn"
+      },
+      "style": {
+        "noNonNullAssertion": "error",
+        "noParameterAssign": "error",
+        "useImportType": {
+          "level": "error",
+          "options": {
+            "style": "auto"
+          }
+        },
+        "useThrowNewError": "error",
+        "useConsistentTestIt": {
+          "level": "warn",
+          "options": {
+            "function": "test",
+            "withinDescribe": "test"
+          }
+        }
+      },
+      "suspicious": {
+        "noConfusingVoidType": "error",
+        "noConstantBinaryExpressions": "error",
+        "noEmptyBlockStatements": "error",
+        "noExplicitAny": "error",
+        "noFallthroughSwitchClause": "error",
+        "noImportCycles": "error",
+        "noShadow": "error",
+        "noSkippedTests": "error",
+        "noTsIgnore": "error",
+        "useAwait": "warn",
+        "useIterableCallbackReturn": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["apps/docs/**"],
+      "linter": {
+        "domains": {
+          "astro": "recommended"
+        },
+        "rules": {}
+      }
+    },
+    {
+      "includes": ["apps/docs/**"],
+      "linter": {
+        "domains": {
+          "playwright": "recommended"
+        },
+        "rules": {}
+      }
+    },
+    {
+      "includes": ["**/*.vue", "**/*.svelte", "**/*.astro"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedImports": "off"
+          },
+          "style": {
+            "useImportType": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["scripts/**", "**/scripts/**", "**/bin/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/astro-doctor/bin/**/*.ts",
+        "packages/astro-doctor/src/cli.ts",
+        "packages/astro-doctor/src/init.ts",
+        "packages/astro-doctor/src/install.ts",
+        "packages/astro-doctor/src/lsp.ts",
+        "packages/astro-doctor/src/multi-project.ts",
+        "packages/astro-doctor/src/report/console.ts",
+        "packages/astro-doctor/src/rules-explain.ts",
+        "packages/astro-doctor/src/why.ts"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/docs/**/*.astro"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnresolvedImports": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/vscode-astro-doctor/src/extension.ts",
+        "packages/vscode-astro-doctor/tests/extension.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUndeclaredDependencies": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "apps/docs/playwright.config.ts",
+        "apps/docs/tests/**",
+        "packages/*/src/**",
+        "packages/*/tests/**",
+        "scripts/**"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noUndeclaredEnvVars": "off"
+          }
+        }
+      }
+    }
+  ]
+}

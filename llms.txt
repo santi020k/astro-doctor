@@ -83,8 +83,8 @@ action.yml                      GitHub Action (composite, PR diff mode, sticky c
 - **Parser**: `astro-eslint-parser` (extends vue-eslint-parser) for `.astro` files
 - **Rule nodes**: Template elements use `VElement`/`VAttribute` node types from the parser
 - **Test framework**: Vitest + ESLint's `RuleTester` (globals wired: `RuleTester.describe = describe`)
-- **Build**: `tsc` directly (no bundler) — simple, no magic, matches your eslint-config-basic pattern
-- **ESLint config**: `@santi020k/eslint-config-basic` with `Preset.Monorepo`, `Extension.Boundaries`, `Extension.Unicorn`, `Tool.Cspell`, `Runtime.Node` on the CLI package
+- **Build**: `tsc` directly (no bundler) — simple, no magic
+- **Lint and format**: Pawl (`pawl.config.ts`, extending `@santi020k/pawl-policy`). Biome lints and formats, ESLint runs the plugin packs, and existing findings live in `.pawl/baseline.json`
 - **Versioning**: Changesets with linked packages (both packages version together)
 - **Score formula**: Each file scored independently — errors cost 25 pts, warnings cost 10 pts, clamped to [0, 100]. Per-file scores are averaged across all scanned files. Unresolved errors cap the score at 89; unresolved security errors cap it at 74. Multi-project scans use the lowest project score. Grades: S (100), A (90–99), B (75–89), C (60–74), D (40–59), F (0–39)
 - **GitHub Action**: Composite action (no pre-bundled JS). Uses `npx` + `jq` + `actions/github-script`, supports severity and minimum-score gates, and skips PR comments when GitHub supplies a read-only token

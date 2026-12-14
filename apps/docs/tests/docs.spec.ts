@@ -71,15 +71,21 @@ for (const width of [DOCS_MOBILE_WIDTH_PX, DOCS_DESKTOP_WIDTH_PX]) {
 
           expect(layout.content).toBeLessThanOrEqual(layout.viewport + DOCS_LAYOUT_TOLERANCE_PX)
 
-          const accessibility = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+          const accessibility = await new AxeBuilder({ page })
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+            .analyze()
 
           expect(accessibility.violations).toEqual([])
 
-          const unsafeLinks = await page.locator('a[target="_blank"]').evaluateAll(links => links.filter(link => {
-            const relationship = link.getAttribute('rel')?.split(/\s/u)
+          const unsafeLinks = await page.locator('a[target="_blank"]').evaluateAll(links =>
+            links
+              .filter(link => {
+                const relationship = link.getAttribute('rel')?.split(/\s/u)
 
-            return !relationship?.includes('noopener') || !relationship.includes('noreferrer')
-          }).map(link => link.getAttribute('href')))
+                return !relationship?.includes('noopener') || !relationship.includes('noreferrer')
+              })
+              .map(link => link.getAttribute('href'))
+          )
 
           expect(unsafeLinks).toEqual([])
 
@@ -88,7 +94,13 @@ for (const width of [DOCS_MOBILE_WIDTH_PX, DOCS_DESKTOP_WIDTH_PX]) {
           if (captureDirectory) {
             await mkdir(captureDirectory, { recursive: true })
 
-            await page.screenshot({ path: join(captureDirectory, `after-${route.replaceAll('/', '-').replace(/^-+/u, '') || 'home'}-${width}-${theme}.png`), fullPage: true })
+            await page.screenshot({
+              path: join(
+                captureDirectory,
+                `after-${route.replaceAll('/', '-').replace(/^-+/u, '') || 'home'}-${width}-${theme}.png`
+              ),
+              fullPage: true
+            })
           }
         })
       }
@@ -119,7 +131,10 @@ test('theme, tabs, and copy continue working across client navigation', async ({
 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 
-  await expect(page.getByRole('button', { name: 'Dark color theme', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Dark color theme', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  )
 
   await page.locator('main').getByRole('link', { name: 'Run your first scan', exact: true }).click()
 
@@ -127,7 +142,10 @@ test('theme, tabs, and copy continue working across client navigation', async ({
 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 
-  await expect(page.getByRole('button', { name: 'Dark color theme', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Dark color theme', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  )
 
   await expect(page.locator('html')).toHaveAttribute('data-test-navigation', 'retained')
 
@@ -169,14 +187,19 @@ test('the sample scan previews fixes and links to the corresponding rules', asyn
 
   await page.getByRole('button', { name: 'Copy scan command' }).click()
 
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('pnpm dlx @santi020k/astro-doctor@latest')
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toBe('pnpm dlx @santi020k/astro-doctor@latest')
 
   const scan = page.getByRole('region', { name: 'Example scan' })
   const preview = scan.getByRole('switch', { name: 'Preview fixes' })
 
   await expect(scan.getByText('88', { exact: true })).toBeVisible()
 
-  await expect(scan.getByRole('link', { name: /no-missing-alt/u })).toHaveAttribute('href', '/docs/rules/no-missing-alt')
+  await expect(scan.getByRole('link', { name: /no-missing-alt/u })).toHaveAttribute(
+    'href',
+    '/docs/rules/no-missing-alt'
+  )
 
   await preview.press('Space')
 
@@ -236,7 +259,7 @@ test('search opens from the keyboard and works across page swaps', async ({ page
 
   await field.press('Escape')
 
-  await expect(dialog).not.toBeVisible()
+  await expect(dialog).toBeHidden()
 
   await expect(trigger).toBeFocused()
 })
@@ -252,13 +275,13 @@ test('the rules filter supports multiple words, empty results and clearing', asy
 
   await expect(checks.getByRole('link', { name: /no-client-load-overuse/u })).toBeVisible()
 
-  await expect(checks.getByRole('link', { name: /no-missing-alt/u })).not.toBeVisible()
+  await expect(checks.getByRole('link', { name: /no-missing-alt/u })).toBeHidden()
 
   await filter.fill('unknown rule number')
 
   await expect(catalog.getByRole('status')).toContainText('No matches')
 
-  await expect(catalog.getByRole('heading', { name: /Performance/u })).not.toBeVisible()
+  await expect(catalog.getByRole('heading', { name: /Performance/u })).toBeHidden()
 
   await filter.clear()
 
@@ -283,7 +306,7 @@ test('mobile navigation opens before the optional dialog controller loads', asyn
 
   await page.getByRole('button', { name: 'Close navigation', exact: true }).click()
 
-  await expect(panel).not.toBeVisible()
+  await expect(panel).toBeHidden()
 })
 
 test('mobile navigation traps focus, closes safely, and opens after page swaps', async ({ page }) => {
@@ -310,7 +333,7 @@ test('mobile navigation traps focus, closes safely, and opens after page swaps',
 
   await page.keyboard.press('Escape')
 
-  await expect(panel).not.toBeVisible()
+  await expect(panel).toBeHidden()
 
   await expect(trigger).toBeFocused()
 
@@ -320,7 +343,7 @@ test('mobile navigation traps focus, closes safely, and opens after page swaps',
 
   await expect(page).toHaveURL(/\/docs\/configuration\/?$/u)
 
-  await expect(panel).not.toBeVisible()
+  await expect(panel).toBeHidden()
 
   await trigger.click()
 
@@ -328,7 +351,7 @@ test('mobile navigation traps focus, closes safely, and opens after page swaps',
 
   await page.setViewportSize({ width: DOCS_DESKTOP_WIDTH_PX, height: DOCS_VIEWPORT_HEIGHT_PX })
 
-  await expect(panel).not.toBeVisible()
+  await expect(panel).toBeHidden()
 
   await expect(page.getByRole('navigation', { name: 'Primary', exact: true })).toBeVisible()
 })
@@ -351,7 +374,7 @@ test('tablet navigation switches to one desktop navigation at the breakpoint', a
 
   await page.setViewportSize({ width: DOCS_NAVIGATION_WIDTH_PX, height: DOCS_VIEWPORT_HEIGHT_PX })
 
-  await expect(page.getByRole('dialog', { name: 'Explore the docs.' })).not.toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Explore the docs.' })).toBeHidden()
 
   await expect(trigger).toBeHidden()
 
@@ -381,18 +404,26 @@ test('narrow and enlarged text layouts stay within the viewport', async ({ page 
 
       expect(overflow).toBeLessThanOrEqual(DOCS_LAYOUT_TOLERANCE_PX)
 
-      const contentBounds = await page.locator(
-        '.site-header-brand, .site-header-actions :is(a, button):visible, main h1, main [data-slot=button-link]:visible'
-      ).evaluateAll(elements => elements.map(element => ({
-        label: element.getAttribute('aria-label') ?? element.textContent,
-        left: element.getBoundingClientRect().left,
-        right: element.getBoundingClientRect().right
-      })))
+      const contentBounds = await page
+        .locator(
+          '.site-header-brand, .site-header-actions :is(a, button):visible, main h1, main [data-slot=button-link]:visible'
+        )
+        .evaluateAll(elements =>
+          elements.map(element => ({
+            label: element.getAttribute('aria-label') ?? element.textContent,
+            left: element.getBoundingClientRect().left,
+            right: element.getBoundingClientRect().right
+          }))
+        )
 
       for (const bounds of contentBounds) {
-        expect(bounds.left, `${bounds.label} starts inside the viewport`).toBeGreaterThanOrEqual(-DOCS_LAYOUT_TOLERANCE_PX)
+        expect(bounds.left, `${bounds.label} starts inside the viewport`).toBeGreaterThanOrEqual(
+          -DOCS_LAYOUT_TOLERANCE_PX
+        )
 
-        expect(bounds.right, `${bounds.label} ends inside the viewport`).toBeLessThanOrEqual(width + DOCS_LAYOUT_TOLERANCE_PX)
+        expect(bounds.right, `${bounds.label} ends inside the viewport`).toBeLessThanOrEqual(
+          width + DOCS_LAYOUT_TOLERANCE_PX
+        )
       }
 
       const captureDirectory = process.env.DOCS_CAPTURE_DIR
@@ -401,7 +432,10 @@ test('narrow and enlarged text layouts stay within the viewport', async ({ page 
         await mkdir(captureDirectory, { recursive: true })
 
         await page.screenshot({
-          path: join(captureDirectory, `enlarged-${route.replaceAll('/', '-').replace(/^-+/u, '') || 'home'}-${width}.png`),
+          path: join(
+            captureDirectory,
+            `enlarged-${route.replaceAll('/', '-').replace(/^-+/u, '') || 'home'}-${width}.png`
+          ),
           fullPage: true
         })
       }
@@ -481,7 +515,10 @@ test('page navigation keeps directional links usable on desktop and mobile', asy
 
   await expect(navigation.getByRole('link')).toHaveCount(1)
 
-  await expect(navigation.getByRole('link', { name: 'Next Installation' })).toHaveAttribute('href', '/docs/installation')
+  await expect(navigation.getByRole('link', { name: 'Next Installation' })).toHaveAttribute(
+    'href',
+    '/docs/installation'
+  )
 })
 
 test('wide reference tables can be scrolled with a keyboard', async ({ page }) => {
@@ -515,7 +552,11 @@ test('reduced motion keeps every revealed section immediately available', async 
 
   await expect(revealedSections.first()).toBeVisible()
 
-  expect(await revealedSections.evaluateAll(elements => elements.every(element => getComputedStyle(element).opacity === '1'))).toBe(true)
+  expect(
+    await revealedSections.evaluateAll(elements => elements.every(element => getComputedStyle(element).opacity === '1'))
+  ).toBe(true)
 
-  expect(await page.evaluate(() => document.getAnimations().some(animation => animation.playState === 'running'))).toBe(false)
+  expect(await page.evaluate(() => document.getAnimations().some(animation => animation.playState === 'running'))).toBe(
+    false
+  )
 })

@@ -19,4 +19,5 @@ const formatAnnotation = (diagnostic: Diagnostic): string => {
   return `::${level} ${location},title=${ruleShortName}::${escapedMessage}`
 }
 
-export const formatGithubReport = (result: ScanResult): string => result.diagnostics.length === 0 ? '' : result.diagnostics.map(diagnostic => formatAnnotation(diagnostic)).join('\n')
+export const formatGithubReport = (result: ScanResult): string =>
+  result.diagnostics.length === 0 ? '' : result.diagnostics.map(diagnostic => formatAnnotation(diagnostic)).join('\n')

@@ -1,11 +1,10 @@
 import { resolve } from 'node:path'
-
-import { scan } from './scanner/index.js'
 import { loadConfig } from './config.js'
 import { getPresetRules } from './presets.js'
+import { scan } from './scanner/index.js'
 import type { Diagnostic } from './types.js'
 
-const RULE_EXPLANATIONS: Record<string, { why: string, fix: string }> = {
+const RULE_EXPLANATIONS: Record<string, { why: string; fix: string }> = {
   'no-blocking-script': {
     why: 'A <script src="..."> without defer, async, or type="module" blocks HTML parsing and delays page render. Browsers stop building the DOM until the script downloads and executes.',
     fix: 'Add defer, async, or type="module" to the script tag. For Astro-managed scripts, use <script> without src and let Astro handle bundling.'
@@ -15,7 +14,7 @@ const RULE_EXPLANATIONS: Record<string, { why: string, fix: string }> = {
     fix: 'Use client:idle to hydrate when the browser is idle, or client:visible to hydrate only when the component enters the viewport.'
   },
   'use-astro-image': {
-    why: 'Raw <img> tags skip Astro\'s image optimization pipeline. astro:assets automatically generates modern formats (WebP/AVIF), resizes images, and adds width/height to prevent layout shift.',
+    why: "Raw <img> tags skip Astro's image optimization pipeline. astro:assets automatically generates modern formats (WebP/AVIF), resizes images, and adds width/height to prevent layout shift.",
     fix: 'Replace <img src="..."> with <Image src={...} alt="..." /> from "astro:assets".'
   },
   'require-image-dimensions': {
@@ -51,7 +50,7 @@ const RULE_EXPLANATIONS: Record<string, { why: string, fix: string }> = {
     fix: 'Move cache, logger, and routeRules to the top level. Remove queuedRendering and rustCompiler. Use src/fetch.* or top-level fetchFile for advanced routing.'
   },
   'no-process-env': {
-    why: 'process.env is a Node.js API that is not available in all Astro rendering environments (SSR adapters, edge runtimes). It also bypasses Astro\'s type-safe env schema.',
+    why: "process.env is a Node.js API that is not available in all Astro rendering environments (SSR adapters, edge runtimes). It also bypasses Astro's type-safe env schema.",
     fix: 'Use import.meta.env.YOUR_VARIABLE instead, and define the variable in your .env file with the ASTRO_ prefix or via the env schema in astro.config.*.'
   },
   'prefer-class-list': {
@@ -71,7 +70,7 @@ const RULE_EXPLANATIONS: Record<string, { why: string, fix: string }> = {
 /**
  * Parse a file:line location string like "src/pages/index.astro:42"
  */
-const parseLocation = (location: string): { filePath: string, line: number } | null => {
+const parseLocation = (location: string): { filePath: string; line: number } | null => {
   const match = /^(.+):(\d+)$/u.exec(location)
 
   if (!match) return null
@@ -82,11 +81,7 @@ const parseLocation = (location: string): { filePath: string, line: number } | n
   return !filePath || !lineStr ? null : { filePath, line: Number.parseInt(lineStr, 10) }
 }
 
-const reportNoIssues = (
-  filePath: string,
-  line: number,
-  allDiagnostics: readonly Diagnostic[]
-): void => {
+const reportNoIssues = (filePath: string, line: number, allDiagnostics: readonly Diagnostic[]): void => {
   console.log(`\nNo Astro Doctor issues found at ${filePath}:${line}.\n`)
 
   if (allDiagnostics.length === 0) return
@@ -102,12 +97,7 @@ const reportNoIssues = (
   console.log('')
 }
 
-const reportFindings = (
-  relevant: readonly Diagnostic[],
-  filePath: string,
-  line: number,
-  qualifier: string
-): void => {
+const reportFindings = (relevant: readonly Diagnostic[], filePath: string, line: number, qualifier: string): void => {
   console.log(`\nAstro Doctor findings at ${filePath}:${line}${qualifier}:\n`)
 
   for (const d of relevant) {
@@ -151,9 +141,7 @@ export const runWhy = async (location: string, cwd = process.cwd()): Promise<voi
 
   const atLine = result.diagnostics.filter(d => d.line === parsed.line)
 
-  const nearLine = result.diagnostics.filter(
-    d => d.line !== parsed.line && Math.abs(d.line - parsed.line) <= 3
-  )
+  const nearLine = result.diagnostics.filter(d => d.line !== parsed.line && Math.abs(d.line - parsed.line) <= 3)
 
   if (atLine.length === 0 && nearLine.length === 0) {
     reportNoIssues(parsed.filePath, parsed.line, result.diagnostics)

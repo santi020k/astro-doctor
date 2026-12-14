@@ -2,20 +2,14 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 import { glob } from 'glob'
-
-import { scan } from './scanner/index.js'
-import { isFileInDirectory } from './utils/is-file-in-directory.js'
-import { readPnpmWorkspacePatterns } from './utils/read-pnpm-workspace-patterns.js'
 import { loadConfig } from './config.js'
 import type { PresetName } from './presets.js'
 import { getPresetRules } from './presets.js'
+import { scan } from './scanner/index.js'
 import { computeScoreLabel } from './scorer.js'
-import type {
-  AstroDoctorConfig,
-  ProjectScanResult,
-  ScanOptions,
-  ScanResult
-} from './types.js'
+import type { AstroDoctorConfig, ProjectScanResult, ScanOptions, ScanResult } from './types.js'
+import { isFileInDirectory } from './utils/is-file-in-directory.js'
+import { readPnpmWorkspacePatterns } from './utils/read-pnpm-workspace-patterns.js'
 
 export interface WorkspacePackage {
   readonly name: string
@@ -93,7 +87,8 @@ export const discoverWorkspacePackages = async (rootDirectory: string): Promise<
   return packages
 }
 
-const hasAstroConfigFile = (directory: string): boolean => existsSync(join(directory, 'astro.config.mjs')) ||
+const hasAstroConfigFile = (directory: string): boolean =>
+  existsSync(join(directory, 'astro.config.mjs')) ||
   existsSync(join(directory, 'astro.config.ts')) ||
   existsSync(join(directory, 'astro.config.js')) ||
   existsSync(join(directory, 'astro.config.cjs'))
@@ -153,9 +148,9 @@ export const resolveProjectDirectories = async (
     if (existsSync(absoluteDir)) {
       const pkgJsonPath = join(absoluteDir, 'package.json')
 
-      const name = existsSync(pkgJsonPath) ?
-        ((JSON.parse(readFileSync(pkgJsonPath, 'utf8')) as { name?: string }).name ?? arg) :
-        arg
+      const name = existsSync(pkgJsonPath)
+        ? ((JSON.parse(readFileSync(pkgJsonPath, 'utf8')) as { name?: string }).name ?? arg)
+        : arg
 
       resolved.push({ name, directory: absoluteDir })
 
@@ -172,10 +167,7 @@ export const resolveProjectDirectories = async (
   return resolved
 }
 
-const mergeRules = (
-  root: AstroDoctorConfig | null,
-  project: AstroDoctorConfig | null
-): AstroDoctorConfig['rules'] => ({
+const mergeRules = (root: AstroDoctorConfig | null, project: AstroDoctorConfig | null): AstroDoctorConfig['rules'] => ({
   ...(root?.rules ?? {}),
   ...(project?.rules ?? {})
 })
@@ -183,28 +175,19 @@ const mergeRules = (
 const mergeIgnore = (
   root: AstroDoctorConfig | null,
   project: AstroDoctorConfig | null
-): AstroDoctorConfig['ignore'] => [
-  ...(root?.ignore ?? []),
-  ...(project?.ignore ?? [])
-]
+): AstroDoctorConfig['ignore'] => [...(root?.ignore ?? []), ...(project?.ignore ?? [])]
 
 const mergeOverrides = (
   root: AstroDoctorConfig | null,
   project: AstroDoctorConfig | null
-): AstroDoctorConfig['overrides'] => [
-  ...(root?.overrides ?? []),
-  ...(project?.overrides ?? [])
-]
+): AstroDoctorConfig['overrides'] => [...(root?.overrides ?? []), ...(project?.overrides ?? [])]
 
 /**
  * Merge root config with a project-level config.
  * Project-level rules and ignore lists layer on top; failOn and threshold are overridden only
  * when the project config explicitly sets them.
  */
-export const mergeConfigs = (
-  root: AstroDoctorConfig | null,
-  project: AstroDoctorConfig | null
-): AstroDoctorConfig => ({
+export const mergeConfigs = (root: AstroDoctorConfig | null, project: AstroDoctorConfig | null): AstroDoctorConfig => ({
   rules: mergeRules(root, project),
   ignore: mergeIgnore(root, project),
   overrides: mergeOverrides(root, project),
@@ -227,15 +210,16 @@ export const aggregateResults = (results: readonly ProjectScanResult[]): ScanRes
     }
   }
 
-  const previews = results.flatMap(result => result.fixPreview === undefined ? [] : [result.fixPreview])
+  const previews = results.flatMap(result => (result.fixPreview === undefined ? [] : [result.fixPreview]))
 
-  const fixPreview = previews.length === 0 ?
-    undefined :
-    {
-      changes: previews.flatMap(preview => preview.changes),
-      fixedCount: previews.reduce((total, preview) => total + preview.fixedCount, 0),
-      remainingCount: previews.reduce((total, preview) => total + preview.remainingCount, 0)
-    }
+  const fixPreview =
+    previews.length === 0
+      ? undefined
+      : {
+          changes: previews.flatMap(preview => preview.changes),
+          fixedCount: previews.reduce((total, preview) => total + preview.fixedCount, 0),
+          remainingCount: previews.reduce((total, preview) => total + preview.remainingCount, 0)
+        }
 
   const diagnostics = results.flatMap(r => [...r.diagnostics])
   const fileCount = results.reduce((sum, r) => sum + r.fileCount, 0)
@@ -248,20 +232,18 @@ export const aggregateResults = (results: readonly ProjectScanResult[]): ScanRes
     performance: Math.min(...results.map(result => result.scoreBreakdown.performance)),
     accessibility: Math.min(...results.map(result => result.scoreBreakdown.accessibility)),
     security: Math.min(...results.map(result => result.scoreBreakdown.security)),
-    'best-practices': Math.min(
-      ...results.map(result => result.scoreBreakdown['best-practices'])
-    )
+    'best-practices': Math.min(...results.map(result => result.scoreBreakdown['best-practices']))
   }
 
-  const timings = results.some(result => result.timings !== undefined) ?
-    {
-      discoveryMs: results.reduce((total, result) => total + (result.timings?.discoveryMs ?? 0), 0),
-      auditMs: results.reduce((total, result) => total + (result.timings?.auditMs ?? 0), 0),
-      lintMs: results.reduce((total, result) => total + (result.timings?.lintMs ?? 0), 0),
-      totalMs: results.reduce((total, result) => total + (result.timings?.totalMs ?? 0), 0),
-      cacheEnabled: results.every(result => Boolean(result.timings?.cacheEnabled))
-    } :
-    undefined
+  const timings = results.some(result => result.timings !== undefined)
+    ? {
+        discoveryMs: results.reduce((total, result) => total + (result.timings?.discoveryMs ?? 0), 0),
+        auditMs: results.reduce((total, result) => total + (result.timings?.auditMs ?? 0), 0),
+        lintMs: results.reduce((total, result) => total + (result.timings?.lintMs ?? 0), 0),
+        totalMs: results.reduce((total, result) => total + (result.timings?.totalMs ?? 0), 0),
+        cacheEnabled: results.every(result => Boolean(result.timings?.cacheEnabled))
+      }
+    : undefined
 
   return {
     diagnostics,

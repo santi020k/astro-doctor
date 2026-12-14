@@ -28,46 +28,35 @@ import * as astroParser from 'astro-eslint-parser'
 import { ESLint } from 'eslint'
 import type {
   CodeAction,
-  Diagnostic as LspDiagnostic,
   InitializeParams,
-  InitializeResult
+  InitializeResult,
+  Diagnostic as LspDiagnostic
 } from 'vscode-languageserver/node'
 import {
   CodeActionKind,
   createConnection,
   DiagnosticSeverity,
   ProposedFeatures,
-  TextDocuments,
-  TextDocumentSyncKind
+  TextDocumentSyncKind,
+  TextDocuments
 } from 'vscode-languageserver/node'
 import { TextDocument } from 'vscode-languageserver-textdocument'
-
-import { scan } from './scanner/index.js'
-import { getLineSuppressionAction } from './utils/get-line-suppression-action.js'
-import { isFileInDirectory } from './utils/is-file-in-directory.js'
 import { loadConfig } from './config.js'
 import { LSP_SCAN_DEBOUNCE_MS } from './constants.js'
-import {
-  aggregateResults,
-  autoDiscoverAstroProjects,
-  mergeConfigs,
-  scanProjects
-} from './multi-project.js'
+import { aggregateResults, autoDiscoverAstroProjects, mergeConfigs, scanProjects } from './multi-project.js'
 import { getPresetRules } from './presets.js'
 import { getProjectRuleMeta } from './project-rules.js'
+import { scan } from './scanner/index.js'
 import { computeCategoryBreakdown, computeScore, computeScoreLabel } from './scorer.js'
-import type {
-  AstroDoctorConfig,
-  Diagnostic as AstroDiagnostic,
-  ScanResult,
-  ScoreBreakdown
-} from './types.js'
+import type { Diagnostic as AstroDiagnostic, AstroDoctorConfig, ScanResult, ScoreBreakdown } from './types.js'
+import { getLineSuppressionAction } from './utils/get-line-suppression-action.js'
+import { isFileInDirectory } from './utils/is-file-in-directory.js'
 
 const noop = (): void => {
   // intentionally swallows errors from fire-and-forget calls
 }
 
-const toErrorMessage = (error: unknown): string => error instanceof Error ? error.message : String(error)
+const toErrorMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error))
 const SERVER_STATUS_METHOD = 'experimental/serverStatus'
 const HEALTH_SCORE_METHOD = 'experimental/healthScore'
 const TOP_ISSUES_METHOD = 'experimental/topIssues'
@@ -76,11 +65,7 @@ const COMMAND_FIX_ALL = 'astro-doctor.fixAll'
 const COMMAND_SCAN_FILE = 'astro-doctor.scanFile'
 const COMMAND_SCAN_WORKSPACE = 'astro-doctor.scanWorkspace'
 
-export const LSP_EXECUTE_COMMANDS = [
-  COMMAND_FIX_ALL,
-  COMMAND_SCAN_FILE,
-  COMMAND_SCAN_WORKSPACE
-]
+export const LSP_EXECUTE_COMMANDS = [COMMAND_FIX_ALL, COMMAND_SCAN_FILE, COMMAND_SCAN_WORKSPACE]
 
 interface ServerStatusParams {
   readonly health: 'ok' | 'warning' | 'error'
@@ -134,11 +119,9 @@ const buildEslintInstance = (
   overrides: AstroDoctorConfig['overrides'] = [],
   fix = false
 ): ESLint => {
-  const pluginRules = customRules ?
-    Object.fromEntries(
-      Object.entries(customRules).filter(([ruleId]) => getProjectRuleMeta(ruleId) === undefined)
-    ) :
-    {}
+  const pluginRules = customRules
+    ? Object.fromEntries(Object.entries(customRules).filter(([ruleId]) => getProjectRuleMeta(ruleId) === undefined))
+    : {}
 
   return new ESLint({
     cwd: root,
@@ -173,9 +156,7 @@ const buildEslintInstance = (
   })
 }
 
-const getEffectiveRules = (
-  config: AstroDoctorConfig | null
-): Record<string, 'error' | 'warn' | 'off'> => ({
+const getEffectiveRules = (config: AstroDoctorConfig | null): Record<string, 'error' | 'warn' | 'off'> => ({
   ...getPresetRules(config?.preset ?? 'recommended'),
   ...config?.rules
 })
@@ -204,9 +185,8 @@ interface DiagnosticFixData {
   }[]
 }
 
-const isDiagnosticFixData = (value: unknown): value is DiagnosticFixData => (
+const isDiagnosticFixData = (value: unknown): value is DiagnosticFixData =>
   typeof value === 'object' && value !== null && ('fix' in value || 'suggestions' in value)
-)
 
 const getCommandUri = (commandArguments: unknown): string | undefined => {
   if (!Array.isArray(commandArguments)) return undefined
@@ -227,33 +207,23 @@ const getRuleDocUrl = (ruleId: string): string | undefined => {
 
   const shortName = ruleId.replace('astro-doctor/', '')
 
-  const ruleDocs = (
-    astroDoctorPlugin.rules[shortName]?.meta as
-    | { docs?: { url?: string } } |
-    undefined
-  )?.docs
+  const ruleDocs = (astroDoctorPlugin.rules[shortName]?.meta as { docs?: { url?: string } } | undefined)?.docs
 
   return ruleDocs?.url
 }
 
-const toDocumentRange = (
-  document: TextDocument,
-  range: readonly [number, number]
-): LspDiagnostic['range'] => ({
+const toDocumentRange = (document: TextDocument, range: readonly [number, number]): LspDiagnostic['range'] => ({
   start: document.positionAt(range[0]),
   end: document.positionAt(range[1])
 })
 
-const buildDiagnosticFixData = (
-  message: EslintLintMessage,
-  document: TextDocument
-): DiagnosticFixData | undefined => {
-  const fix = message.fix ?
-    {
-      newText: message.fix.text,
-      range: toDocumentRange(document, message.fix.range)
-    } :
-    undefined
+const buildDiagnosticFixData = (message: EslintLintMessage, document: TextDocument): DiagnosticFixData | undefined => {
+  const fix = message.fix
+    ? {
+        newText: message.fix.text,
+        range: toDocumentRange(document, message.fix.range)
+      }
+    : undefined
 
   const suggestions = message.suggestions?.map(suggestion => ({
     title: suggestion.desc,
@@ -311,11 +281,7 @@ const buildMessageDiagnostics = (
   }
 }
 
-const lintFileContent = async (
-  eslint: ESLint,
-  content: string,
-  filePath: string
-): Promise<LintResult> => {
+const lintFileContent = async (eslint: ESLint, content: string, filePath: string): Promise<LintResult> => {
   const results = await eslint.lintText(content, { filePath })
   const result = results[0]
   const document = TextDocument.create(pathToFileURL(filePath).toString(), 'astro', 1, content)
@@ -348,9 +314,7 @@ export const getFixedDocumentText = async (
   return results[0]?.output
 }
 
-const groupDiagnosticsByFile = (
-  diagnostics: readonly AstroDiagnostic[]
-): Map<string, AstroDiagnostic[]> => {
+const groupDiagnosticsByFile = (diagnostics: readonly AstroDiagnostic[]): Map<string, AstroDiagnostic[]> => {
   const diagnosticsByFile = new Map<string, AstroDiagnostic[]>()
 
   for (const diagnostic of diagnostics) {
@@ -371,10 +335,7 @@ const findEslintInstanceForFile = (
   let closestEslint: ESLint | null = null
 
   for (const [projectDirectory, projectEslint] of projectInstances) {
-    if (
-      isFileInDirectory(filePath, projectDirectory) &&
-      projectDirectory.length > closestDirectory.length
-    ) {
+    if (isFileInDirectory(filePath, projectDirectory) && projectDirectory.length > closestDirectory.length) {
       closestDirectory = projectDirectory
 
       closestEslint = projectEslint
@@ -402,9 +363,7 @@ const overlayOpenDocumentDiagnostics = async (
 
     if (!filePath.endsWith('.astro')) continue
 
-    const activeEslint = findEslintInstanceForFile(
-      filePath, fallbackEslint, projectInstances
-    )
+    const activeEslint = findEslintInstanceForFile(filePath, fallbackEslint, projectInstances)
 
     if (activeEslint === null) continue
 
@@ -454,11 +413,13 @@ const scanWorkspaceState = async (
     const projectRules = getEffectiveRules(mergedConfig)
 
     projectInstances.set(
-      project.directory, buildEslintInstance(project.directory, projectRules, mergedConfig.overrides)
+      project.directory,
+      buildEslintInstance(project.directory, projectRules, mergedConfig.overrides)
     )
 
     projectFixInstances.set(
-      project.directory, buildEslintInstance(project.directory, projectRules, mergedConfig.overrides, true)
+      project.directory,
+      buildEslintInstance(project.directory, projectRules, mergedConfig.overrides, true)
     )
   }
 
@@ -481,9 +442,8 @@ interface DiagnosticPosition {
   readonly character: number
 }
 
-const isInDiagnosticRange = (
-  diag: LspDiagnostic, position: DiagnosticPosition
-): boolean => position.line >= diag.range.start.line &&
+const isInDiagnosticRange = (diag: LspDiagnostic, position: DiagnosticPosition): boolean =>
+  position.line >= diag.range.start.line &&
   position.line <= diag.range.end.line &&
   position.character >= diag.range.start.character &&
   position.character <= diag.range.end.character
@@ -520,10 +480,12 @@ const buildRuleFixActions = (
       isPreferred: true,
       edit: {
         changes: {
-          [documentUri]: [{
-            range: fixData.fix.range,
-            newText: fixData.fix.newText
-          }]
+          [documentUri]: [
+            {
+              range: fixData.fix.range,
+              newText: fixData.fix.newText
+            }
+          ]
         }
       }
     })
@@ -536,10 +498,12 @@ const buildRuleFixActions = (
       diagnostics: [diagnostic],
       edit: {
         changes: {
-          [documentUri]: [{
-            range: suggestion.range,
-            newText: suggestion.newText
-          }]
+          [documentUri]: [
+            {
+              range: suggestion.range,
+              newText: suggestion.newText
+            }
+          ]
         }
       }
     })
@@ -666,13 +630,9 @@ export const runLsp = (): void => {
       const nextConfig = await loadConfig(workspaceRoot)
       const effectiveRules = getEffectiveRules(nextConfig)
 
-      const nextEslintInstance = buildEslintInstance(
-        workspaceRoot, effectiveRules, nextConfig?.overrides
-      )
+      const nextEslintInstance = buildEslintInstance(workspaceRoot, effectiveRules, nextConfig?.overrides)
 
-      const nextFixEslintInstance = buildEslintInstance(
-        workspaceRoot, effectiveRules, nextConfig?.overrides, true
-      )
+      const nextFixEslintInstance = buildEslintInstance(workspaceRoot, effectiveRules, nextConfig?.overrides, true)
 
       if (!hasWorkspaceFolder) {
         if (scanGeneration !== workspaceScanGeneration) return
@@ -703,7 +663,11 @@ export const runLsp = (): void => {
       const getCurrentDocument = (documentUri: string): TextDocument | undefined => documents.get(documentUri)
 
       await overlayOpenDocumentDiagnostics(
-        openDocuments, getCurrentDocument, nextEslintInstance, nextProjectEslintInstances, nextFileAstroDiagnostics
+        openDocuments,
+        getCurrentDocument,
+        nextEslintInstance,
+        nextProjectEslintInstances,
+        nextFileAstroDiagnostics
       )
 
       if (scanGeneration !== workspaceScanGeneration) return
@@ -755,13 +719,11 @@ export const runLsp = (): void => {
     }
   }
 
-  const getEslintInstanceForFile = (filePath: string): ESLint | null => findEslintInstanceForFile(
-    filePath, eslintInstance, projectEslintInstances
-  )
+  const getEslintInstanceForFile = (filePath: string): ESLint | null =>
+    findEslintInstanceForFile(filePath, eslintInstance, projectEslintInstances)
 
-  const getFixEslintInstanceForFile = (filePath: string): ESLint | null => findEslintInstanceForFile(
-    filePath, fixEslintInstance, projectFixEslintInstances
-  )
+  const getFixEslintInstanceForFile = (filePath: string): ESLint | null =>
+    findEslintInstanceForFile(filePath, fixEslintInstance, projectFixEslintInstances)
 
   const applyAllFixes = async (uri: string): Promise<void> => {
     const document = documents.get(uri)
@@ -786,13 +748,15 @@ export const runLsp = (): void => {
 
     await connection.workspace.applyEdit({
       changes: {
-        [uri]: [{
-          newText: fixedText,
-          range: {
-            start: document.positionAt(0),
-            end: document.positionAt(document.getText().length)
+        [uri]: [
+          {
+            newText: fixedText,
+            range: {
+              start: document.positionAt(0),
+              end: document.positionAt(document.getText().length)
+            }
           }
-        }]
+        ]
       }
     })
   }
@@ -815,9 +779,7 @@ export const runLsp = (): void => {
     sendStatus({ health: 'ok', quiescent: false })
 
     try {
-      const { lsp, astro } = await lintFileContent(
-        activeEslint, document.getText(), filePath
-      )
+      const { lsp, astro } = await lintFileContent(activeEslint, document.getText(), filePath)
 
       if (documents.get(document.uri)?.version !== document.version) return
 
@@ -850,7 +812,8 @@ export const runLsp = (): void => {
     if (pendingScan !== undefined) clearTimeout(pendingScan)
 
     pendingDocumentScans.set(
-      document.uri, setTimeout(() => {
+      document.uri,
+      setTimeout(() => {
         pendingDocumentScans.delete(document.uri)
 
         lintDocument(document).catch(noop)
@@ -954,18 +917,14 @@ export const runLsp = (): void => {
     const shortName = diag.code.replace('astro-doctor/', '')
 
     const ruleMeta = astroDoctorPlugin.rules[shortName]?.meta as
-      | { docs?: { description?: string, url?: string }, messages?: Record<string, string> } |
-      undefined
+      | { docs?: { description?: string; url?: string }; messages?: Record<string, string> }
+      | undefined
 
     const category = getRuleCategory(diag.code)
     const description = ruleMeta?.docs?.description ?? diag.message
     const docsUrl = getRuleDocUrl(shortName)
 
-    const lines = [
-      `**\`${diag.code}\`** _(${category})_`,
-      '',
-      description
-    ]
+    const lines = [`**\`${diag.code}\`** _(${category})_`, '', description]
 
     if (docsUrl) lines.push('', `[View documentation →](${docsUrl})`)
 
@@ -975,11 +934,11 @@ export const runLsp = (): void => {
     }
   })
 
-  connection.onCodeAction(({ textDocument, context }) => context.diagnostics.flatMap(
-    diagnostic => buildCodeActionsForDiagnostic(
-      textDocument.uri, diagnostic, documents.get(textDocument.uri)?.getText()
+  connection.onCodeAction(({ textDocument, context }) =>
+    context.diagnostics.flatMap(diagnostic =>
+      buildCodeActionsForDiagnostic(textDocument.uri, diagnostic, documents.get(textDocument.uri)?.getText())
     )
-  ))
+  )
 
   documents.listen(connection)
 

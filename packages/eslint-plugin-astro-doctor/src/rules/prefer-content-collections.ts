@@ -12,9 +12,8 @@ const getLiteralValue = (node: unknown): string | undefined => {
   return typeof node.value === 'string' ? node.value : undefined
 }
 
-const isContentGlobPattern = (
-  globPattern: string
-): boolean => CONTENT_GLOB_INDICATORS.some(indicator => globPattern.includes(indicator))
+const isContentGlobPattern = (globPattern: string): boolean =>
+  CONTENT_GLOB_INDICATORS.some(indicator => globPattern.includes(indicator))
 
 const getFirstArgumentValue = (node: unknown): string | undefined => {
   if (!isRecord(node) || node.type !== 'CallExpression') return undefined

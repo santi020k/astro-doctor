@@ -10,8 +10,7 @@ export default createRule({
   meta: {
     type: 'suggestion',
     docs: {
-      description:
-        'Disallow overuse of client:load — prefer client:idle or client:visible for non-critical components',
+      description: 'Disallow overuse of client:load — prefer client:idle or client:visible for non-critical components',
       category: 'performance',
       recommended: true,
       url: `${RULE_DOCS_BASE_URL}/no-client-load-overuse`

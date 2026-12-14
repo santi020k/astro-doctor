@@ -22,8 +22,8 @@ ruleTester.run('use-astro-image', rule, {
     {
       code: [
         '---',
-        'import { Image } from \'astro:assets\'',
-        'import myImage from \'../assets/hero.png\'',
+        "import { Image } from 'astro:assets'",
+        "import myImage from '../assets/hero.png'",
         '---',
         '<Image src={myImage} alt="hero" />'
       ].join('\n'),
@@ -33,8 +33,8 @@ ruleTester.run('use-astro-image', rule, {
     {
       code: [
         '---',
-        'import { Picture } from \'astro:assets\'',
-        'import myImage from \'../assets/hero.png\'',
+        "import { Picture } from 'astro:assets'",
+        "import myImage from '../assets/hero.png'",
         '---',
         '<Picture src={myImage} alt="hero" formats={["avif", "webp"]} />'
       ].join('\n'),
@@ -43,7 +43,7 @@ ruleTester.run('use-astro-image', rule, {
     // Remote img in a markdown-output context with explicit opt-out comment is fine
     // (this tests that valid code with no img passes silently)
     {
-      code: '---\nconst title = \'Hello\'\n---\n<h1>{title}</h1>',
+      code: "---\nconst title = 'Hello'\n---\n<h1>{title}</h1>",
       filename: 'test.astro'
     },
     {
@@ -76,12 +76,7 @@ ruleTester.run('use-astro-image', rule, {
     },
     // Multiple raw img tags — one error per tag
     {
-      code: [
-        '---',
-        '---',
-        '<img src="/hero.png" alt="hero" />',
-        '<img src="/logo.png" alt="logo" />'
-      ].join('\n'),
+      code: ['---', '---', '<img src="/hero.png" alt="hero" />', '<img src="/logo.png" alt="logo" />'].join('\n'),
       filename: 'test.astro',
       errors: [{ messageId: 'useAstroImage' }, { messageId: 'useAstroImage' }]
     },
@@ -89,7 +84,7 @@ ruleTester.run('use-astro-image', rule, {
     {
       code: [
         '---',
-        'import Card from \'./Card.astro\'',
+        "import Card from './Card.astro'",
         '---',
         '<Card>',
         '  <img src="/thumb.jpg" alt="thumbnail" />',

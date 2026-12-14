@@ -4,6 +4,14 @@
     "https://json.schemastore.org/github-workflow.json": [".github/workflows/*.yml"]
   },
   "eslint.workingDirectories": [
-    { "mode": "auto" }
-  ]
+    {
+      "mode": "auto"
+    }
+  ],
+  "editor.defaultFormatter": "biomejs.biome",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.biome": "explicit",
+    "source.organizeImports.biome": "explicit"
+  }
 }

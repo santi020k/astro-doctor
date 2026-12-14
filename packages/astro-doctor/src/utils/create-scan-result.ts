@@ -1,10 +1,7 @@
 import { computeCategoryBreakdown, computeScore, computeScoreLabel } from '../scorer.js'
 import type { Diagnostic, ScanResult } from '../types.js'
 
-export const createScanResult = (
-  diagnostics: readonly Diagnostic[],
-  fileCount: number
-): ScanResult => {
+export const createScanResult = (diagnostics: readonly Diagnostic[], fileCount: number): ScanResult => {
   const score = computeScore(diagnostics, fileCount)
 
   return {

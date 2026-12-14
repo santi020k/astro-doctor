@@ -1,9 +1,7 @@
 import type { AstroAttributeNode } from './astro-ast.js'
 
-export const hasAstroAttribute = (
-  attributes: readonly AstroAttributeNode[],
-  attributeName: string
-): boolean => attributes.some(attributeNode => attributeNode.name === attributeName)
+export const hasAstroAttribute = (attributes: readonly AstroAttributeNode[], attributeName: string): boolean =>
+  attributes.some(attributeNode => attributeNode.name === attributeName)
 
 export const getAstroAttribute = (
   attributes: readonly AstroAttributeNode[],

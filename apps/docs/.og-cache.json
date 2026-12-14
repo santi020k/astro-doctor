@@ -4,217 +4,217 @@
     "index.webp": {
       "baseDirectory": "public/og",
       "digest": "cb07f8ed00855d5791c09d0887efcdbfb03ef656bea51d6d1434d413f357c018",
-      "fingerprint": "30640ba2c0d24536a8638f25c2a3342168676d3690db3cf887863d556f3af7bb",
+      "fingerprint": "636bed36c482743592af0b2aee07e157782995dfac6835fca429c2deed86c072",
       "output": "index.webp"
     },
     "docs.webp": {
       "baseDirectory": "public/og",
       "digest": "8c3c0d11f38d9cbee71acca856e326412c22a6f6ed27b2208d1dc31eece03fd1",
-      "fingerprint": "7d38c304d2a45dbdd99952e686bb5716052c278f80e0d7a69fe6a4f2913ec8c4",
+      "fingerprint": "dc3c14d4d3cf081f6ef6de067e691dd9ce0a9a046cece8a9f7547d210e99c7ac",
       "output": "docs.webp"
     },
     "docs/installation.webp": {
       "baseDirectory": "public/og",
       "digest": "7198b0997109021524ee303911e9eac11f7fb6a869aa84eb107b8ea57b0b4c31",
-      "fingerprint": "ec1086a549dd4270c12ff9fb88711026848cf11d58b26c085d1c18d040a184a8",
+      "fingerprint": "461bc09fbcbb045e1c1e3b9d6d36b6ba49c1261008276dee795360595435135b",
       "output": "docs/installation.webp"
     },
     "docs/quick-start.webp": {
       "baseDirectory": "public/og",
       "digest": "95b7dc4b2dff70277c3736dff4331eee659e2976e45f01cd04ed9320147acd59",
-      "fingerprint": "198f1bc2abac59b7b2df8bec6712c49493d58e38f1f211688054fde7988368e4",
+      "fingerprint": "9c26177b67fc285a65c280a59b03687c26fa5658cf3f33812f79357428f27fe9",
       "output": "docs/quick-start.webp"
     },
     "docs/configuration.webp": {
       "baseDirectory": "public/og",
       "digest": "d5139411722ac3012fda5dec9fdc510d0b983b94a9a6796786bf6202cf2eb709",
-      "fingerprint": "b9cc1f5f4d48086b441c542be341cd0be6895bd21fc691d57935dbbb519baa0a",
+      "fingerprint": "fecf912f177684cc2ca2f4d91e9a8d01a09fd4310ef3353d06acde8e9038ba19",
       "output": "docs/configuration.webp"
     },
     "docs/eslint-plugin.webp": {
       "baseDirectory": "public/og",
       "digest": "0e44ea1da283ec9ebd731a467b5c04863dff4ca0284c287d1eb0cd07da126d4a",
-      "fingerprint": "01e1f0cf479177e98b86aae3de54f1b82c1985bc54eefaa9c1a96083e7dcd14c",
+      "fingerprint": "4a3bc019ce9713e47440e33a012e8ca56046897ab9c89839caed607cfa399f40",
       "output": "docs/eslint-plugin.webp"
     },
     "docs/cli.webp": {
       "baseDirectory": "public/og",
       "digest": "893e775f5dbca5ef5a84215555f95dcc591dd4203f09badb60c69fb063d505af",
-      "fingerprint": "f48b5929683b52d72296f6fccff0a2beacebf6e30babf3a2b0973226b9998db1",
+      "fingerprint": "0d34d9af99ab19e5b110c1f844007af8dcd5528d4ad408d3c2699f1bd90e8161",
       "output": "docs/cli.webp"
     },
     "docs/github-action.webp": {
       "baseDirectory": "public/og",
       "digest": "503f0e640d3725f30660853610b6869554c2e0b41b3e6abeec5eeec3b76921f3",
-      "fingerprint": "da70c35967fb43c791b92421204431191738fd95394205a59f3876981947d4e6",
+      "fingerprint": "11cfb7b78d0f81f58a06d3a592c579abc6507e230963f12536d8c60b3d94c84e",
       "output": "docs/github-action.webp"
     },
     "docs/vscode-extension.webp": {
       "baseDirectory": "public/og",
       "digest": "773eba7b110b44b6df976b0d558405dda39e5fee6f97ca0f9cc8f661126c0cac",
-      "fingerprint": "10498b23225ecb7b9bbe31b41d54071fce33820af19c785ff3366744f01cfa67",
+      "fingerprint": "dfa1012c7f9d896f6ecbdffd2fcd554f963a96712e5daf32b131b5bed326522e",
       "output": "docs/vscode-extension.webp"
     },
     "docs/editor-integration.webp": {
       "baseDirectory": "public/og",
       "digest": "75e4f54b8226a8e977b0fa341e1e41a16b158635a9a80d9ea822a2edd846c70a",
-      "fingerprint": "6c4cd70c580d78233472ab4cf254793895977726629a8270db2ddd795f1c43ae",
+      "fingerprint": "7cbb1a2598b5ab881b9d64406820e7d5a2fae557e37f4f8449b9c0fded1d5345",
       "output": "docs/editor-integration.webp"
     },
     "docs/agent-skills.webp": {
       "baseDirectory": "public/og",
       "digest": "e9caa35d3474b63922fedf3cff10b16693f2c01f4d74d9de6626255c0b8bc5f6",
-      "fingerprint": "4a3ad6cf529705e5ac05f83159d9417565c30dc3a792e06e2f77bd0d4aefd20b",
+      "fingerprint": "23285df1f07900a31ad670a62e966fe4b2d8d1f66011b3e7a9f10894d7aa01b1",
       "output": "docs/agent-skills.webp"
     },
     "docs/changelog.webp": {
       "baseDirectory": "public/og",
       "digest": "df94b81dd142a71671d01c28d5dcb8a648102f4de3606752f296fe70b53128c2",
-      "fingerprint": "cce50d2af25d0cba7c80d5ebd24751596de949d81d3f47bd7533b248d4f9a52d",
+      "fingerprint": "ccf6b719bf23edddf7b4d9e03ff1605ef2cbb23330aff94965492a116e188aec",
       "output": "docs/changelog.webp"
     },
     "docs/rules.webp": {
       "baseDirectory": "public/og",
       "digest": "b6260b5a3bf6d4dffd24995704b1ac1e29ff909390d83b1e543da9b51e244cdb",
-      "fingerprint": "98eb4dad5d93fb68e611e14375b7be8b7d10ce3d166dc31bfcdadcf11855fb16",
+      "fingerprint": "02608cd9ff1de0c5a5ef8f2ec7a0de88fa244cb0dc9a2f4f18664fe97aa816b9",
       "output": "docs/rules.webp"
     },
     "docs/rules/no-client-load-overuse.webp": {
       "baseDirectory": "public/og",
       "digest": "2f85fb46a9ce86482cba85c18a5eeed097d766aaee6657c00dc7bcf58560fab4",
-      "fingerprint": "c511ad3f4564fd4eb47c508b89393d1b6c71e3b37b5373f8f4a61c773ffc6a31",
+      "fingerprint": "10c68153e2bad47f6d43cb1120673d0c0caf22e48db00e87a23a2f57cc36f641",
       "output": "docs/rules/no-client-load-overuse.webp"
     },
     "docs/rules/use-astro-image.webp": {
       "baseDirectory": "public/og",
       "digest": "4741f282e8a00335fa45c684edc82df57ea3893255b541f273309a717b102ea5",
-      "fingerprint": "f9fe4c7e421c64b57ad7c3e037a758a72affd65019a5506782f0b3b2d04e8412",
+      "fingerprint": "2a566ebbacfe6be34ae1d63349b4a5e610bf70d92d082bd96385f2102a211bbc",
       "output": "docs/rules/use-astro-image.webp"
     },
     "docs/rules/require-image-dimensions.webp": {
       "baseDirectory": "public/og",
       "digest": "c14711a598d24a6623c670bfed5276aac5309d0bd0bf8474568261682cf47544",
-      "fingerprint": "4990081f1cb4a18709edab04a9173aa060907037e4e4183e4a156935c7bce328",
+      "fingerprint": "e4014e5162af1926ccc11686027eef95195569fab055e144b1fea3c7e2b3f2d4",
       "output": "docs/rules/require-image-dimensions.webp"
     },
     "docs/rules/no-missing-alt.webp": {
       "baseDirectory": "public/og",
       "digest": "6a6e481335f04d80bfb61299bec2a87292ed687b7cde9009aecffeb85d1178cb",
-      "fingerprint": "16fec42abba332989a7fb3e5843b3a5dba547d75eda8330c26af58beb6345a6d",
+      "fingerprint": "d7775986e31817ed73a3e7e65026a1da06fa4f70e9193416a1df4c08d5ad230a",
       "output": "docs/rules/no-missing-alt.webp"
     },
     "docs/rules/no-set-html.webp": {
       "baseDirectory": "public/og",
       "digest": "43f34f1a82e0cdf8b9a4f650aa169be592f18ea7c77e4ec9e737e1b5739ebb88",
-      "fingerprint": "5177ca91c7fc3b0fbc3203469aec73835c2c07fe64ce14b19bf0c9e1e84790c4",
+      "fingerprint": "bc3b2f4208e6f79d2055ff84fe2ca8436fbc319f5343a7cd6a2b47c16e048ebc",
       "output": "docs/rules/no-set-html.webp"
     },
     "docs/rules/no-public-secret-env.webp": {
       "baseDirectory": "public/og",
       "digest": "117ded0001a101597900d751822400b580b8ce7c753a4e498a390ce3e7bf2179",
-      "fingerprint": "55bed2501b54243af10d3eaef624014cf8ec78c0eb47defb5d3712b6e5df2441",
+      "fingerprint": "a70c9c9eb7793e4ac776dd19fb584aa80bbcbf47e8ff77ebc722acb21edf6e8a",
       "output": "docs/rules/no-public-secret-env.webp"
     },
     "docs/rules/prefer-class-list.webp": {
       "baseDirectory": "public/og",
       "digest": "7a134f01ac2325d42727da8e6ed88a64f03567da1870bc64712dd2b7667a74ac",
-      "fingerprint": "2b5c479850753044be7712723a27c4e8c2c3f124c55d0e005d7fe07feaf76313",
+      "fingerprint": "047bfe544d874221fe1b3a3ae61368d3d0fb5b2b0b48a20e2d89a6957dc6b833",
       "output": "docs/rules/prefer-class-list.webp"
     },
     "docs/rules/no-blocking-script.webp": {
       "baseDirectory": "public/og",
       "digest": "24bc684494b86adea5701f675a46f45ce83b502bd1960971d7caed8ece04fafd",
-      "fingerprint": "9f1c8efe0d4fbff96780ecb0580cf7d23dc077ea69d206ba64e282fafa09cdc0",
+      "fingerprint": "3dd0b735938bed21b702ba289d5305b5d1f02c2a4d6d6a6a801e6c5e3e066c8c",
       "output": "docs/rules/no-blocking-script.webp"
     },
     "docs/rules/no-unprocessed-script-surprises.webp": {
       "baseDirectory": "public/og",
       "digest": "9af4e411cd3a7f49c663ae0517268b1e744e04ce12c0d1b997972163d497f078",
-      "fingerprint": "ae44d985580776023b83fdd5d94b5bdd048ae07fa73764c8df0da34aea429f65",
+      "fingerprint": "0fb0ed7961ddd595d50da9d85b6305a758c558acf005f3c02c5a7cd8f3ba5be5",
       "output": "docs/rules/no-unprocessed-script-surprises.webp"
     },
     "docs/rules/no-missing-lang.webp": {
       "baseDirectory": "public/og",
       "digest": "c0e9acdc46f169b20c5cc35bd1e781de33e4126dade497bf36cb4ae8226233a2",
-      "fingerprint": "c2cdaddbac37b749cf060541e280d68600f62211a7e258ccc6a6061bf710f25e",
+      "fingerprint": "1fcd77700b114ecfb18af5011863533134265dde40cab55b6babbb7c3c92e998",
       "output": "docs/rules/no-missing-lang.webp"
     },
     "docs/rules/require-island-fallback.webp": {
       "baseDirectory": "public/og",
       "digest": "e815cb1c46a0d851c4ddf88022d36dba31c3e7bbd0da775b7af14ea16aff5732",
-      "fingerprint": "43c7c274bb32bcab037d820da7aecac8879e61599e68bce2d68934b2327d50da",
+      "fingerprint": "9358c5347c948aef06fc6a4b4abf44e9b05a8620c5fdfac8eff923899eafc8da",
       "output": "docs/rules/require-island-fallback.webp"
     },
     "docs/rules/no-process-env.webp": {
       "baseDirectory": "public/og",
       "digest": "a69448b046e56610a70acb63826a36a6b8b47c315d6a531c1aa02cb29a7f73ad",
-      "fingerprint": "f68a2e45235570d6717aa29f1033d6996cdb1e9d1d8233466f82f3109e9320ae",
+      "fingerprint": "fb7375baf90ee31bfd5608cf97bd739133f2505689bd3a9988a00375b083fff7",
       "output": "docs/rules/no-process-env.webp"
     },
     "docs/rules/prefer-content-collections.webp": {
       "baseDirectory": "public/og",
       "digest": "e45786c4e6af654a104015874d80ca3323fc7ad08504b80718fec5ba9f820453",
-      "fingerprint": "5c7c61190399f4e3c2237442cd80e7463bb9c88d0185097b52d1d0e1e98e6720",
+      "fingerprint": "2d8fb83a9beccc9334fc3f22fbfa6f029ad626b0babb23d1311ef30db87029ee",
       "output": "docs/rules/prefer-content-collections.webp"
     },
     "docs/rules/no-disabled-origin-check.webp": {
       "baseDirectory": "public/og",
       "digest": "aecc029c4ed438c0932becdd2e62b5b2e228e2eeac2e5bacb4e9d1a3d20ad9fc",
-      "fingerprint": "037cd031751c66a737a2ea901ef7578045eaec988433900d0c6fdbbeb7908222",
+      "fingerprint": "7ad4ba1f9a95315c0be8c77032a9219f7cc28391f6997645d46e75c971db88ee",
       "output": "docs/rules/no-disabled-origin-check.webp"
     },
     "docs/rules/no-insecure-session-cookie.webp": {
       "baseDirectory": "public/og",
       "digest": "7736effff52840428509c63efd3e2914ca088ff216c21c462d4655ece3096e37",
-      "fingerprint": "e20e46ea131cf7437ae6867710f4d7a3685feb80d72335e73d1005b44608d0ef",
+      "fingerprint": "6f7ad351a7624d20689866e87968e9e5758d3610dbb49cee2799c1dc56db6fe1",
       "output": "docs/rules/no-insecure-session-cookie.webp"
     },
     "docs/rules/no-open-allowed-domains.webp": {
       "baseDirectory": "public/og",
       "digest": "547b54eced6a5506d0a59f2e8ecfaf54485d9983be0cd4d8a8977b7401271976",
-      "fingerprint": "b8ddf5c78d0b47bc19ddded282c4cc91dcbe4448f937472f9abb08bd8ddda918",
+      "fingerprint": "7ced4cce0a0d442737957220371dc8a8c3149be6a0e4e7a247d7e9da4d14fd39",
       "output": "docs/rules/no-open-allowed-domains.webp"
     },
     "docs/rules/no-legacy-astro-7-experimental-flags.webp": {
       "baseDirectory": "public/og",
       "digest": "17ad1215c9034b27d51c6935f13ee70fb9d48aa1451a9d8e3eafb4e528301376",
-      "fingerprint": "023311d415354b7d5287515ed60883e79c1f48e61f54d0d703efa1905c8df950",
+      "fingerprint": "ee63643990db67e4ce917ff9777a059f35d690d704a1cb3da5bcdd838a0f9904",
       "output": "docs/rules/no-legacy-astro-7-experimental-flags.webp"
     },
     "docs/rules/prefer-env-schema.webp": {
       "baseDirectory": "public/og",
       "digest": "bf701bce28876f9ef3a5348ab1bd9a6e017d27495c1bbca87b0385972356548e",
-      "fingerprint": "24081a4356b1ab37f310ad774954a64a7feddbf1275f4017ba40c8cd77edba8f",
+      "fingerprint": "5301ef925757d8d88da78b2f5687c755a5f8919cecf20be1cfa20b34ea225196",
       "output": "docs/rules/prefer-env-schema.webp"
     },
     "docs/rules/prefer-pnpm.webp": {
       "baseDirectory": "public/og",
       "digest": "1dee94a89d545f621d21cf86abb9259f237414c47d6fa44be8b42ce86f7aa67b",
-      "fingerprint": "e69f56fc6deff61ea9727077b55c222f047748d404619567a23ab714a36a4d04",
+      "fingerprint": "8d01f8a6370a69aa6f76c8cb30c1216f6613778cab90efa210ac02c98f214f32",
       "output": "docs/rules/prefer-pnpm.webp"
     },
     "docs/rules/require-action-input-schema.webp": {
       "baseDirectory": "public/og",
       "digest": "6ec5c990b5966ed08dc99d52eca9edde8c8212f5abce21d7e0418e4d32c57d00",
-      "fingerprint": "a7d920c0d46780aaef4539a89ddc4465cdd1368ef99be5305c030fe002640bda",
+      "fingerprint": "e6f061993f7ee897358c2647c23faf30231393ccdc1c9b1d12c2477710d14fe6",
       "output": "docs/rules/require-action-input-schema.webp"
     },
     "docs/rules/require-client-router-script-lifecycle.webp": {
       "baseDirectory": "public/og",
       "digest": "4cbc544db86018de66fb864c4bbadb8e45c793dec8985f362ab6a66ebf72209c",
-      "fingerprint": "eaaa0545238b371ff19f824c32666a635f5b2d49148ec9b7ac04cdfed32a7a70",
+      "fingerprint": "3e94a8411918ea567f9ac4fc14a7da9053928aa2b8b9e1e9e0bb9ae81b3652ea",
       "output": "docs/rules/require-client-router-script-lifecycle.webp"
     },
     "docs/rules/require-content-config.webp": {
       "baseDirectory": "public/og",
       "digest": "cc2f08b08a8b8f39beea94427fe8b0622e396ae62eba48c819352f3312847a6b",
-      "fingerprint": "47abf86da650e2766b2977db0778c97f9058a275489b6b0fa37b1a74d9252fc2",
+      "fingerprint": "0e2fe69efc7bba63fe4ac9a9e727f5569824dd969f40064ad921c7b2ab064142",
       "output": "docs/rules/require-content-config.webp"
     },
     "docs/rules/require-fetch-default-export.webp": {
       "baseDirectory": "public/og",
       "digest": "272c7dc6cc4676c006e7160caef7dbed8db6cb5656e4b720923d7279b8cc8d09",
-      "fingerprint": "619033b8298ac60b3eac8fef5fe71f4739b431341af93f998bed3948694ffa95",
+      "fingerprint": "7ea3b69a847cc7dad8fe6b981d2dfb5691f88d38e95b851eb0e01f5bcc093997",
       "output": "docs/rules/require-fetch-default-export.webp"
     }
   },

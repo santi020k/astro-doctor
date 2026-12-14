@@ -602,24 +602,24 @@ export class AstroDoctorSidebarProvider implements vscode.WebviewViewProvider {
   public resolveWebviewView(
     webviewView: vscode.WebviewView,
     _context: vscode.WebviewViewResolveContext,
-    _token: vscode.CancellationToken,
+    _token: vscode.CancellationToken
   ): void {
     this.view = webviewView
 
     webviewView.webview.options = {
-      enableScripts: true,
+      enableScripts: true
     }
 
     const nonce = this.getNonce()
 
     webviewView.webview.html = buildSidebarHtml(nonce)
 
-    webviewView.webview.onDidReceiveMessage((message: { filePath?: string; line?: number; type: string; }) => {
+    webviewView.webview.onDidReceiveMessage((message: { filePath?: string; line?: number; type: string }) => {
       if (message.type === 'ready' && this.latestHealthData) {
         const msg: WebviewMessage = {
           data: this.latestHealthData,
           topIssues: this.latestTopIssues,
-          type: 'update',
+          type: 'update'
         }
 
         const postPromise = this.view?.webview.postMessage(msg)
@@ -667,7 +667,7 @@ export class AstroDoctorSidebarProvider implements vscode.WebviewViewProvider {
     const message: WebviewMessage = {
       data: this.latestHealthData,
       topIssues: issues,
-      type: 'update',
+      type: 'update'
     }
 
     await this.view.webview.postMessage(message)

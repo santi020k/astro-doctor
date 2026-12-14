@@ -1,7 +1,4 @@
-import {
-  MAXIMUM_SCORE_WITH_ERRORS,
-  MAXIMUM_SCORE_WITH_SECURITY_ERRORS
-} from './constants.js'
+import { MAXIMUM_SCORE_WITH_ERRORS, MAXIMUM_SCORE_WITH_SECURITY_ERRORS } from './constants.js'
 import type { Diagnostic, ScoreBreakdown, ScoreLabel } from './types.js'
 
 /**
@@ -53,10 +50,7 @@ const computeScoreForCategory = (
   return computeScore(categoryDiagnostics, fileCount)
 }
 
-export const computeCategoryBreakdown = (
-  diagnostics: readonly Diagnostic[],
-  fileCount: number
-): ScoreBreakdown => ({
+export const computeCategoryBreakdown = (diagnostics: readonly Diagnostic[], fileCount: number): ScoreBreakdown => ({
   performance: computeScoreForCategory(diagnostics, 'performance', fileCount),
   accessibility: computeScoreForCategory(diagnostics, 'accessibility', fileCount),
   security: computeScoreForCategory(diagnostics, 'security', fileCount),

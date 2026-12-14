@@ -7,35 +7,35 @@ inputs:
   working-directory:
     description: Directory to scan (defaults to repo root)
     required: false
-    default: '.'
+    default: "."
   fail-on:
     description: Minimum severity to fail the check (error | warning | off)
     required: false
-    default: 'error'
+    default: "error"
   min-score:
     description: Minimum health score required to pass (0–100)
     required: false
-    default: '0'
+    default: "0"
   comment:
     description: Post a sticky summary comment on pull requests (true | false)
     required: false
-    default: 'true'
+    default: "true"
   diff-only:
     description: On PRs, report only diagnostics introduced by this PR (true | false)
     required: false
-    default: 'true'
+    default: "true"
   json-report:
     description: Path to write a JSON report (leave empty to skip)
     required: false
-    default: ''
+    default: ""
   sarif-report:
     description: Path to write a SARIF 2.1.0 report (leave empty to skip)
     required: false
-    default: ''
+    default: ""
   upload-sarif:
     description: Upload SARIF findings to GitHub Code Scanning (true | false)
     required: false
-    default: 'false'
+    default: "false"
 
 outputs:
   total:
@@ -55,12 +55,12 @@ outputs:
     value: ${{ steps.report.outputs.score_label }}
 
 runs:
-  using: 'composite'
+  using: "composite"
   steps:
     - name: Setup supported Node.js runtime
       uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
       with:
-        node-version: '24.16.0'
+        node-version: "24.16.0"
 
     - name: Prepare scan
       id: prepare

@@ -4,42 +4,42 @@ export const FileType = {
   Directory: 2,
   File: 1,
   SymbolicLink: 64,
-  Unknown: 0,
+  Unknown: 0
 } as const
 
 export const ExtensionMode = {
   Development: 1,
   Production: 2,
-  Test: 3,
+  Test: 3
 } as const
 
 export const StatusBarAlignment = {
   Left: 1,
-  Right: 2,
+  Right: 2
 } as const
 
 export const Uri = {
   file: vi.fn((filePath: string) => ({
     fsPath: filePath,
-    toString: () => filePath,
+    toString: () => filePath
   })),
-  parse: vi.fn((value: string) => ({ toString: () => value })),
+  parse: vi.fn((value: string) => ({ toString: () => value }))
 }
 
 export const workspace = {
   createFileSystemWatcher: vi.fn(() => ({
-    dispose: vi.fn(),
+    dispose: vi.fn()
   })),
   fs: {
-    stat: vi.fn(),
+    stat: vi.fn()
   },
   getConfiguration: vi.fn(() => ({
-    get: vi.fn(),
+    get: vi.fn()
   })),
   onDidChangeConfiguration: vi.fn(() => ({
-    dispose: vi.fn(),
+    dispose: vi.fn()
   })),
-  workspaceFolders: [] as { uri: { fsPath: string } }[],
+  workspaceFolders: [] as { uri: { fsPath: string } }[]
 }
 
 export const window = {
@@ -47,25 +47,25 @@ export const window = {
   createOutputChannel: vi.fn(() => ({
     appendLine: vi.fn(),
     dispose: vi.fn(),
-    show: vi.fn(),
+    show: vi.fn()
   })),
   createStatusBarItem: vi.fn(() => ({
     command: '',
     dispose: vi.fn(),
     show: vi.fn(),
     text: '',
-    tooltip: '',
+    tooltip: ''
   })),
   registerWebviewViewProvider: vi.fn(),
   showErrorMessage: vi.fn(),
   showInformationMessage: vi.fn(),
-  showWarningMessage: vi.fn(),
+  showWarningMessage: vi.fn()
 }
 
 export const commands = {
-  registerCommand: vi.fn(),
+  registerCommand: vi.fn()
 }
 
 export const env = {
-  openExternal: vi.fn(),
+  openExternal: vi.fn()
 }
