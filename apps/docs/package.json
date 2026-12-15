@@ -29,9 +29,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "catalog:",
-    "@axe-core/playwright": "^4.13.0",
-    "@playwright/test": "^1.64.0",
-    "@santi020k/og": "1.2.0",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "@santi020k/og": "1.2.2",
     "typescript": "catalog:"
   },
   "packageManager": "pnpm@10.34.6",
