@@ -189,6 +189,37 @@ import '../styles/story.css'
     ])
   })
 
+  test('reads template assets and script imports without treating comments as references', async () => {
+    write('src/pages/index.ts', 'import "../components/Card.vue"')
+    write(
+      'src/components/Card.vue',
+      [
+        '<template><img src=/cover.png><!-- <img src="/hidden.png"> --></template>',
+        '<style>/* url(/draft.png) */ .icon { background: url(/icon.png) }</style>',
+        '<script setup lang="ts">',
+        '// import "./Old.astro"',
+        'const cards = import.meta.glob("./cards/*.astro")',
+        'const current = import(selected)',
+        '</SCRIPT >'
+      ].join('\n')
+    )
+    write('src/components/cards/Active.astro')
+    write('src/components/Old.astro')
+    write('public/cover.png')
+    write('public/hidden.png')
+    write('public/draft.png')
+    write('public/icon.png')
+
+    const report = await analyzeDeadCode(directory)
+
+    expect(report.dynamicFiles).toEqual(['src/components/Card.vue'])
+    expect(report.unused.map(file => file.filePath)).toEqual([
+      'public/draft.png',
+      'public/hidden.png',
+      'src/components/Old.astro'
+    ])
+  })
+
   test('reports skipped templates separately and ignores interpolated site links', async () => {
     write('src/pages/broken.astro', '<section title={{')
     write('src/pages/index.astro', `<a href={\`/blog/\${post.slug}\`}>Story</a>`)

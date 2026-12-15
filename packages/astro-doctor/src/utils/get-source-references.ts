@@ -1,4 +1,5 @@
 import { parseTemplate } from 'astro-eslint-parser'
+import { parseFragment } from 'parse5'
 import typescript from 'typescript'
 
 interface SourceReferences {
@@ -87,6 +88,16 @@ export const getSourceReferences = (filePath: string, content: string): SourceRe
     }
   }
 
+  const readText = (text: string) => {
+    for (const part of text.split(/\/\*[\s\S]*?\*\//u)) {
+      readUrls(part)
+
+      for (const match of part.matchAll(/["']([^"'\r\n]+)["']/gu)) {
+        if (match[1]) addPath(match[1])
+      }
+    }
+  }
+
   if (filePath.endsWith('.astro')) {
     const template = parseTemplate(content)
 
@@ -105,18 +116,26 @@ export const getSourceReferences = (filePath: string, content: string): SourceRe
     })
   } else if (/\.[cm]?[jt]sx?$/u.test(filePath)) {
     readScript(content)
+  } else if (/\.(?:html?|vue|svelte|mdx?)$/iu.test(filePath)) {
+    const pending = [...parseFragment(content).childNodes]
+
+    for (const node of pending) {
+      if ('value' in node) {
+        if (node.parentNode?.nodeName === 'script') readScript(node.value)
+        else readText(node.value)
+      }
+      if (!('tagName' in node)) continue
+
+      for (const attribute of node.attrs) {
+        addPath(attribute.value)
+        readText(attribute.value)
+      }
+
+      const children = 'content' in node ? node.content.childNodes : node.childNodes
+      for (const child of children) pending.push(child)
+    }
   } else {
-    const text = content.replaceAll(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//gu, '')
-
-    readUrls(text)
-
-    for (const match of text.matchAll(/["']([^"'\r\n]+)["']/gu)) {
-      if (match[1]) addPath(match[1])
-    }
-
-    for (const match of text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/giu)) {
-      if (match[1]) readScript(match[1])
-    }
+    readText(content)
   }
 
   return references

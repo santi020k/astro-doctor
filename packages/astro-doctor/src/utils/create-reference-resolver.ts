@@ -54,7 +54,10 @@ export const createReferenceResolver = ({ files, publicDirectory, base, compiler
       const wildcard = reference.slice(prefix.length, reference.length - (suffix?.length ?? 0))
 
       for (const target of targets) {
-        if (typeof target === 'string') guesses.push(posix.join(baseUrl ?? '.', target.replace('*', wildcard)))
+        if (typeof target !== 'string') continue
+
+        const resolvedTarget = target.replaceAll('*', () => wildcard)
+        guesses.push(posix.join(baseUrl ?? '.', resolvedTarget))
       }
     }
 
