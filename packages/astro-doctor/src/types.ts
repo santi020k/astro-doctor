@@ -1,6 +1,6 @@
 import type { RuleCategory } from '@santi020k/eslint-plugin-astro-doctor'
 
-import type { PresetName } from './presets.js'
+import type { PresetName, RuleSeverity } from './presets.js'
 
 export type Severity = 'error' | 'warning'
 
@@ -19,6 +19,7 @@ export interface Diagnostic {
   readonly ruleId: string
   readonly severity: Severity
   readonly message: string
+  readonly messageId?: string
   readonly filePath: string
   readonly line: number
   readonly column: number
@@ -55,6 +56,7 @@ export interface ScanResult {
   readonly baselineProgress?: BaselineProgress
   readonly diagnostics: readonly Diagnostic[]
   readonly fileCount: number
+  readonly astroFileCount?: number
   readonly errorCount: number
   readonly warningCount: number
 
@@ -67,16 +69,25 @@ export interface ScanResult {
   readonly timings?: ScanTimings
 }
 
+export interface ImageRuleOptions {
+  readonly allowDimensionedSvg?: boolean
+  readonly allowResponsive?: boolean
+  readonly optimizedPaths?: readonly string[]
+  readonly optimizedHelpers?: readonly { readonly from: string; readonly name: string }[]
+}
+
+export type RuleSetting = RuleSeverity | readonly [RuleSeverity, ImageRuleOptions]
+
 export interface RuleOverrideConfig {
   readonly files: readonly string[]
-  readonly rules: Record<string, 'error' | 'warn' | 'off'>
+  readonly rules: Readonly<Record<string, RuleSetting>>
 }
 
 export interface ScanOptions {
   readonly directory: string
   readonly files?: readonly string[]
   readonly ignore?: readonly string[]
-  readonly rules?: Record<string, 'error' | 'warn' | 'off'>
+  readonly rules?: RuleOverrideConfig['rules']
   readonly overrides?: readonly RuleOverrideConfig[]
 
   /** Filter results to only these categories. When empty/undefined all categories are shown. */
@@ -85,12 +96,13 @@ export interface ScanOptions {
   /** Apply safe ESLint fixes to scanned Astro files. */
   readonly fix?: boolean
   readonly fixDryRun?: boolean
-  /** Reject parse failures by default; the editor opts out to retain live diagnostics. */
+  /** Set to false to report parse errors alongside other diagnostics. */
   readonly failOnParseError?: boolean
   readonly fixPreviewRoot?: string
 
   /** When true, skip lint entirely and return a clean result. */
   readonly noLint?: boolean
+  readonly templateOnly?: boolean
 
   /** When true, ignore eslint-disable comments (audit mode). */
   readonly noRespectInlineDisables?: boolean
@@ -101,7 +113,6 @@ export interface ScanOptions {
 
 /** A single project's scan result within a multi-project run. */
 export interface ProjectScanResult extends ScanResult {
-
   /** Display name of the project (package name or path). */
   readonly name: string
 
@@ -121,6 +132,7 @@ export interface JsonReport {
   readonly directory: string
   readonly scope: 'full' | 'files' | 'changed'
   readonly fileCount: number
+  readonly astroFileCount?: number
   readonly errorCount: number
   readonly warningCount: number
   readonly score: number
@@ -137,6 +149,7 @@ export interface ProjectJsonEntry {
   readonly name: string
   readonly directory: string
   readonly fileCount: number
+  readonly astroFileCount?: number
   readonly errorCount: number
   readonly warningCount: number
   readonly score: number
@@ -148,9 +161,9 @@ export interface ProjectJsonEntry {
 /** Shape of doctor.config.ts / doctor.config.json */
 export interface AstroDoctorConfig {
   readonly preset?: PresetName
-  readonly rules?: Record<string, 'error' | 'warn' | 'off'>
+  readonly rules?: RuleOverrideConfig['rules']
 
-  /** Apply Astro template rule severities to matching file globs. */
+  /** Apply Astro template rule settings to matching file globs. */
   readonly overrides?: readonly RuleOverrideConfig[]
   readonly ignore?: readonly string[]
   readonly failOn?: 'error' | 'warning' | 'off'

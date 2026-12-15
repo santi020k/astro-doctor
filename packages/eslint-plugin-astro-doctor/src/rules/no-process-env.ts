@@ -17,7 +17,7 @@ export default createRule({
       useImportMetaEnv:
         'Use import.meta.env instead of process.env in Astro files. ' +
         'import.meta.env works in both server and client contexts and supports ' +
-        'Astro\'s PUBLIC_ variable visibility rules.'
+        "Astro's PUBLIC_ variable visibility rules."
     },
     schema: []
   },

@@ -1,6 +1,6 @@
-import { getPackageVersion } from './utils/get-package-version.js'
 import { TELEMETRY_REQUEST_TIMEOUT_MS } from './constants.js'
 import type { ScanResult } from './types.js'
+import { getPackageVersion } from './utils/get-package-version.js'
 
 /**
  * Anonymous telemetry for Astro Doctor.
@@ -37,13 +37,14 @@ const noop = (): void => {
   // intentionally swallows errors from fire-and-forget calls
 }
 
-const isCI = (): boolean => Boolean(
-  process.env.CI ||
-  process.env.GITHUB_ACTIONS ||
-  process.env.GITLAB_CI ||
-  process.env.CIRCLECI ||
-  process.env.BUILDKITE
-)
+const isCI = (): boolean =>
+  Boolean(
+    process.env.CI ||
+      process.env.GITHUB_ACTIONS ||
+      process.env.GITLAB_CI ||
+      process.env.CIRCLECI ||
+      process.env.BUILDKITE
+  )
 
 const buildRuleHits = (result: ScanResult): Record<string, number> => {
   const counts: Record<string, number> = {}

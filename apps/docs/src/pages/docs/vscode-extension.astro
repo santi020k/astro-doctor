@@ -1,8 +1,8 @@
 ---
+import Callout from '@santi020k/lumen-astro/components/Callout'
+import Table from '@santi020k/lumen-astro/components/Table'
 import CodeBlock from '@/components/code-block.astro'
 import Docs from '@/layouts/Docs.astro'
-
-import { Callout, Table } from '@santi020k/lumen-astro'
 ---
 
 <Docs
@@ -50,13 +50,15 @@ import { Callout, Table } from '@santi020k/lumen-astro'
   />
 
   <p>
-    Then run <strong>Extensions: Install from VSIX...</strong> in VS Code and select
+    Then run <strong>Extensions: Install from VSIX...</strong> in VS Code and select{' '}
     <code>packages/vscode-astro-doctor/astro-doctor.vsix</code>.
   </p>
 
   <Callout>
-    <strong>Tip:</strong> The extension activates when you open an Astro file. If you only have
-    TypeScript, JavaScript, or Markdown files open, VS Code may not start it yet.
+    <p>
+      <strong>Tip:</strong> The extension activates when you open an Astro file. If you only have
+      TypeScript, JavaScript, or Markdown files open, VS Code may not start it yet.
+    </p>
   </Callout>
 
   <h2>Features</h2>
@@ -65,13 +67,19 @@ import { Callout, Table } from '@santi020k/lumen-astro'
     <li><strong>Inline diagnostics</strong> for Astro Doctor rules in <code>.astro</code> files</li>
     <li><strong>Hover cards</strong> with rule names, categories, descriptions, and documentation links</li>
     <li><strong>Quick fixes</strong> for supported actions from the editor lightbulb menu</li>
-    <li><strong>Status bar updates</strong> with the current health state and score</li>
-    <li><strong>Health Report sidebar</strong> with score, grade, file count, issue count, and category breakdown</li>
+    <li><strong>Status bar</strong> with a score that opens the Health Report when selected</li>
+    <li><strong>Health Report</strong> with a grade, file and issue counts, and collapsible category scores</li>
   </ul>
+
+  <p>
+    Select one of the top five issues to jump to its line and column. Use the refresh icon in
+    the report header to scan the workspace again. The previous results stay visible during the
+    scan. The header menu also includes <strong>Show Output</strong> and <strong>Restart Server</strong>.
+  </p>
 
   <h2>Commands</h2>
 
-  <Table aria-label="VS Code extension commands" role="region" tabindex="0">
+  <Table aria-label="VS Code extension commands" scrollCue>
     <table>
       <thead>
         <tr>
@@ -110,7 +118,7 @@ import { Callout, Table } from '@santi020k/lumen-astro'
 
   <h2>Settings</h2>
 
-  <Table aria-label="VS Code extension settings" role="region" tabindex="0">
+  <Table aria-label="VS Code extension settings" scrollCue>
     <table>
       <thead>
         <tr>
@@ -136,6 +144,11 @@ import { Callout, Table } from '@santi020k/lumen-astro'
           <td>Optional path to a custom <code>astro-doctor</code> executable.</td>
         </tr>
         <tr>
+          <td><code>astroDoctor.nodePath</code></td>
+          <td><code>""</code></td>
+          <td>Path to the Node.js executable for the bundled server. Leave empty to use Node.js from your shell.</td>
+        </tr>
+        <tr>
           <td><code>astroDoctor.trace.server</code></td>
           <td><code>"off"</code></td>
           <td>Trace language server communication. Use <code>"messages"</code> or <code>"verbose"</code> when debugging.</td>
@@ -147,31 +160,31 @@ import { Callout, Table } from '@santi020k/lumen-astro'
   <h2>Language server resolution</h2>
 
   <p>
-    The extension requires VS Code 1.125 or newer and a supported Node.js release available as
+    The extension requires VS Code 1.125 or newer and a supported Node.js release available as{' '}
     <code>node</code>: <code>^22.22.3 || ^24.16.0 || &gt;=26.3.0</code>.
   </p>
 
   <p>
-    The extension starts the Astro Doctor language server over stdio. An explicit
+    The extension starts the Astro Doctor language server over stdio. An explicit{' '}
     <code>astroDoctor.serverPath</code> always wins. In local extension development, it prefers the
-    built CLI server from the monorepo, then the workspace install at
+    built CLI server from the monorepo, then the workspace install at{' '}
     <code>node_modules/.bin/astro-doctor</code>. In packaged builds, it prefers the bundled language
     server and falls back to the workspace install if the bundled server is unavailable. The
-    bundled server runs with the supported <code>node</code> executable available in the user's
-    environment rather than VS Code's embedded Node.js runtime.
+    bundled server uses <code>astroDoctor.nodePath</code> if set, then looks for <code>node</code>{' '}
+    in your shell environment.
   </p>
 
   <p>
-    If VS Code reports that the language server cannot be found, install
-    <code>@santi020k/astro-doctor</code> in the workspace or set <code>astroDoctor.serverPath</code>
+    If VS Code reports that the language server cannot be found, install{' '}
+    <code>@santi020k/astro-doctor</code> in the workspace or set <code>astroDoctor.serverPath</code>{' '}
     to a known executable.
   </p>
 
   <h2>Configuration</h2>
 
   <p>
-    Editor diagnostics use the same rule configuration as the CLI. Put your overrides, ignore
-    patterns, and thresholds in <code>doctor.config.*</code> at the workspace root. See
+    Set rule severities, file overrides and workspace scan exclusions in <code>doctor.config.*</code>.
+    The <code>threshold</code> and <code>failOn</code> options control CLI exit codes. See{' '}
     <a href="/docs/configuration">Configuration</a> for the full schema.
   </p>
 
@@ -186,7 +199,7 @@ import { Callout, Table } from '@santi020k/lumen-astro'
 
   <p>
     For Neovim, Zed, Helix, and other LSP-capable editors, connect directly to the language server
-    with <code>astro-doctor experimental-lsp --stdio</code>. See
+    with <code>astro-doctor experimental-lsp --stdio</code>. See{' '}
     <a href="/docs/editor-integration">Editor Integration</a> for examples.
   </p>
 </Docs>

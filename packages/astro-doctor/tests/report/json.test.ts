@@ -21,9 +21,7 @@ const CLEAN_RESULT: ScanResult = {
 }
 
 const getExpectedPackageVersion = (): string => {
-  const packageMetadata: unknown = JSON.parse(
-    readFileSync(new URL('../../package.json', import.meta.url), 'utf8')
-  )
+  const packageMetadata: unknown = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'))
 
   if (
     typeof packageMetadata !== 'object' ||

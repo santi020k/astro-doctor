@@ -1,12 +1,8 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import type * as vscode from 'vscode'
 
-import {
-  AstroDoctorSidebarProvider,
-  buildSidebarHtml,
-  type HealthScoreData,
-  type TopIssueData,
-} from '../src/sidebar-provider'
+import { buildSidebarHtml } from '../src/sidebar-html'
+import { AstroDoctorSidebarProvider, type HealthScoreData, type TopIssueData } from '../src/sidebar-provider'
 
 const makeHealthData = (overrides: Partial<HealthScoreData> = {}): HealthScoreData => ({
   errorCount: 0,
@@ -16,11 +12,11 @@ const makeHealthData = (overrides: Partial<HealthScoreData> = {}): HealthScoreDa
     accessibility: 90,
     'best-practices': 85,
     performance: 100,
-    security: 100,
+    security: 100
   },
   scoreLabel: 'A',
   warningCount: 1,
-  ...overrides,
+  ...overrides
 })
 
 const makeTopIssues = (): TopIssueData[] => [
@@ -31,20 +27,20 @@ const makeTopIssues = (): TopIssueData[] => [
     line: 10,
     message: 'Use client:idle instead of client:load',
     ruleId: 'no-client-load-overuse',
-    severity: 'warning',
-  },
+    severity: 'warning'
+  }
 ]
 
 const makeWebviewView = () => {
-  const postMessage = vi.fn<[unknown], Promise<boolean>>().mockResolvedValue(true)
+  const postMessage = vi.fn<(message: unknown) => Promise<boolean>>().mockResolvedValue(true)
   const onDidReceiveMessage = vi.fn()
   return {
     webview: {
       html: '',
       onDidReceiveMessage,
       options: {} as vscode.WebviewOptions,
-      postMessage,
-    },
+      postMessage
+    }
   } as unknown as vscode.WebviewView
 }
 
@@ -74,21 +70,22 @@ describe('buildSidebarHtml', () => {
     expect(html).toContain('<html lang="en">')
   })
 
-  test('uses the nonce for both style and script tags', () => {
+  test('uses the nonce for styles and scripts and avoids blocked inline style attributes', () => {
     const nonce = 'uniquenonce'
     const html = buildSidebarHtml(nonce)
     const occurrences = html.split(nonce).length - 1
 
     expect(occurrences).toBeGreaterThanOrEqual(4)
+    expect(html).not.toMatch(/\sstyle\s*=/i)
   })
 
-  test('escapes diagnostic and error content before rendering it', () => {
+  test('keeps untrusted diagnostic and error content out of HTML', () => {
     const html = buildSidebarHtml('safe')
 
-    expect(html).toContain('function escapeHtml(value)')
-    expect(html).toContain('${escapeHtml(issue.message)}')
-    expect(html).toContain('${escapeHtml(basename(issue.filePath))}')
-    expect(html).toContain('${escapeHtml(data.message)}')
+    expect(html).not.toContain('innerHTML')
+    expect(html).toContain('.textContent = issue.message')
+    expect(html).toContain('.textContent = filename')
+    expect(html).toContain('.textContent = description')
   })
 })
 
@@ -98,10 +95,19 @@ describe('AstroDoctorSidebarProvider', () => {
   })
 
   describe('before resolveWebviewView is called', () => {
-    test('setError is a no-op', async () => {
+    test('retains errors until the view is ready', async () => {
       const provider = new AstroDoctorSidebarProvider()
 
-      await expect(provider.setError('something failed')).resolves.not.toThrow()
+      await provider.setError('something failed')
+
+      const view = makeWebviewView()
+      provider.resolveWebviewView(view)
+      const handler = vi.mocked(view.webview.onDidReceiveMessage).mock.calls[0]?.[0]
+
+      await handler?.({ type: 'ready' })
+      expect(vi.mocked(view.webview, true).postMessage.mock.calls).toEqual([
+        [{ message: 'something failed', type: 'error' }]
+      ])
     })
 
     test('setLoading is a no-op', async () => {
@@ -133,11 +139,7 @@ describe('AstroDoctorSidebarProvider', () => {
       postMessage = webviewAsMock.postMessage
       onDidReceiveMessage = webviewAsMock.onDidReceiveMessage
 
-      provider.resolveWebviewView(
-        webviewView,
-        {} as vscode.WebviewViewResolveContext,
-        {} as vscode.CancellationToken,
-      )
+      provider.resolveWebviewView(webviewView)
     })
 
     test('sets html on the webview', () => {
@@ -157,7 +159,7 @@ describe('AstroDoctorSidebarProvider', () => {
 
       expect(postMessage).toHaveBeenCalledWith({
         message: 'Server crashed',
-        type: 'error',
+        type: 'error'
       })
     })
 
@@ -175,7 +177,7 @@ describe('AstroDoctorSidebarProvider', () => {
       expect(postMessage).toHaveBeenCalledWith({
         data,
         topIssues: [],
-        type: 'update',
+        type: 'update'
       })
     })
 
@@ -191,7 +193,7 @@ describe('AstroDoctorSidebarProvider', () => {
       expect(postMessage).toHaveBeenCalledWith({
         data,
         topIssues: issues,
-        type: 'update',
+        type: 'update'
       })
     })
 
@@ -216,43 +218,35 @@ describe('AstroDoctorSidebarProvider', () => {
       const secondPostMessage = secondWebviewAsMock.postMessage
       const secondOnDidReceiveMessage = secondWebviewAsMock.onDidReceiveMessage
 
-      provider.resolveWebviewView(
-        secondView,
-        {} as vscode.WebviewViewResolveContext,
-        {} as vscode.CancellationToken,
-      )
+      provider.resolveWebviewView(secondView)
 
       // Trigger the ready message from the webview
       const handler = secondOnDidReceiveMessage.mock.calls[0]?.[0] as (message: { type: string }) => void
       handler({ type: 'ready' })
 
-      expect(secondPostMessage).toHaveBeenCalledWith(
-        expect.objectContaining({ data, type: 'update' }),
-      )
+      expect(secondPostMessage).toHaveBeenCalledWith(expect.objectContaining({ data, type: 'update' }))
     })
   })
 
   describe('onOpenFile callback', () => {
-    test('registers the callback and invokes it via the message handler', () => {
+    test('opens only reported locations, including the column', async () => {
       const provider = new AstroDoctorSidebarProvider()
       const webviewView = makeWebviewView()
       const onOpenFile = vi.fn()
 
       provider.onOpenFile(onOpenFile)
 
-      provider.resolveWebviewView(
-        webviewView,
-        {} as vscode.WebviewViewResolveContext,
-        {} as vscode.CancellationToken,
-      )
+      provider.resolveWebviewView(webviewView)
 
-      const messageHandler = vi.mocked(webviewView.webview.onDidReceiveMessage).mock.calls[0]?.[0] as
-        | ((msg: unknown) => void)
-        | undefined
+      const messageHandler = vi.mocked(webviewView.webview.onDidReceiveMessage).mock.calls[0]?.[0]
+      await provider.updateTopIssues(makeTopIssues())
 
-      messageHandler?.({ filePath: '/src/page.astro', line: 5, type: 'openFile' })
+      await messageHandler?.({ filePath: '/src/page.astro', line: 5, type: 'openFile' })
+      await messageHandler?.({ index: 1, type: 'openFile' })
+      expect(onOpenFile).not.toHaveBeenCalled()
 
-      expect(onOpenFile).toHaveBeenCalledWith({ filePath: '/src/page.astro', line: 5 })
+      await messageHandler?.({ index: 0, type: 'openFile' })
+      expect(onOpenFile).toHaveBeenCalledWith({ filePath: '/src/pages/index.astro', line: 10, column: 1 })
     })
 
     test('ignores messages that are not openFile type', () => {
@@ -262,11 +256,7 @@ describe('AstroDoctorSidebarProvider', () => {
 
       provider.onOpenFile(onOpenFile)
 
-      provider.resolveWebviewView(
-        webviewView,
-        {} as vscode.WebviewViewResolveContext,
-        {} as vscode.CancellationToken,
-      )
+      provider.resolveWebviewView(webviewView)
 
       const messageHandler = vi.mocked(webviewView.webview.onDidReceiveMessage).mock.calls[0]?.[0] as
         | ((msg: unknown) => void)
@@ -284,11 +274,7 @@ describe('AstroDoctorSidebarProvider nonce generation', () => {
     const provider = new AstroDoctorSidebarProvider()
     const webviewView = makeWebviewView()
 
-    provider.resolveWebviewView(
-      webviewView,
-      {} as vscode.WebviewViewResolveContext,
-      {} as vscode.CancellationToken,
-    )
+    provider.resolveWebviewView(webviewView)
 
     const html = (webviewView.webview as { html: string }).html
     const nonceMatch = /nonce="([A-Za-z0-9]+)"/.exec(html)
@@ -304,16 +290,8 @@ describe('AstroDoctorSidebarProvider nonce generation', () => {
     const viewA = makeWebviewView()
     const viewB = makeWebviewView()
 
-    providerA.resolveWebviewView(
-      viewA,
-      {} as vscode.WebviewViewResolveContext,
-      {} as vscode.CancellationToken,
-    )
-    providerB.resolveWebviewView(
-      viewB,
-      {} as vscode.WebviewViewResolveContext,
-      {} as vscode.CancellationToken,
-    )
+    providerA.resolveWebviewView(viewA)
+    providerB.resolveWebviewView(viewB)
 
     const nonceA = /nonce="([A-Za-z0-9]+)"/.exec((viewA.webview as { html: string }).html)?.[1]
     const nonceB = /nonce="([A-Za-z0-9]+)"/.exec((viewB.webview as { html: string }).html)?.[1]

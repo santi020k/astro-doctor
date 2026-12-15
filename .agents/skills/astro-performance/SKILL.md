@@ -42,7 +42,7 @@ When using `<Image>` from `astro:assets`:
 2. **Remote images** — add the domain to `image.domains` in `astro.config.*`
 3. **Width/height** — always provide for remote images to prevent layout shift
 4. **Format** — Astro outputs WebP by default; use `format="avif"` for even better compression on modern browsers
-5. **Loading strategy** — `loading="lazy"` for below-fold, `loading="eager"` + `fetchpriority="high"` for the LCP image
+5. **Loading strategy** — use [`priority`](https://docs.astro.build/en/reference/modules/astro-assets/#priority) for the LCP image. For images below the fold, keep `loading="lazy"` and omit `priority` and `fetchpriority="high"` to avoid `no-conflicting-image-priority`.
 
 ```astro
 ---
@@ -54,8 +54,7 @@ import heroImage from '../assets/hero.jpg'
 <Image
   src={heroImage}
   alt="Product hero"
-  loading="eager"
-  fetchpriority="high"
+  priority
 />
 
 <!-- ✅ Below-fold image — lazy -->
@@ -70,7 +69,7 @@ import heroImage from '../assets/hero.jpg'
 
 ## External Scripts — Defer or Async
 
-A `<script src="...">` without `defer`, `async`, or `type="module"` blocks HTML parsing and delays FCP. The browser stops parsing until the script is downloaded and executed.
+Astro bundles local relative scripts with only a `src` attribute as modules. An external classic script can block HTML parsing. Before adding `defer`, check for inline scripts that immediately rely on the library. Move dependent code into the same deferred bundle or wait for the library to load.
 
 ```astro
 <!-- ❌ Blocks HTML parsing on every page load -->

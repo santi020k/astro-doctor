@@ -10,8 +10,8 @@
 <h1 align="center">VS Code extension</h1>
 
 <p align="center">
-  <a href="https://github.com/santi020k/astro-doctor/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-13967e?style=flat-square" alt="License: MIT"></a>
-  <a href="https://github.com/santi020k/astro-doctor/blob/main/packages/vscode-astro-doctor/package.json"><img src="https://img.shields.io/badge/editor-VS_Code-a55117?style=flat-square" alt="Editor: VS Code"></a>
+  <a href="https://github.com/santi020k/astro-doctor/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-1b1826?style=flat-square" alt="License: MIT"></a>
+  <a href="https://github.com/santi020k/astro-doctor/blob/main/packages/vscode-astro-doctor/package.json"><img src="https://img.shields.io/badge/editor-VS_Code-067354?style=flat-square" alt="Editor: VS Code"></a>
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@ Astro Doctor diagnostics, hovers, and quick fixes right in your editor.
 
 - **Live Diagnostics:** Real-time linting and health checks for your Astro files using Astro Doctor rules.
 - **Quick Fixes:** Apply safe rule fixes where supported and offer suppression actions for the rest.
-- **Health Sidebar:** Provides a visual health report with a score ring and category breakdown of issues (Performance, Accessibility, Security, etc.) inside the VS Code Sidebar.
+- **Health Report** — Select the status bar score to open the sidebar. Review category scores, jump to an issue’s line and column, or refresh the workspace scan from the header.
 - **Hover Info:** Get detailed explanations and rule documentation when hovering over reported issues.
 
 ![Astro Doctor VS Code Extension](https://raw.githubusercontent.com/santi020k/astro-doctor/main/packages/vscode-astro-doctor/resources/vscode-extension-screenshot.png)

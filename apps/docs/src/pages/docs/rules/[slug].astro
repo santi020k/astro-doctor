@@ -6,13 +6,17 @@ import Docs from '@/layouts/Docs.astro'
 
 import '../docs-pages.css'
 
-import { Badge, Icon, Link } from '@santi020k/lumen-astro'
+import Badge from '@santi020k/lumen-astro/components/Badge'
+import CopyButton from '@santi020k/lumen-astro/components/CopyButton'
+import Icon from '@santi020k/lumen-astro/components/Icon'
+import Link from '@santi020k/lumen-astro/components/Link'
 
 import { ALL_RULES, CATEGORY_LABELS, PROJECT_AUDITS, RULE_BY_SLUG, RULES } from '@/data/rules'
 
-export const getStaticPaths = (() => ALL_RULES.map(ruleDefinition => ({
-  params: { slug: ruleDefinition.slug }
-}))) satisfies GetStaticPaths
+export const getStaticPaths = (() =>
+  ALL_RULES.map(ruleDefinition => ({
+    params: { slug: ruleDefinition.slug }
+  }))) satisfies GetStaticPaths
 
 const { slug } = Astro.params
 
@@ -28,10 +32,11 @@ if (!rule) {
 
 const isEslintRule = RULES.some(candidateRule => candidateRule.slug === rule.slug)
 const projectAuditRule = PROJECT_AUDITS.find(candidateRule => candidateRule.slug === rule.slug)
+const disabledByDefault = projectAuditRule !== undefined && projectAuditRule.preset !== 'recommended'
 
-const relatedRules = ALL_RULES.filter(candidateRule => (
-  candidateRule.category === rule.category && candidateRule.slug !== rule.slug
-))
+const relatedRules = ALL_RULES.filter(
+  candidateRule => candidateRule.category === rule.category && candidateRule.slug !== rule.slug
+)
 ---
 
 <Docs
@@ -40,23 +45,37 @@ const relatedRules = ALL_RULES.filter(candidateRule => (
   editPath="apps/docs/src/pages/docs/rules/[slug].astro"
 >
   <header class="docs-page-header">
-    <h1>{rule.name}</h1>
+    <h1 class="docs-rule-name">{rule.name}</h1>
     <p class="docs-page-lead">{rule.description}</p>
     <div class="docs-rule-meta" role="group" aria-label="Rule details">
-      <Badge variant="outline">{CATEGORY_LABELS[rule.category]}</Badge>
-      <Badge variant={rule.severity === 'error' ? 'destructive' : 'warning'}>
-        {rule.severity === 'warn' ? 'warning' : 'error'} by default
-      </Badge>
+      <Link href={`/docs/rules#${isEslintRule ? rule.category : 'project-audits'}`}>
+        {CATEGORY_LABELS[rule.category]}
+      </Link>
+      {disabledByDefault ?
+        <Badge variant="outline">Off by default</Badge> :
+        (
+          <Badge dot variant={rule.severity === 'error' ? 'destructive' : 'warning'}>
+            {rule.severity === 'warn' ? 'warning' : 'error'} by default
+          </Badge>
+        )}
       <Badge variant="secondary">{isEslintRule ? 'ESLint rule' : 'Project audit'}</Badge>
       {projectAuditRule && <Badge variant="outline">{projectAuditRule.preset} audit</Badge>}
     </div>
-    <p class="docs-rule-id"><code>{rule.id}</code></p>
+    <div class="docs-rule-id">
+      <code>{rule.id}</code>
+      <CopyButton label="Copy rule ID" value={rule.id} variant="ghost" size="icon">
+        <Icon name="copy" decorative />
+        <Icon slot="copied" name="check" decorative />
+        <Icon slot="error" name="x" decorative />
+      </CopyButton>
+    </div>
   </header>
 
   <h2>Why it matters</h2>
   <p>{rule.why}</p>
+  {rule.reference && <p><Link href={rule.reference.href} newTab>{rule.reference.label}</Link></p>}
 
-  <h2>See the difference</h2>
+  <h2>Examples</h2>
 
   <section class="docs-rule-example" data-result="incorrect" aria-labelledby="incorrect-example">
     <h3 class="docs-example-heading" id="incorrect-example">
@@ -87,7 +106,13 @@ const relatedRules = ALL_RULES.filter(candidateRule => (
   {!isEslintRule ?
     (
       <>
-        <p>Project audits are configured in <code>doctor.config.ts</code>:</p>
+        {projectAuditRule?.preset === 'strict' && (
+          <p>The <code>strict</code> and <code>all</code> presets report this audit as an error.</p>
+        )}
+        {projectAuditRule?.preset === 'opt-in' && (
+          <p>Enable this audit explicitly in any preset.</p>
+        )}
+        <p>Set the severity of a project audit in <code>doctor.config.ts</code>.</p>
         <CodeBlock
           code={`export default {
   rules: {
@@ -101,13 +126,14 @@ const relatedRules = ALL_RULES.filter(candidateRule => (
     ) :
     (
       <>
-        <p>Override the default severity in your ESLint config:</p>
+        <p>Override the default severity in your ESLint config.</p>
         <CodeBlock
           code={`import astroDoctorPlugin from '@santi020k/eslint-plugin-astro-doctor'
 
 export default [
   astroDoctorPlugin.configs.recommended,
   {
+    files: ['**/*.astro'],
     rules: {
       '${rule.id}': 'error',
     },
@@ -116,7 +142,7 @@ export default [
           label="eslint.config.js"
           language="javascript"
         />
-        <p>Or set the severity for CLI scans in <code>doctor.config.ts</code>:</p>
+        <p>For CLI scans, you can also set the severity in <code>doctor.config.ts</code>.</p>
         <CodeBlock
           code={`export default {
   rules: {
@@ -145,7 +171,7 @@ export default [
                 <strong>{relatedRule.name}</strong>
                 <span>{relatedRule.description}</span>
               </span>
-              <Icon name="arrow-up-right" decorative />
+              <Icon name="arrow-right" decorative />
             </Link>
           </li>
         ))}

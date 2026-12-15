@@ -1,9 +1,9 @@
 ---
+import Callout from '@santi020k/lumen-astro/components/Callout'
+import Table from '@santi020k/lumen-astro/components/Table'
 import CodeBlock from '@/components/code-block.astro'
 import PackageManagerTabs from '@/components/PackageManagerTabs.astro'
 import Docs from '@/layouts/Docs.astro'
-
-import { Callout, Table } from '@santi020k/lumen-astro'
 ---
 
 <Docs
@@ -17,9 +17,11 @@ import { Callout, Table } from '@santi020k/lumen-astro'
       Start with a single scan, then add Astro Doctor to your project, editor, or CI workflow.
     </p>
   </header>
+  <p>Already using v1? Follow the <a href="#upgrade-v2">v2 upgrade checklist</a>.</p>
+
   <h2>CLI only (no config required)</h2>
 
-  <p>Run astro-doctor without installing it at all:</p>
+  <p>Run Astro Doctor without installing it at all:</p>
 
   <PackageManagerTabs
     pnpm="pnpm dlx @santi020k/astro-doctor@latest"
@@ -41,10 +43,46 @@ import { Callout, Table } from '@santi020k/lumen-astro'
     bun="bun add -D @santi020k/astro-doctor"
   />
 
+  <h2 id="upgrade-v2">Upgrade from v1 to v2</h2>
+
+  <ol>
+    <li>
+      Update the packages you use. Run <code>pnpm add -D @santi020k/astro-doctor@2</code>{' '}
+      for the CLI. If you use ESLint directly, update{' '}
+      <code>@santi020k/eslint-plugin-astro-doctor</code> to v2 as well.
+    </li>
+    <li>
+      Change <code>santi020k/astro-doctor@v1</code> to <code>santi020k/astro-doctor@v2</code>{' '}
+      in <a href="/docs/github-action">GitHub Actions</a>. Keep <code>fetch-depth: 0</code>{' '}
+      for pull request comparisons.
+    </li>
+    <li>
+      Run <code>pnpm exec astro-doctor</code> from the project root. Fix unknown{' '}
+      <code>astro-doctor/</code> and <code>astro/</code> rule IDs, including disabled rules and
+      file overrides. Use <code>pnpm exec astro-doctor rules</code> to find valid names.
+    </li>
+    <li>
+      Review scripts that print JSON to standard output. The CLI now applies severity and score
+      limits there too. To collect findings without failing on either limit, run{' '}
+      <code>pnpm exec astro-doctor --json --fail-on off --threshold 0</code>.
+      Configuration and execution errors still fail.
+    </li>
+    <li>
+      Keep existing v1 baselines or migrate them with <code>pnpm exec astro-doctor baseline prune</code>{' '}
+      using the original preset and configuration. Review the diff. Use <code>baseline update</code>{' '}
+      only when you want to accept all current findings.
+    </li>
+  </ol>
+
+  <p>
+    See the <a href="/docs/changelog">changelog</a> for new checks and{' '}
+    <a href="/docs/cli">CLI reference</a> for project, repository and build scans.
+  </p>
+
   <h2>VS Code extension</h2>
 
   <p>
-    For the best experience in VS Code or Cursor, install the official Astro Doctor extension from the
+    For the best experience in VS Code or Cursor, install the official Astro Doctor extension from the{' '}
     <a href="https://marketplace.visualstudio.com/items?itemName=santi020k.vscode-astro-doctor" target="_blank" rel="noopener noreferrer">Marketplace</a>:
   </p>
 
@@ -57,15 +95,15 @@ import { Callout, Table } from '@santi020k/lumen-astro'
   />
 
   <p>
-    This provides live diagnostics, hovers, quick fixes, and a visual health score sidebar. See
+    This provides live diagnostics, hovers, quick fixes, and a visual health score sidebar. See{' '}
     <a href="/docs/vscode-extension">VS Code Extension</a> for full features.
   </p>
 
   <h2>ESLint plugin</h2>
 
   <p>
-    For live in-editor diagnostics (VS Code, Neovim, WebStorm, etc.), install the ESLint plugin
-    and add it to your flat config:
+    If you use ESLint 10, add the plugin as a development dependency and include its
+    recommended preset in your flat config.
   </p>
 
   <PackageManagerTabs
@@ -91,8 +129,9 @@ export default [
   />
 
   <p>
-    The <code>recommended</code> config includes <code>astro-eslint-parser</code> as the parser for
-    <code>*.astro</code> files and enables all rules at their default severities.
+    The <code>recommended</code> config includes <code>astro-eslint-parser</code> as the parser for{' '}
+    <code>*.astro</code> files and combines Astro Doctor’s template checks with the recommended
+    rules from <code>eslint-plugin-astro</code>. Run the CLI for project audits and scoring.
   </p>
 
   <h2>Agent skills</h2>
@@ -105,50 +144,53 @@ export default [
   <CodeBlock code="astro-doctor install" language="bash" />
 
   <p>
-    This writes <code>skills/astro-doctor.md</code> in your project root. Add
-    <code>--agent-hooks</code> for optional Claude Code and Cursor copies. See
+    This writes <code>skills/astro-doctor.md</code> in your project root. Add{' '}
+    <code>--agent-hooks</code> for optional Claude Code and Cursor copies. See{' '}
     <a href="/docs/agent-skills">Agent skills</a> for destinations and setup options.
   </p>
 
   <Callout>
-    <strong>Tip:</strong> Commit <code>skills/astro-doctor.md</code> to your repository so all
-    contributors and their AI tools benefit from the same context.
+    <p>
+      <strong>Tip:</strong> Commit <code>skills/astro-doctor.md</code> to your repository so all
+      contributors and their AI tools benefit from the same context.
+    </p>
   </Callout>
 
   <h2>GitHub Action</h2>
 
   <p>
     See <a href="/docs/github-action">GitHub Action</a> for full setup instructions. No extra
-    installation is required — the action runs astro-doctor internally.
+    installation is required — the action runs Astro Doctor internally.
   </p>
 
   <h2>Works alongside eslint-plugin-astro</h2>
 
   <p>
-    astro-doctor is designed to complement
-    <a href="https://ota-meshi.github.io/eslint-plugin-astro/" target="_blank" rel="noopener noreferrer">eslint-plugin-astro</a>
-    (the official community plugin), not replace it. The two cover different ground:
+    Astro Doctor includes checks from{' '}
+    <a href="https://ota-meshi.github.io/eslint-plugin-astro/" target="_blank" rel="noopener noreferrer">eslint-plugin-astro</a>{' '}
+    and adds checks for performance, accessibility and project configuration. The comparison
+    below covers the combined CLI and plugin.
   </p>
 
-  <Table aria-label="ESLint plugin coverage comparison" role="region" tabindex="0">
+  <Table aria-label="ESLint plugin coverage comparison" scrollCue>
     <table>
       <thead>
         <tr>
           <th>Coverage area</th>
           <th>eslint-plugin-astro</th>
-          <th>astro-doctor</th>
+          <th>Astro Doctor</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td>Syntax correctness</td>
           <td>Included</td>
-          <td>—</td>
+          <td>Included through the recommended preset</td>
         </tr>
         <tr>
-          <td>Astro Doctor accessibility rules</td>
-          <td>Included</td>
-          <td>Focused subset</td>
+          <td>Accessibility</td>
+          <td>Optional JSX accessibility rules</td>
+          <td>Built-in alt text and page language checks, with optional rules in the all preset</td>
         </tr>
         <tr>
           <td>Performance (client directives, images, scripts)</td>
@@ -180,8 +222,8 @@ export default [
   </Table>
 
   <p>
-    If you already use <code>eslint-plugin-astro</code> (e.g. via
-    <a href="https://github.com/santi020k/eslint-config-basic" target="_blank" rel="noopener noreferrer">eslint-config-basic</a>),
-    add astro-doctor on top for performance scanning, health scoring, and AI context.
+    If you already use <code>eslint-plugin-astro</code> (e.g. via{' '}
+    <a href="https://pawl.santi020k.com" target="_blank" rel="noopener noreferrer">Pawl</a>'s <code>astro</code> pack),
+    add Astro Doctor on top for performance scanning, health scoring, and AI context.
   </p>
 </Docs>

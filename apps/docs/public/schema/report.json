@@ -47,6 +47,10 @@
       "type": "integer",
       "minimum": 0
     },
+    "astroFileCount": {
+      "type": "integer",
+      "minimum": 0
+    },
     "errorCount": {
       "type": "integer",
       "minimum": 0
@@ -75,10 +79,7 @@
     "baselineProgress": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "newCount",
-        "existingCount"
-      ],
+      "required": ["newCount", "existingCount"],
       "properties": {
         "newCount": {
           "type": "integer",
@@ -97,11 +98,7 @@
     "fixPreview": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "changes",
-        "fixedCount",
-        "remainingCount"
-      ],
+      "required": ["changes", "fixedCount", "remainingCount"],
       "properties": {
         "fixedCount": {
           "type": "integer",
@@ -116,10 +113,7 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "filePath",
-              "diff"
-            ],
+            "required": ["filePath", "diff"],
             "properties": {
               "filePath": {
                 "type": "string"
@@ -159,6 +153,7 @@
         "ruleId": { "type": "string" },
         "severity": { "enum": ["error", "warning"] },
         "message": { "type": "string" },
+        "messageId": { "type": "string" },
         "filePath": { "type": "string" },
         "line": { "type": "integer", "minimum": 1 },
         "column": { "type": "integer", "minimum": 1 },
@@ -185,6 +180,7 @@
         "name": { "type": "string" },
         "directory": { "type": "string" },
         "fileCount": { "type": "integer", "minimum": 0 },
+        "astroFileCount": { "type": "integer", "minimum": 0 },
         "errorCount": { "type": "integer", "minimum": 0 },
         "warningCount": { "type": "integer", "minimum": 0 },
         "score": { "type": "integer", "minimum": 0, "maximum": 100 },

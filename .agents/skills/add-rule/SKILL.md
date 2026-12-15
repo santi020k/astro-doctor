@@ -1,6 +1,6 @@
 # Add a New Rule to Astro Doctor
 
-Follow this workflow exactly when adding a new lint rule to `@santi020k/eslint-plugin-astro-doctor`.
+Search the existing rules for overlapping checks before adding a new lint rule to `@santi020k/eslint-plugin-astro-doctor`.
 
 ## Step 1 — Write the test first (TDD)
 
@@ -45,50 +45,42 @@ Run `pnpm --filter @santi020k/eslint-plugin-astro-doctor run test` — it should
 Create `packages/eslint-plugin-astro-doctor/src/rules/<rule-name>.ts`:
 
 ```ts
+import { forEachAstroElement, reportAstroNode } from '../utils/astro-ast.js'
 import { createRule, isAstroFile } from '../utils/rule.js'
 
 export default createRule({
-  name: '<rule-name>',
   meta: {
-    type: 'suggestion',          // 'problem' | 'suggestion' | 'layout'
+    type: 'suggestion',
     docs: {
       description: 'One-line description of the rule.',
-      category: 'best-practices', // 'performance' | 'accessibility' | 'security' | 'best-practices'
-      recommended: true,
+      category: 'best-practices',
+      recommended: true
     },
     messages: {
-      yourMessageId: 'Message shown in the lint warning.',
+      yourMessageId: 'Message shown in the lint warning.'
     },
-    schema: [],
+    schema: []
   },
-  defaultOptions: [],
   create(context) {
-    if (!isAstroFile(context)) return {}
+    if (!isAstroFile(context.filename)) return {}
 
     return {
-      // AST selector for the problematic pattern
-      'VElement[rawName="element-name"]'(node) {
-        context.report({
-          node,
-          messageId: 'yourMessageId',
+      Program() {
+        forEachAstroElement(context, elementNode => {
+          if (elementNode.name === 'bad-element') reportAstroNode(context, elementNode, 'yourMessageId')
         })
-      },
+      }
     }
-  },
+  }
 })
 ```
 
-### Key AST selectors for Astro templates
+### Template traversal
 
-| What you want to target | Selector |
-|------------------------|---------|
-| Any HTML element `<foo>` | `VElement[rawName="foo"]` |
-| Astro client directive | `VAttribute[key.name="client:load"]` |
-| Astro set:html | `VAttribute[key.name="set:html"]` |
-| Any VAttribute | `VAttribute` |
-| class attribute | `VAttribute[key.name="class"]` |
-
-Use `VStartTag` to iterate `node.attributes` and inspect them manually for complex checks.
+Use `forEachAstroAttribute` to inspect directives. Compare `attributeNode.name` to the full
+directive name, such as `client:load` or `set:html`. Check `attributeNode.staticValue` for
+known values and handle dynamic expressions conservatively. The template helpers share a
+traversal of JSX opening elements, including nested markup.
 
 ## Step 3 — Register the rule
 
@@ -104,7 +96,7 @@ export const rules = {
 
 export const RECOMMENDED_RULES: Record<string, 'error' | 'warn' | 'off'> = {
   // ... existing rules
-  'astro-doctor/<rule-name>': 'warn',  // or 'error' for accessibility/security
+  'astro-doctor/<rule-name>': 'warn',
 }
 ```
 
@@ -117,12 +109,12 @@ pnpm --filter @santi020k/eslint-plugin-astro-doctor run test
 ## Step 5 — Document the rule
 
 1. **Docs site** — Add an entry to `apps/docs/src/data/rules.ts` with all fields: `id`, `name`, `slug`, `category`, `severity`, `description`, `why`, `bad`, `good`. The `[slug].astro` page generates automatically.
-2. **Docs rules index** — Add the rule name to the appropriate category section in `apps/docs/src/pages/docs/rules/index.astro`. Also add it to `apps/docs/src/data/nav.ts` under the Rules section.
-3. **Landing page** — Update the rule count in `apps/docs/src/pages/index.astro` (search for the current count).
+2. **Docs rules index** — Verify that the generated index, rule page and navigation reflect the updated catalog.
+3. **Preset counts** — Check the documented counts against `astro-doctor rules list --preset recommended --json` and the other presets.
 4. **Agent skills** — Add the rule with before/after examples to `skills/SKILL.md` and `.agents/skills/astro-rules/SKILL.md`.
 5. **READMEs** — Add it to the rules table in the root `README.md` and in `packages/eslint-plugin-astro-doctor/README.md`.
 6. **Schema** — Add the rule name to `apps/docs/public/schema/config.json` under `properties.rules.properties`.
-7. **llms.txt** — Update the rule list and any new AST selector patterns used.
+7. **llms.txt** — Update the rule list and any new template helpers used.
 
 ## Step 6 — Changeset
 

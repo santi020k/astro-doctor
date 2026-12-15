@@ -10,14 +10,14 @@ its content and workflow, not by adding generic dashboard decoration.
 
 Use these public tokens:
 
-| Role | Tokens |
-| --- | --- |
-| Base | `canvas`, `surface`, `surface-muted`, `surface-strong` |
-| Text | `ink`, `ink-soft`, `ink-muted` |
-| Border | `line` |
-| Primary action | `brand`, `brand-solid`, `brand-soft` |
-| Secondary accent | `accent` |
-| Status | `success`, `warning`, `danger` |
+| Role             | Tokens                                                 |
+| ---------------- | ------------------------------------------------------ |
+| Base             | `canvas`, `surface`, `surface-muted`, `surface-strong` |
+| Text             | `ink`, `ink-soft`, `ink-muted`                         |
+| Border           | `line`                                                 |
+| Primary action   | `brand`, `brand-solid`, `brand-soft`                   |
+| Secondary accent | `accent`                                               |
+| Status           | `success`, `warning`, `danger`                         |
 
 In CSS, consume tokens through `hsl(var(--token))`, for example:
 

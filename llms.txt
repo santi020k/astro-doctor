@@ -10,11 +10,11 @@
 
 ## What This Project Is
 
-Astro Doctor scans `.astro` files and project config files, reporting issues across four categories with 13 proprietary ESLint rules, up to 54 official Astro ecosystem rules, and project audits. The `all` preset provides up to 73 checks:
-- **Performance** — `no-client-load-overuse`, `use-astro-image`, `require-image-dimensions`, `no-blocking-script`, `no-unprocessed-script-surprises`
+Astro Doctor scans `.astro` files and project config files, reporting issues across four categories with 22 Astro Doctor template rules, 15 project audits, and 54 official Astro ecosystem rules. The catalog contains 90 unique IDs because `no-public-secret-env` covers both templates and project files. The `recommended` and `ci` presets enable 42 checks each, `strict` enables 47, and `all` enables 51 on its own or up to 85 with `eslint-plugin-jsx-a11y` or `eslint-plugin-jsx-a11y-x`. Without a provider the CLI reports skipped rules once and keeps native alt text and language checks active.
+- **Performance** — `no-hydration-in-loop`, `no-fetch-waterfall`, `no-collection-refetch`, `no-client-load-overuse`, `use-astro-image`, `require-image-dimensions`, `no-conflicting-image-priority`, `no-blocking-script`, `no-unprocessed-script-surprises`
 - **Accessibility** — `no-missing-alt`, `no-missing-lang`, `require-island-fallback`
 - **Security** — `no-set-html`, `no-public-secret-env`, disabled origin checks, open allowed domains, insecure session cookies, and missing Astro Action input schemas
-- **Best Practices** — `prefer-class-list`, `no-process-env`, `prefer-content-collections`, package/env/content config checks, ClientRouter script lifecycle checks, Astro 7 experimental-flag migrations, and advanced-routing entrypoint validation
+- **Best Practices** — `no-non-serializable-island-props`, `no-prerender-mismatch`, `no-browser-globals-in-frontmatter`, `no-duplicate-navigation-listeners`, `no-astro-component-hydration`, `prefer-class-list`, `no-process-env`, `prefer-content-collections`, package/env/content config checks, ClientRouter script lifecycle checks, Astro 7 experimental-flag migrations, `no-legacy-astro-7-markdown`, `no-removed-astro-db`, advanced-routing entrypoint validation, `require-sitemap-site`, and `require-server-adapter`
 
 It ships as:
 1. A **CLI** (`@santi020k/astro-doctor`) — `pnpm dlx @santi020k/astro-doctor@latest`
@@ -70,7 +70,7 @@ packages/
     scripts/
       vsce-package.cjs          Temporarily resolves catalog: refs for vsce packaging
 .agents/skills/
-  astro-rules/SKILL.md          All 13 rules with before/after examples
+  astro-rules/SKILL.md          Template rules and Astro 7 migration examples
   astro-performance/SKILL.md    Astro islands architecture performance patterns
   add-rule/SKILL.md             Workflow for adding a new rule to astro-doctor
 skills/
@@ -80,11 +80,11 @@ action.yml                      GitHub Action (composite, PR diff mode, sticky c
 
 ## Key Technical Decisions
 
-- **Parser**: `astro-eslint-parser` (extends vue-eslint-parser) for `.astro` files
-- **Rule nodes**: Template elements use `VElement`/`VAttribute` node types from the parser
+- **Parser**: `astro-eslint-parser` for `.astro` files with TypeScript support
+- **Rule nodes**: Template utilities collect `JSXOpeningElement` nodes and read namespaced directives from the source
 - **Test framework**: Vitest + ESLint's `RuleTester` (globals wired: `RuleTester.describe = describe`)
-- **Build**: `tsc` directly (no bundler) — simple, no magic, matches your eslint-config-basic pattern
-- **ESLint config**: `@santi020k/eslint-config-basic` with `Preset.Monorepo`, `Extension.Boundaries`, `Extension.Unicorn`, `Tool.Cspell`, `Runtime.Node` on the CLI package
+- **Build**: `tsc` directly (no bundler) — simple, no magic
+- **Lint and format**: Pawl (`pawl.config.ts`, extending `@santi020k/pawl-policy`). Biome lints and formats, ESLint runs the plugin packs, and existing findings live in `.pawl/baseline.json`
 - **Versioning**: Changesets with linked packages (both packages version together)
 - **Score formula**: Each file scored independently — errors cost 25 pts, warnings cost 10 pts, clamped to [0, 100]. Per-file scores are averaged across all scanned files. Unresolved errors cap the score at 89; unresolved security errors cap it at 74. Multi-project scans use the lowest project score. Grades: S (100), A (90–99), B (75–89), C (60–74), D (40–59), F (0–39)
 - **GitHub Action**: Composite action (no pre-bundled JS). Uses `npx` + `jq` + `actions/github-script`, supports severity and minimum-score gates, and skips PR comments when GitHub supplies a read-only token
@@ -109,7 +109,9 @@ The project uses several environment variables, primarily for CI/CD and deployme
 pnpm install            # Install all workspace deps
 pnpm run build          # Build all packages (tsc)
 pnpm run test           # Run all tests with Vitest
-pnpm run lint           # ESLint + CSpell + Knip
+pnpm run lint           # Pawl checks formatting and lint rules
+pnpm run lint:spell     # CSpell
+pnpm run lint:knip      # Unused files, exports and dependencies
 pnpm run typecheck      # TypeScript across all packages
 pnpm run ok             # Full check: build + test + lint + typecheck
 
@@ -125,26 +127,54 @@ pnpm --filter @santi020k/astro-doctor run test
 3. Register it in `packages/eslint-plugin-astro-doctor/src/rules/index.ts` + `RECOMMENDED_RULES`
 4. Run `pnpm run test` — verify RED → GREEN
 5. Add an entry to `apps/docs/src/data/rules.ts` (id, name, slug, category, severity, description, why, bad, good)
-6. Update rule count in `apps/docs/src/pages/index.astro`, category list in `apps/docs/src/pages/docs/rules/index.astro`, and add the rule to `apps/docs/src/data/nav.ts` under the Rules section
+6. Verify the generated rule page, category index and navigation. They use the rule catalog in `apps/docs/src/data/rules.ts`.
 7. Add the rule to `apps/docs/public/schema/config.json` under `properties.rules.properties`
 8. Add before/after examples to `skills/SKILL.md` and `.agents/skills/astro-rules/SKILL.md`
 9. Update the rules tables in root `README.md` and `packages/eslint-plugin-astro-doctor/README.md`
 10. Update `llms.txt` rule list
 11. Run `pnpm changeset` — select `minor`, message: `feat(eslint-plugin): add <rule-name> rule`
 
-Full workflow with AST selectors: see `.agents/skills/add-rule/SKILL.md`.
+Full workflow with template utilities in see `.agents/skills/add-rule/SKILL.md`.
 
 ## ESLint Plugin Node Types (astro-eslint-parser)
 
-For `.astro` template content, the parser emits HTML AST nodes:
-- `VElement` — any HTML or Astro component element
-- `VElement[rawName="img"]` — raw `<img>` tag selector
-- `VAttribute` — element attribute
-- `VAttribute[key.name="client:load"]` — Astro client directive selector
-- `VAttribute[key.name="set:html"]` — Astro set:html directive selector
-- `VAttribute[key.name="class"]` — class attribute
+Guard template rules with `isAstroFile(context.filename)`. In the `Program` visitor use the helpers
+in `packages/eslint-plugin-astro-doctor/src/utils/astro-ast.ts`. They share a traversal of JSX opening elements.
 
-Rules check `context.filename` via `isAstroFile()` before any AST traversal.
+- `forEachAstroElement` provides the element name, attributes, opening element and location.
+- `forEachAstroAttribute` provides the attribute and its owner. Compare `attributeNode.name` with `client:load`, `set:html` or `class`.
+- `reportAstroNode` reports at the element or attribute location.
+
+## Upgrading to 2.0
+
+- Change GitHub workflow references to `santi020k/astro-doctor@v2`. Use `fetch-depth: 0` for the default PR comparison. Allow the Action to detect changes to app source and project inputs.
+- Check disabled rules and overrides too. Unknown `astro-doctor/` and `astro/` IDs stop configuration loading.
+- Standard-output JSON scans apply severity and minimum score limits. To collect findings without failing on these limits, use `--json --fail-on off --threshold 0`. Operational errors still fail.
+- The `ci` preset defaults to `failOn: 'warning'` and `threshold: 90`. Explicit CLI flags take precedence over config values, which take precedence over preset defaults.
+
+## Analysis commands and rule discovery (2.0.0)
+
+- Workspace scans assign each file to the deepest selected project, inheriting root defaults. `--require-files` or the `require-files` Action input fails full scans with zero templates. Empty changed-file scans still pass. Use `astroFileCount` in scan JSON to distinguish templates from project findings.
+- `astro-doctor repos --dir .. --json` inspects sibling Git repositories, apps, libraries, tooling versions, CI adoption and build output. Standalone examples with their own manifests and Astro configs are separate projects. `--scan` groups recommended app findings by rule and directory. `--scan --include-libraries` also checks library templates without app audits or build requirements. JSON uses `scan.scope` values `project` and `templates` respectively. An `invalid-site` error leaves the app’s source findings visible. The `configuredOff` field points to matching literal Doctor config exceptions. No project code runs and all locations still count.
+- `astro-doctor audit` combines links, SEO and islands on one build. These build commands share static Astro settings and repeatable `--exclude` globs. Use `--out-dir`, `--site` and `--base` for computed values. Analysis commands accept `--json` or `--format github` for CI annotations. See docs/quality.md.
+- `astro-doctor links` checks built links, fragments, duplicate IDs, assets, HTML redirects and Cloudflare Pages `_redirects`. Verify suggested `--base` values and rerun. Both `links` and `audit` work offline by default. Optional `--external` requests public HTTP(S) URLs including query strings.
+- `astro-doctor seo` audits metadata, duplicate canonical URLs, indexable drafts, XML sitemaps and robots.txt. Use `--sitemap-origin` for each allowed remote origin (skipped and counted), `--require-sitemap-coverage` for bidirectional canonical checks and `--require-json-ld` for structured data. `audit`, `links` and `seo` accept `--fail-on error|warning|off` and fail on errors by default.
+- `astro-doctor islands [--dir <project>] [--out-dir <dist>] [--base /path/] [--json]` measures uncompressed local JavaScript per built HTML page. Optional `--max-eager` and `--max-js-kb` budgets produce errors on violation. All four build commands and `repos` support `--fail-on error|warning|off`.
+- `astro-doctor runtime <url> [--wait-ms <ms>] [--trace <path>] [--json]` visits a page in Chromium, measuring timings, long tasks, script requests and island hydration. Treat optional trace files as private.
+- `astro-doctor dead-code` and `astro-doctor duplicates` inspect one project's sources. Both accept `--dir`, repeatable `--ignore` globs and `--json`. Findings are advisory. Dynamic references can prevent a definitive unused-file assessment.
+- `astro-doctor env [--dir <path>] [--json]` checks the project and installed Astro Node.js requirements, the declared Astro range, and direct Astro peer ranges offline. Exit 1 signals failed checks. Skipped checks and environment findings do not change scan scores.
+- Config loading rejects unrecognized `astro-doctor/` and `astro/` rule IDs in rules and overrides even when disabled. A nearby match is suggested when available.
+- `astro-doctor rules [list] --json` returns all rule IDs with recommended severities. With `--preset <name>`, it returns only active checks for that built-in preset. Repeat `--category` to select multiple categories.
+- `astro-doctor rules explain <rule-id> [--preset <name>] [--json]` accepts short Astro Doctor names or full native and upstream IDs. Use `explain-config` for project overrides.
+- `no-astro-component-hydration` checks JSX opening elements through ESLint import bindings to distinguish default .astro imports from shadowed identifiers and framework components.
+- Template checks follow conditionals, arrays, fragments and mapped markup. `use-astro-image` accepts dimensioned SVGs and responsive images with static sizes plus width descriptors or generated srcSet.attribute. Doctor configs and file overrides accept `[severity, options]` for this rule. As in ESLint, `allowDimensionedSvg` and `allowResponsive` default to true. `optimizedPaths` and `optimizedHelpers` accept explicit prepared asset paths and named imports. Both default to empty lists. Alt text checks still apply.
+- `no-public-secret-env` recognizes the public `PUBLIC_TURNSTILE_SITE_KEY` in templates and `.env.example`. `prefer-env-schema` checks whether documented variables read via `import.meta.env` or `process.env` are missing from the schema, including partial schemas. Changed files include JS, TS, JSX, TSX and module variants.
+- `no-blocking-script` withholds a defer suggestion when a later synchronous script could depend on the first. `define:vars` alone is an intentional inline script. `prefer-class-list` skips dynamic token fragments.
+- `require-content-config` looks for collection entries. TypeScript-only content directories do not trigger the check.
+- `no-conflicting-image-priority` flags `loading="lazy"` with `fetchpriority="high"` on `img` and imported `astro:assets` images, including high priority from the Astro `priority` prop. Choose which hint to keep based on the image's position and purpose.
+- `require-sitemap-site` warns when a configured `@astrojs/sitemap` integration has a missing or invalid HTTP(S) site URL. Dynamic site values are skipped.
+- `require-server-adapter` checks for a missing adapter with server output, server islands, or explicit on-demand routes. The `strict` and `all` presets enable it.
+- Astro 7 config audits parse static TypeScript expressions without executing the config. A package-only scan also checks the config and fetch entrypoint.
 
 ## Diagnostic workflow additions (1.5.0)
 
@@ -152,4 +182,4 @@ Rules check `context.filename` via `isAstroFile()` before any AST traversal.
 - `explain-config <file> [--dir <path>] [--preset <preset>] [--json]` shows scan configuration and ordered matching overrides, including workspace layering. It does not interpret inline suppressions.
 - `--baseline <path>` reports new/existing findings and resolved counts only for full, unfiltered scans.
 - `baseline prune [--output <path>]` removes only resolved recorded occurrences after a full scan; it never accepts new findings. Use the baseline's original scan configuration. Partial scans, fix flags, and parse failures cannot prune it.
-- JSON report additions are optional `fixPreview` and `baselineProgress` fields. Existing fields and baseline schema version remain compatible.
+- JSON report additions are optional `fixPreview` and `baselineProgress` fields. Diagnostics can include `messageId`. Baseline v2 uses path, rule, severity, reason and count to tolerate wording changes. Version 1 remains readable. Use `baseline prune` with the same configuration to migrate matching entries.

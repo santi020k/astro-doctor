@@ -21,11 +21,10 @@ const REGEX_PREFIX_KEYWORDS = new Set([
   'yield'
 ])
 
-const maskLiteral = (literal: string): string => literal.replaceAll(/[^\r\n]/gu, character => ' '.repeat(character.length))
+const maskLiteral = (literal: string): string =>
+  literal.replaceAll(/[^\r\n]/gu, character => ' '.repeat(character.length))
 
-export const maskCodeComments = (content: string): string => content.replaceAll(
-  CODE_COMMENT_PATTERN, maskLiteral
-)
+export const maskCodeComments = (content: string): string => content.replaceAll(CODE_COMMENT_PATTERN, maskLiteral)
 
 const findPreviousNonWhitespaceIndex = (content: string, startIndex: number): number => {
   for (let characterIndex = startIndex; characterIndex >= 0; characterIndex -= 1) {
@@ -52,8 +51,9 @@ const isRegexLiteralStart = (content: string, slashIndex: number): boolean => {
 
   const previousCharacter = content[previousIndex] ?? ''
 
-  return REGEX_PREFIX_CHARACTERS.has(previousCharacter) ||
-    REGEX_PREFIX_KEYWORDS.has(getPreviousWord(content, previousIndex))
+  return (
+    REGEX_PREFIX_CHARACTERS.has(previousCharacter) || REGEX_PREFIX_KEYWORDS.has(getPreviousWord(content, previousIndex))
+  )
 }
 
 const getRegexLiteralEndIndex = (content: string, slashIndex: number): number | undefined => {
@@ -87,6 +87,5 @@ const maskRegexLiterals = (content: string): string => {
   return maskedContent + content.slice(lastUnmaskedIndex)
 }
 
-export const maskCodeLiterals = (content: string): string => maskRegexLiterals(
-  content.replaceAll(CODE_LITERAL_PATTERN, maskLiteral)
-)
+export const maskCodeLiterals = (content: string): string =>
+  maskRegexLiterals(content.replaceAll(CODE_LITERAL_PATTERN, maskLiteral))

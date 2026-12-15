@@ -1,13 +1,28 @@
 version: "0.2"
 language: en
 words:
+  - biomejs
+  - emnapi
+  - minimatch
   - nums
   - noopener
   - noreferrer
+  - fetchpriority
+  - imagesrcset
+  - opentag
+  - sitemapindex
   - fflate
   - smol
   - astro
   - astrojs
+  - alpinejs
+  - markdoc
+  - prerender
+  - prerendered
+  - prerendering
+  - nodir
+  - ttfb
+  - longtask
   - attw
   - arethetypeswrong
   - catppuccin
@@ -20,6 +35,9 @@ words:
   - commitprompt
   - commitish
   - eslint
+  - commondir
+  - gitdir
+  - worktrees
   - gitignore
   - jsonc
   - knip
@@ -33,6 +51,7 @@ words:
   - packagemanager
   - santi
   - santi020k
+  - satteri
   - shiki
   - turbo
   - turborepo
@@ -46,7 +65,11 @@ words:
   - vscode
   - webp
   - webview
+  - wordmark
   - workspaces
+  - quasis
+  - jscript
+  - livescript
   - quiescent
   - nonce
   - activitybar

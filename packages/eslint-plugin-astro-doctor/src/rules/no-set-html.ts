@@ -12,8 +12,7 @@ export default createRule({
   meta: {
     type: 'problem',
     docs: {
-      description:
-        'Warn against the use of set:html to prevent potential XSS vulnerabilities',
+      description: 'Warn against the use of set:html to prevent potential XSS vulnerabilities',
       category: 'security',
       recommended: true,
       url: `${RULE_DOCS_BASE_URL}/no-set-html`
@@ -35,7 +34,7 @@ export default createRule({
 
           const isJsonLdScript =
             elementNode.name === SCRIPT_ELEMENT_NAME &&
-            getAstroAttributeValue(elementNode.attributes ?? [], TYPE_ATTRIBUTE_NAME) === JSON_LD_TYPE
+            getAstroAttributeValue(elementNode.attributes, TYPE_ATTRIBUTE_NAME) === JSON_LD_TYPE
 
           if (isJsonLdScript) return
 

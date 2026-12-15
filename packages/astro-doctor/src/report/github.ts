@@ -10,7 +10,9 @@ import { escapeGithubCommandProperty } from '../utils/escape-github-command-prop
  *
  * Format: ::<level> file=<path>,line=<line>,col=<col>,title=<ruleId>::<message>
  */
-const formatAnnotation = (diagnostic: Diagnostic): string => {
+export const formatAnnotation = (
+  diagnostic: Pick<Diagnostic, 'severity' | 'filePath' | 'line' | 'column' | 'ruleId' | 'message'>
+): string => {
   const level = diagnostic.severity === 'error' ? 'error' : 'warning'
   const ruleShortName = escapeGithubCommandProperty(diagnostic.ruleId.replace('astro-doctor/', ''))
   const escapedMessage = escapeGithubCommandData(diagnostic.message)
@@ -19,4 +21,5 @@ const formatAnnotation = (diagnostic: Diagnostic): string => {
   return `::${level} ${location},title=${ruleShortName}::${escapedMessage}`
 }
 
-export const formatGithubReport = (result: ScanResult): string => result.diagnostics.length === 0 ? '' : result.diagnostics.map(diagnostic => formatAnnotation(diagnostic)).join('\n')
+export const formatGithubReport = (result: ScanResult): string =>
+  result.diagnostics.length === 0 ? '' : result.diagnostics.map(diagnostic => formatAnnotation(diagnostic)).join('\n')

@@ -1,9 +1,7 @@
 ---
-import type { CodeLanguage } from 'astro'
-
 import { Code as HighlightedCode } from 'astro:components'
-
-import { Code } from '@santi020k/lumen-astro'
+import Code from '@santi020k/lumen-astro/components/Code'
+import type { CodeLanguage } from 'astro'
 
 interface Props {
   class?: string
@@ -40,9 +38,13 @@ const themes: Record<'dark' | 'light', 'catppuccin-mocha' | 'github-light-high-c
   code={code}
   codeLabel={label ?? `${languageLabel} example`}
   copy={copy}
+  copyLabel="Copy code"
   highlighted
   label={label}
   language={languageLabel}
+  appearance="editorial"
+  recoveryLabel="Select and copy the code"
+  scrollCue={!wrap}
   theme={theme}
   variant={variant}
   wrap={wrap}

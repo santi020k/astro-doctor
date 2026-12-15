@@ -17,8 +17,25 @@ checks. CLI dependency builds remain prerequisites for repository-wide lint.
 Repository lint, dependency-security regressions, selector regressions, and Knip
 always run. Packed CLI/plugin installation runs when the CLI or its dependencies
 are affected. Documentation browser installation and tests run when docs are
-selected. The live dependency audit always runs in CI. Pre-push, compatibility,
-and publication gates retain full validation.
+selected, in a separate `Documentation browser checks` job that builds the docs
+in parallel with workspace validation and restores the browser from a cache keyed
+by the resolved Playwright version. Pre-push, compatibility, and publication
+gates retain full validation.
+
+## Pipeline layout
+
+- `CI` validates pushed commits and pull request title or label edits. Its
+  `Required checks` aggregate requires metadata, workspace validation, the Quality
+  plan, documentation browser checks, and the dependency audit.
+- Metadata validates pull request titles and Changesets before expensive jobs run.
+  Prepared release branches validate matching versions and changelog entries for
+  the coordinated package family, with no pending Changesets.
+- The live dependency audit blocks every pull request, main push, and reusable
+  release validation. A separate scheduled/manual audit adds monitoring; it does
+  not replace the required CI audit.
+- Publication verifies registry visibility for all packages concurrently after
+  publishing them, polling each version-specific manifest with capped backoff
+  inside the original five-minute limit.
 
 ## Benchmark
 
@@ -26,14 +43,14 @@ Measured on 2026-10-25, macOS ARM64, Node 22.23.1, pnpm 10.34.6. The source base
 `cf4cc7b684f151afc569a4dc97cdcf93205bb995`, with the rollout working copy copied
 into temporary Git snapshot `d735525a3d0f291b630e1e145b1a8ae7c60763de`.
 
-| Scenario | Cache | Full checks | Affected checks | Reduction |
-| --- | --- | --- | --- | --- |
-| Documentation page | Cold Turbo | 43.28 s | 17.07 s | 60.5% |
-| Documentation page | Warm Turbo | 10.81 s | 6.71 s | 37.9% |
-| ESLint plugin source | Cold Turbo | 34.35 s | 23.34 s | 32.1% |
-| ESLint plugin source | Warm Turbo | 12.59 s | 12.47 s | 1.0% |
-| Shared Turbo configuration | Cold Turbo | 40.23 s | 41.34 s | Full fallback |
-| Shared Turbo configuration | Warm Turbo | 10.95 s | 10.54 s | Full fallback |
+| Scenario                   | Cache      | Full checks | Affected checks | Reduction     |
+| -------------------------- | ---------- | ----------- | --------------- | ------------- |
+| Documentation page         | Cold Turbo | 43.28 s     | 17.07 s         | 60.5%         |
+| Documentation page         | Warm Turbo | 10.81 s     | 6.71 s          | 37.9%         |
+| ESLint plugin source       | Cold Turbo | 34.35 s     | 23.34 s         | 32.1%         |
+| ESLint plugin source       | Warm Turbo | 12.59 s     | 12.47 s         | 1.0%          |
+| Shared Turbo configuration | Cold Turbo | 40.23 s     | 41.34 s         | Full fallback |
+| Shared Turbo configuration | Warm Turbo | 10.95 s     | 10.54 s         | Full fallback |
 
 These are local code-check timings, including plan creation. Dependency
 installation, the live audit (1.16 s), and browser suite (45.09 s; 13 passed) were
@@ -74,6 +91,6 @@ were updated to compatible stable releases. fast-uri 3.x overrides now stay on
 the maintained 3.x security release instead of allowing an implicit major jump.
 
 Rollback the CI optimization by running `pnpm run ci:check --full` unconditionally
-and enabling both documentation steps. Keep the dependency fixes. If a published
+and keeping the documentation browser job. Keep the dependency fixes. If a published
 package needs correction, ship a new patch version through the existing GitHub
 release workflow; never move an existing release tag.

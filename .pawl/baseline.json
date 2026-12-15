@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "findings": {
+    "apps/docs/src/pages/docs/docs-pages.css": {
+      "biome:style/noDescendingSpecificity": 2
+    },
+    "apps/docs/src/styles/partials/animations.css": {
+      "biome:complexity/noImportantStyles": 4
+    },
+    "apps/docs/src/styles/partials/shell.css": {
+      "biome:style/noDescendingSpecificity": 7
+    },
+    "apps/docs/tests/docs.spec.ts": {
+      "no-await-in-loop": 3,
+      "playwright/no-conditional-expect": 1,
+      "playwright/no-conditional-in-test": 4
+    },
+    "packages/astro-doctor/src/lsp.ts": {
+      "no-await-in-loop": 2
+    },
+    "packages/astro-doctor/src/utils/get-github-workflow.ts": {
+      "biome:suspicious/noTemplateCurlyInString": 1
+    },
+    "packages/astro-doctor/tests/diagnostic-workflows.test.ts": {
+      "no-await-in-loop": 1
+    },
+    "packages/astro-doctor/tests/lsp.test.ts": {
+      "biome:suspicious/noTemplateCurlyInString": 1
+    },
+    "packages/astro-doctor/tests/release-workflows.test.ts": {
+      "biome:suspicious/noTemplateCurlyInString": 3
+    },
+    "packages/eslint-plugin-astro-doctor/tests/rules/prefer-class-list.test.ts": {
+      "biome:suspicious/noTemplateCurlyInString": 4
+    },
+    "packages/vscode-astro-doctor/src/extension.ts": {
+      "no-await-in-loop": 1
+    },
+    "packages/vscode-astro-doctor/tests/sidebar-provider.test.ts": {
+      "biome:suspicious/noTemplateCurlyInString": 3
+    },
+    "scripts/check-dependency-security.mjs": {
+      "no-await-in-loop": 1
+    },
+    "scripts/publish-packages.mjs": {
+      "no-await-in-loop": 3
+    },
+    "scripts/quality-impact.node-test.mjs": {
+      "@typescript-eslint/no-unsafe-return": 1
+    },
+    "scripts/registry-verification.mjs": {
+      "no-await-in-loop": 1
+    },
+    "scripts/registry-verification.node-test.mjs": {
+      "no-await-in-loop": 2
+    }
+  },
+  "suppressions": {
+    "packages/astro-doctor/src/utils/get-line-suppression-action.ts": 1,
+    "packages/astro-doctor/tests/scanner/index.test.ts": 2
+  },
+  "tests": {
+    "apps/docs/tests/docs.spec.ts": {
+      "assertions": 87,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/baseline-cleanup.test.ts": {
+      "assertions": 3,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/baseline.test.ts": {
+      "assertions": 13,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/cli.test.ts": {
+      "assertions": 18,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/config.test.ts": {
+      "assertions": 35,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/diagnostic-workflows.test.ts": {
+      "assertions": 81,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/git-integration.test.ts": {
+      "assertions": 6,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/git.test.ts": {
+      "assertions": 22,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/github-action.test.ts": {
+      "assertions": 37,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/init.test.ts": {
+      "assertions": 7,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/install.test.ts": {
+      "assertions": 19,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/lsp.test.ts": {
+      "assertions": 11,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/multi-project.test.ts": {
+      "assertions": 25,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/presets.test.ts": {
+      "assertions": 31,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/release-workflows.test.ts": {
+      "assertions": 35,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/report/console.test.ts": {
+      "assertions": 30,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/report/github.test.ts": {
+      "assertions": 4,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/report/json.test.ts": {
+      "assertions": 4,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/report/sarif.test.ts": {
+      "assertions": 7,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/scanner/file-discovery.test.ts": {
+      "assertions": 13,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/scanner/index.test.ts": {
+      "assertions": 43,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/scanner/project-audit.test.ts": {
+      "assertions": 46,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/scorer.test.ts": {
+      "assertions": 20,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/telemetry.test.ts": {
+      "assertions": 7,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/utils/is-file-in-directory.test.ts": {
+      "assertions": 2,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/utils/mask-code-literals.test.ts": {
+      "assertions": 7,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/astro-doctor/tests/utils/read-pnpm-workspace-patterns.test.ts": {
+      "assertions": 12,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/eslint-plugin-astro-doctor/tests/configs.test.ts": {
+      "assertions": 24,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/vscode-astro-doctor/tests/extension.test.ts": {
+      "assertions": 43,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/vscode-astro-doctor/tests/resolve-node-command.test.ts": {
+      "assertions": 5,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/vscode-astro-doctor/tests/server-smoke.test.ts": {
+      "assertions": 3,
+      "skipped": 0,
+      "masks": 0
+    },
+    "packages/vscode-astro-doctor/tests/sidebar-provider.test.ts": {
+      "assertions": 27,
+      "skipped": 0,
+      "masks": 0
+    },
+    "scripts/ci-affected.test.mjs": {
+      "assertions": 20,
+      "skipped": 0,
+      "masks": 0
+    }
+  }
+}

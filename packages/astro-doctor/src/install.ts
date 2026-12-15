@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, resolve as resolvePath } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 
@@ -8,11 +8,9 @@ import { getGithubWorkflow } from './utils/get-github-workflow.js'
 const MODULE_DIRECTORY = dirname(fileURLToPath(import.meta.url))
 
 const resolveSkillSourceFile = (): string => {
-  const packagedSkillPath = resolve(MODULE_DIRECTORY, '../skills/SKILL.md')
+  const packagedSkillPath = resolvePath(MODULE_DIRECTORY, '../skills/SKILL.md')
 
-  return existsSync(packagedSkillPath) ?
-    packagedSkillPath :
-    resolve(MODULE_DIRECTORY, '../../../skills/SKILL.md')
+  return existsSync(packagedSkillPath) ? packagedSkillPath : resolvePath(MODULE_DIRECTORY, '../../../skills/SKILL.md')
 }
 
 const SKILL_SOURCE_FILE = resolveSkillSourceFile()
@@ -56,15 +54,16 @@ const AGENT_HOOK_TARGETS: SkillTarget[] = [
   }
 ]
 
-const prompt = (question: string): Promise<string> => new Promise(resolve => {
-  const rl = createInterface({ input: process.stdin, output: process.stdout })
+const prompt = (question: string): Promise<string> =>
+  new Promise(resolve => {
+    const rl = createInterface({ input: process.stdin, output: process.stdout })
 
-  rl.question(question, answer => {
-    rl.close()
+    rl.question(question, answer => {
+      rl.close()
 
-    resolve(answer.trim().toLowerCase())
+      resolve(answer.trim().toLowerCase())
+    })
   })
-})
 
 const confirm = async (question: string, yes: boolean): Promise<boolean> => {
   if (yes) return true
@@ -134,11 +133,7 @@ const tryInstallTarget = (target: SkillTarget, projectRoot: string, dryRun: bool
   }
 }
 
-const installAllTargets = (
-  targets: readonly SkillTarget[],
-  projectRoot: string,
-  dryRun: boolean
-): boolean => {
+const installAllTargets = (targets: readonly SkillTarget[], projectRoot: string, dryRun: boolean): boolean => {
   let allSucceeded = true
 
   for (const target of targets) {
@@ -168,9 +163,7 @@ const installHooksIfRequested = async (options: InstallOptions): Promise<boolean
   const shouldInstallHooks =
     options.agentHooks ||
     (detectedAgents.length > 0 &&
-      (await confirm(
-        `Detected ${detectedAgents.join(', ')} — install native agent hooks?`, options.yes
-      )))
+      (await confirm(`Detected ${detectedAgents.join(', ')} — install native agent hooks?`, options.yes)))
 
   if (!shouldInstallHooks) return true
 
@@ -193,10 +186,7 @@ const reportInstallOutcome = (allTargetsSucceeded: boolean): void => {
   console.log('Tip: re-run after upgrading astro-doctor to get the latest skill updates.\n')
 }
 
-export const runInstall = async (
-  argv: string[] = [],
-  projectRoot = process.cwd()
-): Promise<void> => {
+export const runInstall = async (argv: string[] = [], projectRoot = process.cwd()): Promise<void> => {
   const options: InstallOptions = {
     yes: argv.includes('-y') || argv.includes('--yes'),
     dryRun: argv.includes('--dry-run'),

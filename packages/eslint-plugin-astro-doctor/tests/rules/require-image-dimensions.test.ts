@@ -19,6 +19,10 @@ const ruleTester = new RuleTester({
 ruleTester.run('require-image-dimensions', rule, {
   valid: [
     {
+      code: '---\nimport { Image } from "astro:assets"\n---\n{items.map(Image => <Image src="/hero.png" />)}',
+      filename: 'test.astro'
+    },
+    {
       code: '---\nimport Image from "./custom-image.astro"\n---\n<Image src="/hero.png" />',
       filename: 'test.astro'
     },
@@ -33,8 +37,8 @@ ruleTester.run('require-image-dimensions', rule, {
     {
       code: [
         '---',
-        'import { Image } from \'astro:assets\'',
-        'import hero from \'../assets/hero.png\'',
+        "import { Image } from 'astro:assets'",
+        "import hero from '../assets/hero.png'",
         '---',
         '<Image src={hero} alt="Hero" />'
       ].join('\n'),

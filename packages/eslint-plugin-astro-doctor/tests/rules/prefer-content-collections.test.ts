@@ -1,88 +1,39 @@
-import * as astroParser from 'astro-eslint-parser'
-import { RuleTester } from 'eslint'
-import { describe, test } from 'vitest'
-
 import rule from '../../src/rules/prefer-content-collections.js'
+import { frontmatter, ruleTester } from '../utils/frontmatter.js'
 
-RuleTester.describe = describe
-RuleTester.it = test
+const collectionAdvice = [{ messageId: 'preferContentCollections' }]
+const migrationAdvice = [{ messageId: 'migrateAstroGlob' }]
 
-const tester = new RuleTester({
-  languageOptions: {
-    parser: astroParser,
-    parserOptions: { sourceType: 'module' }
-  }
-})
-
-tester.run('astro-doctor/prefer-content-collections', rule, {
+ruleTester.run('astro-doctor/prefer-content-collections', rule, {
   valid: [
-    {
-      code: `---
-import { getCollection } from 'astro:content'
-const posts = await getCollection('blog')
----
-<ul>{posts.map(p => <li>{p.data.title}</li>)}</ul>`,
-      filename: 'test.astro'
-    },
-    {
-      code: `---
-const assets = import.meta.glob('../assets/**/*.png')
----
-<div></div>`,
-      filename: 'test.astro'
-    },
-    {
-      code: '<div></div>',
-      filename: 'test.astro'
-    },
-    {
-      code: `---
-const posts = await Astro.glob('../content/**/*.md')
----
-<div></div>`,
-      filename: 'test.js'
-    }
+    frontmatter("import { getCollection } from 'astro:content'\nconst posts = await getCollection('blog')"),
+    frontmatter("const images = import.meta.glob('../assets/**/*.png')"),
+    frontmatter("const assets = Astro.glob('../assets/*.{png,jpg}')"),
+    frontmatter("const scripts = import.meta.glob('./*.md.js')"),
+    frontmatter("const styles = import.meta.glob('./*.md.css')"),
+    frontmatter("const styles = import.meta.glob('./*.{md,mdx}.css')"),
+    frontmatter("const assets = import.meta.glob('../{md,mdx}/**/*.js')"),
+    frontmatter("const styles = import.meta.glob('./*.{css,mdx.js}')"),
+    frontmatter("const assets = import.meta.glob(['./*', '!./*.md'])"),
+    frontmatter('const posts = import.meta.glob(pattern)'),
+    frontmatter("const files = import.meta[glob]('./*.md')"),
+    frontmatter("const posts = other.glob('./*.md')"),
+    { ...frontmatter("const posts = await Astro.glob('../content/**/*.md')"), filename: 'test.js' }
   ],
   invalid: [
+    { ...frontmatter("const posts = await Astro.glob('../content/**/*.md')"), errors: migrationAdvice },
+    { ...frontmatter("const all = await Astro.glob('./**/*.mdx')"), errors: migrationAdvice },
+    { ...frontmatter("const posts = Astro.glob('../content/**/*.md')"), errors: migrationAdvice },
+    { ...frontmatter("const posts = import.meta.glob('../content/**/*.md')"), errors: collectionAdvice },
+    { ...frontmatter("const docs = import.meta.glob('./**/*.{md,mdx}')"), errors: collectionAdvice },
+    { ...frontmatter("const posts = import.meta.glob('./**/*.{js,mdoc,png}')"), errors: collectionAdvice },
+    { ...frontmatter("const posts = import.meta.glob(['./*.js', './*.mdx'])"), errors: collectionAdvice },
+    { ...frontmatter('const posts = import.meta.glob(`./*.mdoc`)'), errors: collectionAdvice },
     {
-      code: `---
-const posts = await Astro.glob('../content/**/*.md')
----
-<ul>{posts.map(p => <li>{p.frontmatter.title}</li>)}</ul>`,
-      filename: 'test.astro',
-      errors: [{ messageId: 'preferContentCollections' }]
-    },
-    {
-      code: `---
-const all = await Astro.glob('./**/*.mdx')
----
-<div></div>`,
-      filename: 'test.astro',
-      errors: [{ messageId: 'preferContentCollections' }]
-    },
-    {
-      code: `---
-const posts = import.meta.glob('../content/**/*.md')
----
-<div></div>`,
-      filename: 'test.astro',
-      errors: [{ messageId: 'preferContentCollections' }]
-    },
-    {
-      code: `---
-const docs = import.meta.glob('./**/*.{md,mdx}')
----
-<div></div>`,
-      filename: 'test.astro',
-      errors: [{ messageId: 'preferContentCollections' }]
-    },
-    {
-      code: `---
-const posts = Astro.glob('../content/**/*.md')
----
-<div></div>`,
-      filename: 'test.astro',
-      errors: [{ messageId: 'preferContentCollections' }]
+      ...frontmatter(
+        "const bodies = import.meta.glob<MarkdownInstance<Record<string, never>>>('../../blog/*.md', { eager: true })"
+      ),
+      errors: collectionAdvice
     }
   ]
 })

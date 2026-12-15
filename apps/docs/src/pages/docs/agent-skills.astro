@@ -1,8 +1,9 @@
 ---
+import Callout from '@santi020k/lumen-astro/components/Callout'
+import Link from '@santi020k/lumen-astro/components/Link'
+import Table from '@santi020k/lumen-astro/components/Table'
 import CodeBlock from '@/components/code-block.astro'
 import Docs from '@/layouts/Docs.astro'
-
-import { Callout, Link, Table } from '@santi020k/lumen-astro'
 ---
 
 <Docs
@@ -35,7 +36,7 @@ pnpm dlx @santi020k/astro-doctor@latest install --agent-hooks`}
     language="bash"
   />
 
-  <Table aria-label="Installed agent skill files" role="region" tabindex="0">
+  <Table aria-label="Installed agent skill files" scrollCue>
     <table>
       <thead>
         <tr><th>Destination</th><th>When it is installed</th></tr>
@@ -58,9 +59,11 @@ pnpm dlx @santi020k/astro-doctor@latest install --agent-hooks`}
   </Table>
 
   <Callout>
-    <strong>Keep your context current:</strong> Commit the installed skill with your project.
-    Re-running the installer replaces its skill files with the current bundled version, so review
-    any local edits before updating.
+    <p>
+      <strong>Keep your context current:</strong> Commit the installed skill with your project.
+      Re-running the installer replaces its skill files with the current bundled version, so review
+      any local edits before updating.
+    </p>
   </Callout>
 
   <h2>What the skill covers</h2>
@@ -113,8 +116,10 @@ After changing a component, run Astro Doctor and address relevant findings.`}
   </ul>
 
   <Callout>
-    <strong>Project overview:</strong> The repository's
-    <Link href="https://github.com/santi020k/astro-doctor/blob/main/llms.txt" newTab><code>llms.txt</code></Link>
-    provides additional context about Astro Doctor and its packages.
+    <p>
+      <strong>Project overview:</strong> The repository's{' '}
+      <Link href="https://github.com/santi020k/astro-doctor/blob/main/llms.txt" newTab><code>llms.txt</code></Link>{' '}
+      provides additional context about Astro Doctor and its packages.
+    </p>
   </Callout>
 </Docs>

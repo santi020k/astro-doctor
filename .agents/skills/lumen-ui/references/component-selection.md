@@ -5,26 +5,26 @@ component docs before implementation.
 
 ## Choose by Intent
 
-| Intent | Start with |
-| --- | --- |
-| Primary or secondary action | `Button`, `ButtonLink`, `ButtonGroup` |
-| Labeled form control | `Field`, `Label`, `Input`, `Textarea`, `NativeSelect` |
-| Search or suggestion input | `SearchField`, `Autocomplete`, `Combobox`, `Command` |
-| Boolean or mode choice | `Checkbox`, `Switch`, `Toggle`, `ToggleGroup`, `RadioGroup` |
-| Compact metadata or status | `Badge`, `Marker`, `Pill`, `TagGroup` |
-| Inline guidance or feedback | `Alert`, `Callout`, `Note`, `Progress`, `Spinner`, `Skeleton` |
-| Transient feedback | `Sonner`, `Toast` |
-| Blocking decision | `Dialog`, `AlertDialog` |
-| Supplemental side surface | `Drawer`, `Sheet` |
-| Anchored supplemental content | `Popover`, `HoverCard`, `Tooltip` |
-| Navigation | `Breadcrumb`, `NavigationMenu`, `Tabs`, `Pagination`, `Sidebar` |
-| Related code or command variants | `CodeTabs` |
-| Structured content | `Card`, `Item`, `Table`, `DataTable`, `Descriptions` |
-| Hierarchical or large collections | `Tree`, `TreeGrid`, `VirtualList` |
-| Dates and planning | `Calendar`, `DatePicker`, `DateRangePicker`, `Schedule`, `Agenda` |
-| Media or identity | `Avatar`, `Image`, `CoverImage`, `AspectRatio` |
-| Dense workspace layout | `Resizable`, `ScrollArea`, `Toolbar`, `Separator` |
-| Empty or first-run state | `Empty` with one clear next action |
+| Intent                            | Start with                                                        |
+| --------------------------------- | ----------------------------------------------------------------- |
+| Primary or secondary action       | `Button`, `ButtonLink`, `ButtonGroup`                             |
+| Labeled form control              | `Field`, `Label`, `Input`, `Textarea`, `NativeSelect`             |
+| Search or suggestion input        | `SearchField`, `Autocomplete`, `Combobox`, `Command`              |
+| Boolean or mode choice            | `Checkbox`, `Switch`, `Toggle`, `ToggleGroup`, `RadioGroup`       |
+| Compact metadata or status        | `Badge`, `Marker`, `Pill`, `TagGroup`                             |
+| Inline guidance or feedback       | `Alert`, `Callout`, `Note`, `Progress`, `Spinner`, `Skeleton`     |
+| Transient feedback                | `Sonner`, `Toast`                                                 |
+| Blocking decision                 | `Dialog`, `AlertDialog`                                           |
+| Supplemental side surface         | `Drawer`, `Sheet`                                                 |
+| Anchored supplemental content     | `Popover`, `HoverCard`, `Tooltip`                                 |
+| Navigation                        | `Breadcrumb`, `NavigationMenu`, `Tabs`, `Pagination`, `Sidebar`   |
+| Related code or command variants  | `CodeTabs`                                                        |
+| Structured content                | `Card`, `Item`, `Table`, `DataTable`, `Descriptions`              |
+| Hierarchical or large collections | `Tree`, `TreeGrid`, `VirtualList`                                 |
+| Dates and planning                | `Calendar`, `DatePicker`, `DateRangePicker`, `Schedule`, `Agenda` |
+| Media or identity                 | `Avatar`, `Image`, `CoverImage`, `AspectRatio`                    |
+| Dense workspace layout            | `Resizable`, `ScrollArea`, `Toolbar`, `Separator`                 |
+| Empty or first-run state          | `Empty` with one clear next action                                |
 
 ## Common Product Compositions
 

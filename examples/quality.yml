@@ -1,0 +1,39 @@
+version: 1
+tools: {}
+custom:
+  astro-doctor:
+    name: Astro Doctor
+    command: pnpm
+    extensions: [astro, json]
+    config_files:
+      - package.json
+      - astro.config.mjs
+      - astro.config.ts
+      - astro.config.js
+      - astro.config.cjs
+      - astro.config.mts
+      - astro.config.cts
+      - doctor.config.ts
+      - doctor.config.mjs
+      - doctor.config.js
+      - doctor.config.cjs
+      - doctor.config.json
+      - doctor.config.jsonc
+    check_args: [exec, astro-doctor, --require-files, --format, github, --no-telemetry, --fail-on, warning]
+    file_mode: project
+    parser: github-annotations
+  astro-doctor-audit:
+    name: Astro Doctor build audit
+    command: pnpm
+    extensions: [astro, md, mdx, html]
+    config_files:
+      - package.json
+      - astro.config.mjs
+      - astro.config.ts
+      - astro.config.js
+      - astro.config.cjs
+      - astro.config.mts
+      - astro.config.cts
+    check_args: [exec, astro-doctor, audit, --format, github, --no-telemetry, --fail-on, warning]
+    file_mode: project
+    parser: github-annotations

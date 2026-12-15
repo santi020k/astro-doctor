@@ -2,16 +2,16 @@
   "generatorVersion": "1.2.0",
   "routes": {
     "/": {
-      "alt": "Your agent writes bad Astro. This catches it. — Astro Doctor",
-      "description": "ESLint rules, CLI, GitHub Action, and AI agent skills for diagnosing and fixing common Astro mistakes before they reach production.",
+      "alt": "Take the pulse of your Astro site. — Astro Doctor",
+      "description": "Check Astro project health in your editor, terminal, and CI.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "index.webp",
           "primary": true,
-          "url": "/og/index.webp?v=fadc7d2b77fe",
-          "version": "fadc7d2b77fe",
+          "url": "/og/index.webp?v=636bed36c482",
+          "version": "636bed36c482",
           "width": 1200
         }
       ],
@@ -19,19 +19,19 @@
       "schemaTypes": [
         "SoftwareApplication"
       ],
-      "title": "Your agent writes bad Astro. This catches it."
+      "title": "Take the pulse of your Astro site."
     },
     "/docs/": {
       "alt": "Introduction — Astro Doctor",
-      "description": "What astro-doctor is, what it checks, and how it fits alongside eslint-plugin-astro in your Astro project.",
+      "description": "What Astro Doctor is, what it checks, and how it fits alongside eslint-plugin-astro in your Astro project.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs.webp",
           "primary": true,
-          "url": "/og/docs.webp?v=b0a13e7d410b",
-          "version": "b0a13e7d410b",
+          "url": "/og/docs.webp?v=dc3c14d4d3cf",
+          "version": "dc3c14d4d3cf",
           "width": 1200
         }
       ],
@@ -50,8 +50,8 @@
           "height": 630,
           "output": "docs/installation.webp",
           "primary": true,
-          "url": "/og/docs/installation.webp?v=5fbf79018b5e",
-          "version": "5fbf79018b5e",
+          "url": "/og/docs/installation.webp?v=461bc09fbcbb",
+          "version": "461bc09fbcbb",
           "width": 1200
         }
       ],
@@ -63,15 +63,15 @@
     },
     "/docs/quick-start/": {
       "alt": "Quick Start — Astro Doctor",
-      "description": "Get astro-doctor running in your project in 5 minutes — scan, score, and integrate with CI.",
+      "description": "Scan your Astro project, read the report, and add checks to ESLint and CI.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs/quick-start.webp",
           "primary": true,
-          "url": "/og/docs/quick-start.webp?v=affb6bbece51",
-          "version": "affb6bbece51",
+          "url": "/og/docs/quick-start.webp?v=9c26177b67fc",
+          "version": "9c26177b67fc",
           "width": 1200
         }
       ],
@@ -90,8 +90,8 @@
           "height": 630,
           "output": "docs/configuration.webp",
           "primary": true,
-          "url": "/og/docs/configuration.webp?v=d30b99ccfb22",
-          "version": "d30b99ccfb22",
+          "url": "/og/docs/configuration.webp?v=fecf912f1776",
+          "version": "fecf912f1776",
           "width": 1200
         }
       ],
@@ -110,8 +110,8 @@
           "height": 630,
           "output": "docs/eslint-plugin.webp",
           "primary": true,
-          "url": "/og/docs/eslint-plugin.webp?v=d6c238ad0f92",
-          "version": "d6c238ad0f92",
+          "url": "/og/docs/eslint-plugin.webp?v=4a3bc019ce97",
+          "version": "4a3bc019ce97",
           "width": 1200
         }
       ],
@@ -123,15 +123,15 @@
     },
     "/docs/cli/": {
       "alt": "CLI Reference — Astro Doctor",
-      "description": "All astro-doctor CLI commands, flags, and examples — scan, score, JSON reports, and CI integration.",
+      "description": "All Astro Doctor CLI commands, flags, and examples — scan, score, JSON reports, and CI integration.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs/cli.webp",
           "primary": true,
-          "url": "/og/docs/cli.webp?v=88f527754f45",
-          "version": "88f527754f45",
+          "url": "/og/docs/cli.webp?v=0d34d9af99ab",
+          "version": "0d34d9af99ab",
           "width": 1200
         }
       ],
@@ -143,15 +143,15 @@
     },
     "/docs/github-action/": {
       "alt": "GitHub Action — Astro Doctor",
-      "description": "Drop astro-doctor into your CI pipeline with PR diff mode, sticky PR comments, and configurable failure thresholds.",
+      "description": "Drop Astro Doctor into your CI pipeline with PR diff mode, sticky PR comments, and configurable failure thresholds.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs/github-action.webp",
           "primary": true,
-          "url": "/og/docs/github-action.webp?v=b2f4faaa2217",
-          "version": "b2f4faaa2217",
+          "url": "/og/docs/github-action.webp?v=11cfb7b78d0f",
+          "version": "11cfb7b78d0f",
           "width": 1200
         }
       ],
@@ -170,8 +170,8 @@
           "height": 630,
           "output": "docs/vscode-extension.webp",
           "primary": true,
-          "url": "/og/docs/vscode-extension.webp?v=10040bcf6e5a",
-          "version": "10040bcf6e5a",
+          "url": "/og/docs/vscode-extension.webp?v=dfa1012c7f9d",
+          "version": "dfa1012c7f9d",
           "width": 1200
         }
       ],
@@ -190,8 +190,8 @@
           "height": 630,
           "output": "docs/editor-integration.webp",
           "primary": true,
-          "url": "/og/docs/editor-integration.webp?v=3f7681980c4a",
-          "version": "3f7681980c4a",
+          "url": "/og/docs/editor-integration.webp?v=7cbb1a2598b5",
+          "version": "7cbb1a2598b5",
           "width": 1200
         }
       ],
@@ -203,15 +203,15 @@
     },
     "/docs/agent-skills/": {
       "alt": "Agent Skills — Astro Doctor",
-      "description": "Teach Claude, Cursor, and Copilot Workspace the astro-doctor rule set so AI-generated Astro code follows best practices.",
+      "description": "Teach Claude, Cursor, and Copilot Workspace the Astro Doctor rule set so AI-generated Astro code follows best practices.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs/agent-skills.webp",
           "primary": true,
-          "url": "/og/docs/agent-skills.webp?v=780a0126e447",
-          "version": "780a0126e447",
+          "url": "/og/docs/agent-skills.webp?v=23285df1f079",
+          "version": "23285df1f079",
           "width": 1200
         }
       ],
@@ -230,8 +230,8 @@
           "height": 630,
           "output": "docs/changelog.webp",
           "primary": true,
-          "url": "/og/docs/changelog.webp?v=fd80307f41e0",
-          "version": "fd80307f41e0",
+          "url": "/og/docs/changelog.webp?v=ccf6b719bf23",
+          "version": "ccf6b719bf23",
           "width": 1200
         }
       ],
@@ -243,15 +243,15 @@
     },
     "/docs/rules/": {
       "alt": "Rules Overview — Astro Doctor",
-      "description": "All astro-doctor ESLint rules organized by category — performance, accessibility, security, and best-practices.",
+      "description": "All Astro Doctor ESLint rules organized by category — performance, accessibility, security, and best-practices.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs/rules.webp",
           "primary": true,
-          "url": "/og/docs/rules.webp?v=0b5469472947",
-          "version": "0b5469472947",
+          "url": "/og/docs/rules.webp?v=02608cd9ff1d",
+          "version": "02608cd9ff1d",
           "width": 1200
         }
       ],
@@ -263,15 +263,15 @@
     },
     "/docs/rules/no-client-load-overuse/": {
       "alt": "no-client-load-overuse — Astro Doctor",
-      "description": "Prefer client:idle or client:visible over client:load for interactive islands.",
+      "description": "Limit the number of islands that hydrate immediately with client:load.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs/rules/no-client-load-overuse.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-client-load-overuse.webp?v=f24e94b92089",
-          "version": "f24e94b92089",
+          "url": "/og/docs/rules/no-client-load-overuse.webp?v=aae022e215e4",
+          "version": "aae022e215e4",
           "width": 1200
         }
       ],
@@ -281,17 +281,77 @@
       ],
       "title": "no-client-load-overuse"
     },
+    "/docs/rules/no-hydration-in-loop/": {
+      "alt": "no-hydration-in-loop — Astro Doctor",
+      "description": "Review islands created inside map() and flatMap() callbacks.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/no-hydration-in-loop.webp",
+          "primary": true,
+          "url": "/og/docs/rules/no-hydration-in-loop.webp?v=6d6c105e0887",
+          "version": "6d6c105e0887",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/no-hydration-in-loop/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "no-hydration-in-loop"
+    },
+    "/docs/rules/no-fetch-waterfall/": {
+      "alt": "no-fetch-waterfall — Astro Doctor",
+      "description": "Start independent fetch requests together in Astro frontmatter.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/no-fetch-waterfall.webp",
+          "primary": true,
+          "url": "/og/docs/rules/no-fetch-waterfall.webp?v=13b3e720b63a",
+          "version": "13b3e720b63a",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/no-fetch-waterfall/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "no-fetch-waterfall"
+    },
+    "/docs/rules/no-collection-refetch/": {
+      "alt": "no-collection-refetch — Astro Doctor",
+      "description": "Reuse collection entries from getStaticPaths() when rendering each page.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/no-collection-refetch.webp",
+          "primary": true,
+          "url": "/og/docs/rules/no-collection-refetch.webp?v=da58b1faecf6",
+          "version": "da58b1faecf6",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/no-collection-refetch/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "no-collection-refetch"
+    },
     "/docs/rules/use-astro-image/": {
       "alt": "use-astro-image — Astro Doctor",
-      "description": "Use <Image> from astro:assets instead of raw <img> tags.",
+      "description": "Use <Image> or <Picture> from astro:assets for images that need optimization.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs/rules/use-astro-image.webp",
           "primary": true,
-          "url": "/og/docs/rules/use-astro-image.webp?v=6fb831e1814a",
-          "version": "6fb831e1814a",
+          "url": "/og/docs/rules/use-astro-image.webp?v=244fe9fb11d5",
+          "version": "244fe9fb11d5",
           "width": 1200
         }
       ],
@@ -310,8 +370,8 @@
           "height": 630,
           "output": "docs/rules/require-image-dimensions.webp",
           "primary": true,
-          "url": "/og/docs/rules/require-image-dimensions.webp?v=5daa18ef02ae",
-          "version": "5daa18ef02ae",
+          "url": "/og/docs/rules/require-image-dimensions.webp?v=e4014e5162af",
+          "version": "e4014e5162af",
           "width": 1200
         }
       ],
@@ -320,6 +380,26 @@
         "TechArticle"
       ],
       "title": "require-image-dimensions"
+    },
+    "/docs/rules/no-conflicting-image-priority/": {
+      "alt": "no-conflicting-image-priority — Astro Doctor",
+      "description": "Avoid combining lazy loading with high fetch priority on the same image.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/no-conflicting-image-priority.webp",
+          "primary": true,
+          "url": "/og/docs/rules/no-conflicting-image-priority.webp?v=5b7b3f9a950c",
+          "version": "5b7b3f9a950c",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/no-conflicting-image-priority/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "no-conflicting-image-priority"
     },
     "/docs/rules/no-missing-alt/": {
       "alt": "no-missing-alt — Astro Doctor",
@@ -330,8 +410,8 @@
           "height": 630,
           "output": "docs/rules/no-missing-alt.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-missing-alt.webp?v=35eb48664a53",
-          "version": "35eb48664a53",
+          "url": "/og/docs/rules/no-missing-alt.webp?v=d7775986e318",
+          "version": "d7775986e318",
           "width": 1200
         }
       ],
@@ -350,8 +430,8 @@
           "height": 630,
           "output": "docs/rules/no-set-html.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-set-html.webp?v=ed8d10a4339e",
-          "version": "ed8d10a4339e",
+          "url": "/og/docs/rules/no-set-html.webp?v=bc3b2f4208e6",
+          "version": "bc3b2f4208e6",
           "width": 1200
         }
       ],
@@ -370,8 +450,8 @@
           "height": 630,
           "output": "docs/rules/no-public-secret-env.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-public-secret-env.webp?v=1ab3ac32f219",
-          "version": "1ab3ac32f219",
+          "url": "/og/docs/rules/no-public-secret-env.webp?v=a70c9c9eb779",
+          "version": "a70c9c9eb779",
           "width": 1200
         }
       ],
@@ -383,15 +463,15 @@
     },
     "/docs/rules/prefer-class-list/": {
       "alt": "prefer-class-list — Astro Doctor",
-      "description": "Use class:list directive for conditional or dynamic class names.",
+      "description": "Use class:list to combine complete class names and conditional classes.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs/rules/prefer-class-list.webp",
           "primary": true,
-          "url": "/og/docs/rules/prefer-class-list.webp?v=766d9a1ebd4e",
-          "version": "766d9a1ebd4e",
+          "url": "/og/docs/rules/prefer-class-list.webp?v=c7ebbbc9d458",
+          "version": "c7ebbbc9d458",
           "width": 1200
         }
       ],
@@ -403,15 +483,15 @@
     },
     "/docs/rules/no-blocking-script/": {
       "alt": "no-blocking-script — Astro Doctor",
-      "description": "Disallow render-blocking <script src=\"...\"> tags — add defer, async, or type=\"module\".",
+      "description": "Keep external scripts from blocking HTML parsing.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs/rules/no-blocking-script.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-blocking-script.webp?v=a2f094bfd46b",
-          "version": "a2f094bfd46b",
+          "url": "/og/docs/rules/no-blocking-script.webp?v=ccf36494adff",
+          "version": "ccf36494adff",
           "width": 1200
         }
       ],
@@ -430,8 +510,8 @@
           "height": 630,
           "output": "docs/rules/no-unprocessed-script-surprises.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-unprocessed-script-surprises.webp?v=b97f521064f8",
-          "version": "b97f521064f8",
+          "url": "/og/docs/rules/no-unprocessed-script-surprises.webp?v=0fb0ed7961dd",
+          "version": "0fb0ed7961dd",
           "width": 1200
         }
       ],
@@ -450,8 +530,8 @@
           "height": 630,
           "output": "docs/rules/no-missing-lang.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-missing-lang.webp?v=1ec9e237b892",
-          "version": "1ec9e237b892",
+          "url": "/og/docs/rules/no-missing-lang.webp?v=1fcd77700b11",
+          "version": "1fcd77700b11",
           "width": 1200
         }
       ],
@@ -470,8 +550,8 @@
           "height": 630,
           "output": "docs/rules/require-island-fallback.webp",
           "primary": true,
-          "url": "/og/docs/rules/require-island-fallback.webp?v=97524a56ed72",
-          "version": "97524a56ed72",
+          "url": "/og/docs/rules/require-island-fallback.webp?v=9358c5347c94",
+          "version": "9358c5347c94",
           "width": 1200
         }
       ],
@@ -480,6 +560,106 @@
         "TechArticle"
       ],
       "title": "require-island-fallback"
+    },
+    "/docs/rules/no-astro-component-hydration/": {
+      "alt": "no-astro-component-hydration — Astro Doctor",
+      "description": "Remove client directives from directly imported .astro components.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/no-astro-component-hydration.webp",
+          "primary": true,
+          "url": "/og/docs/rules/no-astro-component-hydration.webp?v=338e7a2b7421",
+          "version": "338e7a2b7421",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/no-astro-component-hydration/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "no-astro-component-hydration"
+    },
+    "/docs/rules/no-non-serializable-island-props/": {
+      "alt": "no-non-serializable-island-props — Astro Doctor",
+      "description": "Keep functions out of props sent to hydrated framework components.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/no-non-serializable-island-props.webp",
+          "primary": true,
+          "url": "/og/docs/rules/no-non-serializable-island-props.webp?v=ce03fe17467c",
+          "version": "ce03fe17467c",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/no-non-serializable-island-props/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "no-non-serializable-island-props"
+    },
+    "/docs/rules/no-prerender-mismatch/": {
+      "alt": "no-prerender-mismatch — Astro Doctor",
+      "description": "Avoid exporting getStaticPaths() alongside prerender = false.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/no-prerender-mismatch.webp",
+          "primary": true,
+          "url": "/og/docs/rules/no-prerender-mismatch.webp?v=27d2624aa78d",
+          "version": "27d2624aa78d",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/no-prerender-mismatch/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "no-prerender-mismatch"
+    },
+    "/docs/rules/no-browser-globals-in-frontmatter/": {
+      "alt": "no-browser-globals-in-frontmatter — Astro Doctor",
+      "description": "Avoid unguarded browser globals in Astro frontmatter.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/no-browser-globals-in-frontmatter.webp",
+          "primary": true,
+          "url": "/og/docs/rules/no-browser-globals-in-frontmatter.webp?v=d26de759ef64",
+          "version": "d26de759ef64",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/no-browser-globals-in-frontmatter/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "no-browser-globals-in-frontmatter"
+    },
+    "/docs/rules/no-duplicate-navigation-listeners/": {
+      "alt": "no-duplicate-navigation-listeners — Astro Doctor",
+      "description": "Avoid adding persistent window or document listeners on every navigation.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/no-duplicate-navigation-listeners.webp",
+          "primary": true,
+          "url": "/og/docs/rules/no-duplicate-navigation-listeners.webp?v=ce1ec087c397",
+          "version": "ce1ec087c397",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/no-duplicate-navigation-listeners/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "no-duplicate-navigation-listeners"
     },
     "/docs/rules/no-process-env/": {
       "alt": "no-process-env — Astro Doctor",
@@ -490,8 +670,8 @@
           "height": 630,
           "output": "docs/rules/no-process-env.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-process-env.webp?v=cb0850757853",
-          "version": "cb0850757853",
+          "url": "/og/docs/rules/no-process-env.webp?v=fb7375baf90e",
+          "version": "fb7375baf90e",
           "width": 1200
         }
       ],
@@ -503,15 +683,15 @@
     },
     "/docs/rules/prefer-content-collections/": {
       "alt": "prefer-content-collections — Astro Doctor",
-      "description": "Prefer Content Collections over Astro.glob() or import.meta.glob() for Markdown and MDX files.",
+      "description": "Consider content collections for Markdown, MDX and Markdoc glob imports.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs/rules/prefer-content-collections.webp",
           "primary": true,
-          "url": "/og/docs/rules/prefer-content-collections.webp?v=29c1da8a61bf",
-          "version": "29c1da8a61bf",
+          "url": "/og/docs/rules/prefer-content-collections.webp?v=ed7ef43717b4",
+          "version": "ed7ef43717b4",
           "width": 1200
         }
       ],
@@ -530,8 +710,8 @@
           "height": 630,
           "output": "docs/rules/no-disabled-origin-check.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-disabled-origin-check.webp?v=a41cbdbde289",
-          "version": "a41cbdbde289",
+          "url": "/og/docs/rules/no-disabled-origin-check.webp?v=7ad4ba1f9a95",
+          "version": "7ad4ba1f9a95",
           "width": 1200
         }
       ],
@@ -550,8 +730,8 @@
           "height": 630,
           "output": "docs/rules/no-insecure-session-cookie.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-insecure-session-cookie.webp?v=d79f5e5a908e",
-          "version": "d79f5e5a908e",
+          "url": "/og/docs/rules/no-insecure-session-cookie.webp?v=6f7ad351a762",
+          "version": "6f7ad351a762",
           "width": 1200
         }
       ],
@@ -570,8 +750,8 @@
           "height": 630,
           "output": "docs/rules/no-open-allowed-domains.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-open-allowed-domains.webp?v=fc20db4bbc9e",
-          "version": "fc20db4bbc9e",
+          "url": "/og/docs/rules/no-open-allowed-domains.webp?v=7ced4cce0a0d",
+          "version": "7ced4cce0a0d",
           "width": 1200
         }
       ],
@@ -590,8 +770,8 @@
           "height": 630,
           "output": "docs/rules/no-legacy-astro-7-experimental-flags.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-legacy-astro-7-experimental-flags.webp?v=b51a6ecbd3ba",
-          "version": "b51a6ecbd3ba",
+          "url": "/og/docs/rules/no-legacy-astro-7-experimental-flags.webp?v=ee63643990db",
+          "version": "ee63643990db",
           "width": 1200
         }
       ],
@@ -601,17 +781,57 @@
       ],
       "title": "no-legacy-astro-7-experimental-flags"
     },
+    "/docs/rules/no-legacy-astro-7-markdown/": {
+      "alt": "no-legacy-astro-7-markdown — Astro Doctor",
+      "description": "Move legacy Markdown plugin options into a processor in Astro 7 and later.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/no-legacy-astro-7-markdown.webp",
+          "primary": true,
+          "url": "/og/docs/rules/no-legacy-astro-7-markdown.webp?v=4969270c0357",
+          "version": "4969270c0357",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/no-legacy-astro-7-markdown/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "no-legacy-astro-7-markdown"
+    },
+    "/docs/rules/no-removed-astro-db/": {
+      "alt": "no-removed-astro-db — Astro Doctor",
+      "description": "Replace the @astrojs/db integration in projects using Astro 7 or later.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/no-removed-astro-db.webp",
+          "primary": true,
+          "url": "/og/docs/rules/no-removed-astro-db.webp?v=0e969d385b86",
+          "version": "0e969d385b86",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/no-removed-astro-db/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "no-removed-astro-db"
+    },
     "/docs/rules/prefer-env-schema/": {
       "alt": "prefer-env-schema — Astro Doctor",
-      "description": "Define an Astro env schema for variables documented in .env.example.",
+      "description": "Define an Astro env schema for documented variables used by the app.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs/rules/prefer-env-schema.webp",
           "primary": true,
-          "url": "/og/docs/rules/prefer-env-schema.webp?v=b653bb7cc81f",
-          "version": "b653bb7cc81f",
+          "url": "/og/docs/rules/prefer-env-schema.webp?v=503a34fcca3d",
+          "version": "503a34fcca3d",
           "width": 1200
         }
       ],
@@ -630,8 +850,8 @@
           "height": 630,
           "output": "docs/rules/prefer-pnpm.webp",
           "primary": true,
-          "url": "/og/docs/rules/prefer-pnpm.webp?v=d6f85a0c9152",
-          "version": "d6f85a0c9152",
+          "url": "/og/docs/rules/prefer-pnpm.webp?v=8d01f8a6370a",
+          "version": "8d01f8a6370a",
           "width": 1200
         }
       ],
@@ -650,8 +870,8 @@
           "height": 630,
           "output": "docs/rules/require-action-input-schema.webp",
           "primary": true,
-          "url": "/og/docs/rules/require-action-input-schema.webp?v=68b52e180e55",
-          "version": "68b52e180e55",
+          "url": "/og/docs/rules/require-action-input-schema.webp?v=e6f061993f7e",
+          "version": "e6f061993f7e",
           "width": 1200
         }
       ],
@@ -670,8 +890,8 @@
           "height": 630,
           "output": "docs/rules/require-client-router-script-lifecycle.webp",
           "primary": true,
-          "url": "/og/docs/rules/require-client-router-script-lifecycle.webp?v=e3901c5cca5a",
-          "version": "e3901c5cca5a",
+          "url": "/og/docs/rules/require-client-router-script-lifecycle.webp?v=3e94a8411918",
+          "version": "3e94a8411918",
           "width": 1200
         }
       ],
@@ -690,8 +910,8 @@
           "height": 630,
           "output": "docs/rules/require-content-config.webp",
           "primary": true,
-          "url": "/og/docs/rules/require-content-config.webp?v=909f524fac5e",
-          "version": "909f524fac5e",
+          "url": "/og/docs/rules/require-content-config.webp?v=0e2fe69efc7b",
+          "version": "0e2fe69efc7b",
           "width": 1200
         }
       ],
@@ -710,8 +930,8 @@
           "height": 630,
           "output": "docs/rules/require-fetch-default-export.webp",
           "primary": true,
-          "url": "/og/docs/rules/require-fetch-default-export.webp?v=cb28bf1d1e30",
-          "version": "cb28bf1d1e30",
+          "url": "/og/docs/rules/require-fetch-default-export.webp?v=7ea3b69a847c",
+          "version": "7ea3b69a847c",
           "width": 1200
         }
       ],
@@ -720,6 +940,46 @@
         "TechArticle"
       ],
       "title": "require-fetch-default-export"
+    },
+    "/docs/rules/require-server-adapter/": {
+      "alt": "require-server-adapter — Astro Doctor",
+      "description": "Configure an adapter for on-demand rendering.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/require-server-adapter.webp",
+          "primary": true,
+          "url": "/og/docs/rules/require-server-adapter.webp?v=ec5f31c274d8",
+          "version": "ec5f31c274d8",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/require-server-adapter/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "require-server-adapter"
+    },
+    "/docs/rules/require-sitemap-site/": {
+      "alt": "require-sitemap-site — Astro Doctor",
+      "description": "Set an absolute site URL when using @astrojs/sitemap.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/require-sitemap-site.webp",
+          "primary": true,
+          "url": "/og/docs/rules/require-sitemap-site.webp?v=c0525da26ae4",
+          "version": "c0525da26ae4",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/require-sitemap-site/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "require-sitemap-site"
     }
   },
   "version": 1

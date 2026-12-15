@@ -1,0 +1,364 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  --ink: var(--vscode-foreground);
+  --muted: var(--vscode-descriptionForeground);
+  --line: var(--vscode-contrastBorder, color-mix(in srgb, var(--ink) 14%, transparent));
+  --surface: color-mix(in srgb, var(--ink) 3%, var(--vscode-sideBar-background));
+  --success: var(--vscode-charts-green, var(--ink));
+  --warning: var(--vscode-editorWarning-foreground, var(--ink));
+  --danger: var(--vscode-editorError-foreground, var(--ink));
+  --accent: var(--success);
+  background: var(--vscode-sideBar-background);
+  color: var(--ink);
+  font: var(--vscode-font-size, 13px) / 1.45 var(--vscode-font-family, system-ui);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+body.vscode-dark {
+  --success: #84f4be;
+}
+body.vscode-light {
+  --success: #067354;
+  --warning: #956000;
+  --danger: #bc303e;
+}
+[data-tone="warning"] {
+  --accent: var(--warning);
+}
+[data-tone="danger"],
+[data-type="error"] {
+  --accent: var(--danger);
+}
+[data-type="disabled"] {
+  --accent: var(--muted);
+}
+.danger {
+  color: var(--danger);
+}
+.warning {
+  color: var(--warning);
+}
+.success {
+  color: var(--success);
+}
+
+main {
+  padding: 12px;
+}
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.symbols {
+  position: absolute;
+}
+.icon {
+  width: 1.23em;
+  height: 1.23em;
+  flex: none;
+}
+h1,
+h2,
+summary,
+strong {
+  font-weight: 600;
+}
+h1 {
+  font-size: 1.17em;
+  letter-spacing: -0.02em;
+}
+button,
+summary {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
+}
+
+#state {
+  margin-block: 2em;
+  padding: 1.5em 0.5em;
+  text-align: center;
+}
+.pulse {
+  color: var(--accent);
+  width: 6em;
+  height: 2.2em;
+}
+:where(#state) .pulse {
+  margin-bottom: 0.75em;
+}
+#state-description {
+  color: var(--muted);
+  max-width: 30em;
+  margin: 0.4em auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-type="loading"] .pulse,
+  [aria-busy="true"] .pulse {
+    stroke-dasharray: 38 120;
+    animation: scan 1.4s linear infinite;
+  }
+}
+@keyframes scan {
+  to {
+    stroke-dashoffset: -158;
+  }
+}
+
+.overview {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.health {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 5vw, 22px);
+  padding: 14px clamp(10px, 5vw, 22px);
+  background: linear-gradient(115deg, color-mix(in srgb, var(--accent) 9%, transparent), transparent);
+}
+.dial {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: clamp(72px, 29vw, 100px);
+  aspect-ratio: 1;
+  flex: none;
+  line-height: 1.1;
+}
+.dial svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  color: var(--accent);
+  stroke-width: 6;
+}
+.ticks {
+  stroke-width: 3;
+  stroke-linecap: butt;
+  opacity: 0.55;
+}
+.track {
+  stroke: var(--ink);
+  opacity: 0.12;
+}
+#arc {
+  stroke-linecap: butt;
+}
+#score {
+  font-size: clamp(22px, 9vw, 32px);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+.dial span {
+  color: var(--muted);
+  font-size: 10px;
+}
+.summary {
+  flex: 1;
+  min-width: 0;
+}
+.grade-line {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 5px;
+}
+.grade-line .pulse {
+  flex: 1;
+  min-width: 0;
+  max-width: 7em;
+  height: 1.85em;
+}
+#grade {
+  color: var(--accent);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-weight: 600;
+  font-size: 0.9em;
+  border-radius: 4px;
+  padding: 2px 7px;
+}
+#scope {
+  color: var(--muted);
+  font-size: 0.92em;
+}
+.counts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding-block: 10px;
+  font-weight: 500;
+  border-top: 1px solid var(--line);
+}
+.counts div,
+#clean:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.counts div + div {
+  border-left: 1px solid var(--line);
+}
+.zero,
+:where(.zero) .icon {
+  color: var(--muted);
+}
+#clean:not([hidden]) {
+  margin-top: 16px;
+  color: var(--success);
+}
+
+details {
+  padding-block: 14px;
+  border-bottom: 1px solid var(--line);
+}
+summary,
+h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1em;
+}
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary .icon,
+.category .icon,
+.arrow {
+  color: var(--muted);
+}
+details[open] summary .icon {
+  transform: rotate(90deg);
+}
+.categories {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: 10px 8px;
+  margin-top: 12px;
+  font-size: 0.95em;
+}
+.category {
+  display: contents;
+}
+.category strong {
+  text-align: right;
+}
+.meter {
+  width: 100%;
+  height: 5px;
+  fill: currentColor;
+  stroke: none;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+#findings {
+  padding-top: 14px;
+}
+#issue-count {
+  color: var(--vscode-badge-foreground);
+  background: var(--vscode-badge-background);
+  font-size: 0.85em;
+  border-radius: 12px;
+  padding: 1px 7px;
+}
+#issues {
+  display: grid;
+  gap: 8px;
+  margin-block: 10px;
+}
+.issue {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 6px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  align-items: center;
+  background: var(--surface);
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  padding: 10px;
+}
+.issue:hover,
+.issue:focus-visible {
+  background: var(--vscode-list-hoverBackground);
+}
+.issue:hover .arrow,
+.issue:focus-visible .arrow {
+  color: var(--vscode-textLink-foreground);
+}
+.location {
+  display: flex;
+  align-items: baseline;
+}
+.location span,
+code {
+  font: 0.9em var(--vscode-editor-font-family, monospace);
+}
+.location span,
+.meta {
+  color: var(--muted);
+}
+.message,
+.meta {
+  grid-column: 1 / -1;
+}
+.message {
+  font-size: 0.95em;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 8px;
+  font-size: 0.9em;
+}
+code {
+  background: var(--vscode-textCodeBlock-background);
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+
+@media (max-width: 240px) {
+  main {
+    padding: 8px;
+  }
+  .health {
+    gap: 8px;
+    padding: 10px 6px;
+  }
+  .grade-line .pulse,
+  .category .icon {
+    display: none;
+  }
+  .categories {
+    grid-template-columns: auto 1fr auto;
+    gap: 8px 5px;
+  }
+  .counts {
+    font-size: 0.9em;
+  }
+  .counts div {
+    gap: 3px;
+  }
+}

@@ -1,14 +1,11 @@
 import { RULE_DOCS_BASE_URL } from '../constants.js'
-import type { AstroAttributeNode } from '../utils/astro-ast.js'
 import { forEachAstroElement, reportAstroNode } from '../utils/astro-ast.js'
+import { hasAstroAttribute } from '../utils/attribute.js'
+import { createSpreadAttributeCheck } from '../utils/create-spread-attribute-check.js'
 import { createRule, isAstroFile } from '../utils/rule.js'
 
 const IMAGE_ELEMENT_NAMES = new Set(['img', 'Image', 'Picture'])
 const ALT_ATTRIBUTE_NAME = 'alt'
-
-const hasAltAttribute = (
-  attributes: readonly AstroAttributeNode[]
-): boolean => attributes.some(attributeNode => attributeNode.name === ALT_ATTRIBUTE_NAME)
 
 export default createRule({
   meta: {
@@ -30,10 +27,13 @@ export default createRule({
 
     return {
       Program() {
-        forEachAstroElement(context, elementNode => {
-          if (!elementNode.name || !IMAGE_ELEMENT_NAMES.has(elementNode.name)) return
+        const hasSpreadAlt = createSpreadAttributeCheck(context, ALT_ATTRIBUTE_NAME)
 
-          if (hasAltAttribute(elementNode.attributes ?? [])) return
+        forEachAstroElement(context, elementNode => {
+          if (!IMAGE_ELEMENT_NAMES.has(elementNode.name)) return
+
+          if (hasAstroAttribute(elementNode.attributes, ALT_ATTRIBUTE_NAME) || hasSpreadAlt(elementNode.openingElement))
+            return
 
           reportAstroNode(context, elementNode, 'missingAlt')
         })

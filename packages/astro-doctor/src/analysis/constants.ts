@@ -1,0 +1,34 @@
+import { BlockList } from 'node:net'
+
+export const MAX_EXTERNAL_LINK_CONCURRENCY = 4
+export const EXTERNAL_LINK_TIMEOUT_MS = 10_000
+export const MAX_EXTERNAL_LINK_REDIRECTS = 5
+export const HTTP_SUCCESS_MIN_STATUS = 200
+export const HTTP_SUCCESS_MAX_STATUS = 299
+export const HTTP_REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
+export const HTTP_RETRY_GET_STATUSES = new Set([403, 405, 501])
+export const NONPUBLIC_ADDRESS_REASON = 'Cannot verify a nonpublic address'
+
+export const NONPUBLIC_ADDRESSES = new BlockList()
+NONPUBLIC_ADDRESSES.addSubnet('0.0.0.0', 8)
+NONPUBLIC_ADDRESSES.addSubnet('10.0.0.0', 8)
+NONPUBLIC_ADDRESSES.addSubnet('100.64.0.0', 10)
+NONPUBLIC_ADDRESSES.addSubnet('127.0.0.0', 8)
+NONPUBLIC_ADDRESSES.addAddress('168.63.129.16')
+NONPUBLIC_ADDRESSES.addSubnet('169.254.0.0', 16)
+NONPUBLIC_ADDRESSES.addSubnet('172.16.0.0', 12)
+NONPUBLIC_ADDRESSES.addSubnet('192.0.0.0', 24)
+NONPUBLIC_ADDRESSES.addSubnet('192.0.2.0', 24)
+NONPUBLIC_ADDRESSES.addSubnet('192.88.99.0', 24)
+NONPUBLIC_ADDRESSES.addSubnet('192.168.0.0', 16)
+NONPUBLIC_ADDRESSES.addSubnet('198.18.0.0', 15)
+NONPUBLIC_ADDRESSES.addSubnet('198.51.100.0', 24)
+NONPUBLIC_ADDRESSES.addSubnet('203.0.113.0', 24)
+NONPUBLIC_ADDRESSES.addSubnet('224.0.0.0', 3)
+NONPUBLIC_ADDRESSES.addSubnet('2001::', 23, 'ipv6')
+NONPUBLIC_ADDRESSES.addSubnet('2001:db8::', 32, 'ipv6')
+NONPUBLIC_ADDRESSES.addSubnet('2002::', 16, 'ipv6')
+NONPUBLIC_ADDRESSES.addSubnet('3fff::', 20, 'ipv6')
+
+export const IPV6_GLOBAL_UNICAST = new BlockList()
+IPV6_GLOBAL_UNICAST.addSubnet('2000::', 3, 'ipv6')

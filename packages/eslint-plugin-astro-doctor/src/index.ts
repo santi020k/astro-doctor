@@ -3,13 +3,8 @@ import { createRequire } from 'node:module'
 import * as typescriptParser from '@typescript-eslint/parser'
 import * as astroParser from 'astro-eslint-parser'
 import type { Linter } from 'eslint'
-
+import { ASTRO_ESLINT_PLUGINS, disableDuplicateAstroDoctorRules, getAstroEcosystemRules } from './astro-rules.js'
 import { RECOMMENDED_RULES, rules } from './rules/index.js'
-import {
-  ASTRO_ESLINT_PLUGINS,
-  disableDuplicateAstroDoctorRules,
-  getAstroEcosystemRules
-} from './astro-rules.js'
 
 const require = createRequire(import.meta.url)
 
@@ -57,7 +52,8 @@ plugin.configs.recommended = {
   })
 }
 
-const getStrictAstroDoctorRules = (): Record<string, 'error'> => Object.fromEntries(Object.keys(RECOMMENDED_RULES).map(ruleId => [ruleId, 'error']))
+const getStrictAstroDoctorRules = (): Record<string, 'error'> =>
+  Object.fromEntries(Object.keys(RECOMMENDED_RULES).map(ruleId => [ruleId, 'error']))
 
 plugin.configs.strict = {
   ...plugin.configs.recommended,
@@ -76,7 +72,6 @@ plugin.configs.all = {
 }
 
 export default plugin
-export { RECOMMENDED_RULES, rules }
 export type { AstroRulePreset, RuleSeverity } from './astro-rules.js'
 export {
   ASTRO_ESLINT_PLUGINS,
@@ -89,3 +84,5 @@ export {
   getAstroRuleDocUrl
 } from './astro-rules.js'
 export type { AstroDoctorRule, RuleCategory } from './types.js'
+export { isPublicSecretEnv } from './utils/is-public-secret-env.js'
+export { RECOMMENDED_RULES, rules }

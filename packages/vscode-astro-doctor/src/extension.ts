@@ -9,11 +9,10 @@ import {
   type LanguageClientOptions,
   type ServerOptions,
   type StaticFeature,
-  TransportKind,
+  TransportKind
 } from 'vscode-languageclient/node'
-
-import { resolveNodeCommand } from './utils/resolve-node-command'
 import { AstroDoctorSidebarProvider, type HealthScoreData, type TopIssueData } from './sidebar-provider'
+import { resolveNodeCommand } from './utils/resolve-node-command'
 
 const noop = (): void => {
   // intentionally swallows errors from fire-and-forget calls
@@ -65,26 +64,19 @@ export const resolveRuntime = (context: vscode.ExtensionContext): ExtensionRunti
     return { environment: ENV_PRODUCTION, preferWorkspaceServer: false }
   }
 
-  return context.extensionMode === vscode.ExtensionMode.Development ? { environment: ENV_LOCAL, preferWorkspaceServer: true } : { environment: ENV_PRODUCTION, preferWorkspaceServer: false }
+  return context.extensionMode === vscode.ExtensionMode.Development
+    ? { environment: ENV_LOCAL, preferWorkspaceServer: true }
+    : { environment: ENV_PRODUCTION, preferWorkspaceServer: false }
 }
 
-export const resolveConfiguredServer = (
-  configuration: vscode.WorkspaceConfiguration,
-): ResolvedServer | undefined => {
+export const resolveConfiguredServer = (configuration: vscode.WorkspaceConfiguration): ResolvedServer | undefined => {
   const explicitPath = configuration.get<string>('serverPath', '').trim()
 
   return explicitPath.length > 0 ? { args: ['experimental-lsp'], command: explicitPath, shell: false } : undefined
 }
 
 export const resolveDevelopmentServer = async (extensionPath: string): Promise<ResolvedServer | undefined> => {
-  const developmentServer = path.join(
-    extensionPath,
-    '..',
-    'astro-doctor',
-    'dist',
-    'bin',
-    'astro-doctor.js',
-  )
+  const developmentServer = path.join(extensionPath, '..', 'astro-doctor', 'dist', 'bin', 'astro-doctor.js')
 
   try {
     await vscode.workspace.fs.stat(vscode.Uri.file(developmentServer))
@@ -92,7 +84,7 @@ export const resolveDevelopmentServer = async (extensionPath: string): Promise<R
     return {
       args: [developmentServer, 'experimental-lsp'],
       command: process.execPath,
-      shell: false,
+      shell: false
     }
   } catch {
     return undefined
@@ -102,19 +94,17 @@ export const resolveDevelopmentServer = async (extensionPath: string): Promise<R
 export const resolveWorkspaceServer = async (): Promise<ResolvedServer | undefined> => {
   const binName = IS_WINDOWS ? 'astro-doctor.cmd' : 'astro-doctor'
 
-  for (const folder of vscode.workspace.workspaceFolders ?? []) {
+  const candidates = (vscode.workspace.workspaceFolders ?? []).map(async folder => {
     const localBin = path.join(folder.uri.fsPath, 'node_modules', '.bin', binName)
 
-    try {
-      await vscode.workspace.fs.stat(vscode.Uri.file(localBin))
+    await vscode.workspace.fs.stat(vscode.Uri.file(localBin))
 
-      return { args: ['experimental-lsp'], command: localBin, shell: IS_WINDOWS }
-    } catch {
-      // ignore
-    }
-  }
+    return { args: ['experimental-lsp'], command: localBin, shell: IS_WINDOWS }
+  })
 
-  return undefined
+  const results = await Promise.allSettled(candidates)
+
+  return results.find(result => result.status === 'fulfilled')?.value
 }
 
 export const resolveBundledServer = async (extensionPath: string): Promise<string | undefined> => {
@@ -129,9 +119,7 @@ export const resolveBundledServer = async (extensionPath: string): Promise<strin
   }
 }
 
-const showMissingServer = async (
-  outputChannel: vscode.OutputChannel,
-): Promise<void> => {
+const showMissingServer = async (outputChannel: vscode.OutputChannel): Promise<void> => {
   const message = `${CLIENT_NAME}: language server not found. Reinstall the extension, install @santi020k/astro-doctor locally, or set astroDoctor.serverPath.`
 
   outputChannel.appendLine(message)
@@ -142,15 +130,14 @@ const showMissingServer = async (
 export const getStartFailureMessage = (error: unknown): string => {
   const errorMessage = error instanceof Error ? error.message : String(error)
 
-  return errorMessage.includes('ENOENT') && errorMessage.toLowerCase().includes('node') ? `${CLIENT_NAME}: Node.js was not found. Install Node.js ^22.22.3, ^24.16.0, or >=26.3.0, or set astroDoctor.nodePath to its executable.` : `${CLIENT_NAME}: failed to start. Reinstall the extension, install @santi020k/astro-doctor locally, or set astroDoctor.serverPath.`
+  return errorMessage.includes('ENOENT') && errorMessage.toLowerCase().includes('node')
+    ? `${CLIENT_NAME}: Node.js was not found. Install Node.js ^22.22.3, ^24.16.0, or >=26.3.0, or set astroDoctor.nodePath to its executable.`
+    : `${CLIENT_NAME}: failed to start. Reinstall the extension, install @santi020k/astro-doctor locally, or set astroDoctor.serverPath.`
 }
 
-const showStartFailure = async (
-  outputChannel: vscode.OutputChannel,
-  error: unknown,
-): Promise<void> => {
+const showStartFailure = async (outputChannel: vscode.OutputChannel, error: unknown): Promise<void> => {
   outputChannel.appendLine(
-    `Failed to start the Astro Doctor language server: ${error instanceof Error ? error.message : String(error)}`,
+    `Failed to start the Astro Doctor language server: ${error instanceof Error ? error.message : String(error)}`
   )
 
   await vscode.window.showErrorMessage(getStartFailureMessage(error))
@@ -165,11 +152,11 @@ const createExecutable = (resolved: ResolvedServer): Executable => {
     options: {
       env: {
         ...process.env,
-        NODE_OPTIONS: `${nodeOptions} --no-deprecation`.trim(),
+        NODE_OPTIONS: `${nodeOptions} --no-deprecation`.trim()
       },
-      shell: resolved.shell,
+      shell: resolved.shell
     },
-    transport: TransportKind.stdio,
+    transport: TransportKind.stdio
   }
 }
 
@@ -178,7 +165,7 @@ const createExecutableServerOptions = (resolved: ResolvedServer): ServerOptions 
 
   return {
     debug: executable,
-    run: executable,
+    run: executable
   }
 }
 
@@ -186,14 +173,14 @@ const createBundledServerOptions = (serverModule: string, nodeCommand: string): 
   createExecutableServerOptions({
     args: [serverModule, '--stdio'],
     command: nodeCommand,
-    shell: false,
+    shell: false
   })
 
 export const createServerOptions = async (
   configuration: vscode.WorkspaceConfiguration,
   extensionPath: string,
   outputChannel: vscode.OutputChannel,
-  runtime: ExtensionRuntime,
+  runtime: ExtensionRuntime
 ): Promise<ServerOptions | undefined> => {
   const configuredServer = resolveConfiguredServer(configuration)
 
@@ -232,7 +219,7 @@ export const renderStatus = (item: vscode.StatusBarItem, status: ServerStatusPar
   if (!status.quiescent) {
     item.text = '$(sync~spin) Astro Doctor'
 
-    item.tooltip = `${CLIENT_NAME}: scanning…`
+    item.tooltip = status.message ?? `${CLIENT_NAME}: scanning…`
 
     return
   }
@@ -253,9 +240,9 @@ export const createServerStatusFeature = (): StaticFeature => ({
     // no-op: required by StaticFeature interface
   },
   fillClientCapabilities(capabilities: ClientCapabilities) {
-    const experimental = (
-      capabilities.experimental ?? (capabilities.experimental = {})
-    ) as Record<string, unknown>
+    capabilities.experimental ??= {}
+
+    const experimental = capabilities.experimental as Record<string, unknown>
 
     experimental.serverStatusNotification = true
   },
@@ -264,7 +251,7 @@ export const createServerStatusFeature = (): StaticFeature => ({
   },
   initialize() {
     // no-op: required by StaticFeature interface
-  },
+  }
 })
 
 export const activate = async (context: vscode.ExtensionContext): Promise<void> => {
@@ -275,20 +262,14 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 
   const sidebarProvider = new AstroDoctorSidebarProvider()
 
-  const configurationWatcher = vscode.workspace.createFileSystemWatcher(
-    '**/doctor.config.{ts,js,mjs,cjs,json,jsonc}',
-  )
+  const configurationWatcher = vscode.workspace.createFileSystemWatcher('**/doctor.config.{ts,js,mjs,cjs,json,jsonc}')
 
-  const workspaceWatcher = vscode.workspace.createFileSystemWatcher(
-    '**/{pnpm-workspace.yaml,package.json}',
-  )
+  const workspaceWatcher = vscode.workspace.createFileSystemWatcher('**/{pnpm-workspace.yaml,package.json}')
 
-  const statusBarItem = vscode.window.createStatusBarItem(
-    vscode.StatusBarAlignment.Left,
-    STATUS_BAR_PRIORITY,
-  )
+  const statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, STATUS_BAR_PRIORITY)
 
-  statusBarItem.command = COMMAND_SHOW_OUTPUT
+  statusBarItem.name = CLIENT_NAME
+  statusBarItem.command = `${AstroDoctorSidebarProvider.VIEW_TYPE}.focus`
 
   renderStatus(statusBarItem, { health: 'ok', message: `${CLIENT_NAME}: starting…`, quiescent: false })
 
@@ -296,17 +277,14 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 
   let clientNotificationDisposables: vscode.Disposable[] = []
 
-  sidebarProvider.onOpenFile(({ filePath, line }) => {
+  sidebarProvider.onOpenFile(({ filePath, line, column }) => {
     const uri = vscode.Uri.file(filePath)
 
     Promise.resolve(vscode.window.showTextDocument(uri))
-      .then((editor) => {
-        const targetPosition = new vscode.Position(Math.max(0, line - 1), 0)
+      .then(editor => {
+        const targetPosition = new vscode.Position(Math.max(0, line - 1), Math.max(0, column - 1))
 
-        editor.revealRange(
-          new vscode.Range(targetPosition, targetPosition),
-          vscode.TextEditorRevealType.InCenter,
-        )
+        editor.revealRange(new vscode.Range(targetPosition, targetPosition), vscode.TextEditorRevealType.InCenter)
 
         editor.selection = new vscode.Selection(targetPosition, targetPosition)
 
@@ -335,7 +313,7 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 
       statusBarItem.tooltip = `${CLIENT_NAME}: disabled`
 
-      await sidebarProvider.setError('Astro Doctor is disabled in settings.')
+      await sidebarProvider.setDisabled()
 
       return
     }
@@ -343,21 +321,18 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
     renderStatus(statusBarItem, {
       health: 'ok',
       message: `${CLIENT_NAME}: starting…`,
-      quiescent: false,
+      quiescent: false
     })
 
-    const serverOptions = await createServerOptions(
-      configuration,
-      context.extensionPath,
-      outputChannel,
-      runtime,
-    )
+    await sidebarProvider.setLoading()
+
+    const serverOptions = await createServerOptions(configuration, context.extensionPath, outputChannel, runtime)
 
     if (serverOptions === undefined) {
       renderStatus(statusBarItem, {
         health: 'error',
         message: `${CLIENT_NAME}: language server not found`,
-        quiescent: true,
+        quiescent: true
       })
 
       await sidebarProvider.setError('Language server not found.')
@@ -368,14 +343,12 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
     const clientOptions: LanguageClientOptions = {
       documentSelector: [{ language: 'astro', scheme: 'file' }],
       initializationOptions: {
-        scanOnType: configuration.get<boolean>('scanOnType', true),
+        scanOnType: configuration.get<boolean>('scanOnType', true)
       },
       middleware: {
         executeCommand: async (command, commandArguments, forwardToServer) => {
           if (!ACTIVE_FILE_COMMANDS.has(command) || commandArguments.length > 0) {
-            const result: unknown = await Promise.resolve(
-              forwardToServer(command, commandArguments),
-            )
+            const result: unknown = await Promise.resolve(forwardToServer(command, commandArguments))
 
             return result
           }
@@ -384,72 +357,75 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 
           if (activeDocumentUri === undefined) {
             await vscode.window.showInformationMessage(
-              `${CLIENT_NAME}: open an Astro file in the editor to run this command.`,
+              `${CLIENT_NAME}: open an Astro file in the editor to run this command.`
             )
 
             return
           }
 
-          const result: unknown = await Promise.resolve(
-            forwardToServer(command, [{ uri: activeDocumentUri }]),
-          )
+          const result: unknown = await Promise.resolve(forwardToServer(command, [{ uri: activeDocumentUri }]))
 
           return result
-        },
+        }
       },
       outputChannel,
       synchronize: {
-        fileEvents: [configurationWatcher, workspaceWatcher],
+        fileEvents: [configurationWatcher, workspaceWatcher]
       },
-      traceOutputChannel: outputChannel,
+      traceOutputChannel: outputChannel
     }
 
-    const languageClient = new LanguageClient(
-      CLIENT_ID,
-      CLIENT_NAME,
-      serverOptions,
-      clientOptions,
-    )
+    const languageClient = new LanguageClient(CLIENT_ID, CLIENT_NAME, serverOptions, clientOptions)
 
     client = languageClient
 
     languageClient.registerFeature(createServerStatusFeature())
 
+    let hasScore = false
+
     clientNotificationDisposables = [
       languageClient.onNotification(SERVER_STATUS_METHOD, (status: ServerStatusParams) => {
+        if (status.quiescent && status.health === 'ok' && hasScore) return
+
+        hasScore = false
         renderStatus(statusBarItem, status)
 
         if (!status.quiescent) {
           sidebarProvider.setLoading().catch(noop)
-        } else if (status.health === 'error') {
+        } else if (status.health !== 'ok') {
           sidebarProvider.setError(status.message ?? 'Server error').catch(noop)
         }
       }),
       languageClient.onNotification(HEALTH_SCORE_METHOD, (data: HealthScoreData) => {
         sidebarProvider.update(data).catch(noop)
 
-        const label = data.scoreLabel
-        const score = data.score
+        hasScore = true
 
-        if (data.errorCount > 0) {
-          statusBarItem.text = `$(error) Astro Doctor ${score}/100`
-        } else if (data.warningCount > 0) {
-          statusBarItem.text = `$(warning) Astro Doctor ${score}/100`
-        } else {
-          statusBarItem.text = `$(check) Astro Doctor ${score}/100`
+        if (data.fileCount === 0) {
+          statusBarItem.text = '$(circle-slash) Astro Doctor'
+          statusBarItem.tooltip = 'No Astro files found. Open health report.'
+
+          return
         }
 
-        statusBarItem.tooltip = `Astro Doctor: Grade ${label} (${score}/100) — ${data.fileCount} files, ${data.errorCount} errors, ${data.warningCount} warnings`
+        let icon = 'check'
+        if (data.errorCount > 0) icon = 'error'
+        else if (data.warningCount > 0) icon = 'warning'
+
+        statusBarItem.text = `$(${icon}) Astro Doctor ${data.score}/100`
+        statusBarItem.tooltip = [
+          `Astro Doctor · Grade ${data.scoreLabel}`,
+          `Files scanned  ${data.fileCount}   ·   Errors  ${data.errorCount}   ·   Warnings  ${data.warningCount}`,
+          'Open health report'
+        ].join('\n')
       }),
       languageClient.onNotification(TOP_ISSUES_METHOD, (issues: TopIssueData[]) => {
         sidebarProvider.updateTopIssues(issues).catch(noop)
-      }),
+      })
     ]
 
     try {
       await languageClient.start()
-
-      renderStatus(statusBarItem, { health: 'ok', quiescent: true })
     } catch (error) {
       client = undefined
 
@@ -460,12 +436,10 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
       renderStatus(statusBarItem, {
         health: 'error',
         message: `${CLIENT_NAME}: failed to start`,
-        quiescent: true,
+        quiescent: true
       })
 
-      await sidebarProvider.setError(
-        'Failed to start. Ensure Node.js is installed and astro-doctor is available.',
-      )
+      await sidebarProvider.setError('Failed to start. Ensure Node.js is installed and astro-doctor is available.')
 
       await showStartFailure(outputChannel, error)
     }
@@ -482,10 +456,7 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
     configurationWatcher,
     workspaceWatcher,
     statusBarItem,
-    vscode.window.registerWebviewViewProvider(
-      AstroDoctorSidebarProvider.VIEW_TYPE,
-      sidebarProvider,
-    ),
+    vscode.window.registerWebviewViewProvider(AstroDoctorSidebarProvider.VIEW_TYPE, sidebarProvider),
     vscode.commands.registerCommand(COMMAND_SHOW_OUTPUT, () => {
       outputChannel.show()
     }),
@@ -495,14 +466,14 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
     vscode.commands.registerCommand(COMMAND_RESTART, async () => {
       await restartClient()
     }),
-    vscode.workspace.onDidChangeConfiguration((event) => {
+    vscode.workspace.onDidChangeConfiguration(event => {
       if (event.affectsConfiguration(CLIENT_ID)) restartClient().catch(noop)
     }),
     {
       dispose: () => {
         stopClient().catch(noop)
-      },
-    },
+      }
+    }
   )
 
   await startClient()

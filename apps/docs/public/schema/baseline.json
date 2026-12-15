@@ -10,7 +10,7 @@
       "const": "https://doctor.santi020k.com/schema/baseline.json"
     },
     "version": {
-      "const": 1
+      "enum": [1, 2]
     },
     "generatedAt": {
       "type": "string",

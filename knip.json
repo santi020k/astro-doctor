@@ -5,6 +5,10 @@
     "duplicates": "off"
   },
   "workspaces": {
+    ".": {
+      "entry": ["pawl.config.ts", "scripts/format-pr-comment.ts"],
+      "ignoreDependencies": ["@santi020k/pawl-policy"]
+    },
     "apps/docs": {
       "entry": ["src/pages/**/*.{astro,ts}", "scripts/*.mjs", "og.audit.config.mjs"],
       "project": ["src/**/*.{astro,ts,css}", "scripts/*.mjs"]
@@ -19,7 +23,6 @@
       "project": ["src/**/*.ts", "bin/**/*.ts"]
     },
     "packages/vscode-astro-doctor": {
-
       "project": ["src/**/*.ts"],
       "ignoreDependencies": ["@santi020k/astro-doctor", "@santi020k/eslint-plugin-astro-doctor", "@types/vscode"]
     }

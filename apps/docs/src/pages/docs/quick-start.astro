@@ -1,134 +1,112 @@
 ---
+import Callout from '@santi020k/lumen-astro/components/Callout'
+import Link from '@santi020k/lumen-astro/components/Link'
+import Steps from '@santi020k/lumen-astro/components/Steps'
+import StepsItem from '@santi020k/lumen-astro/components/StepsItem'
 import CodeBlock from '@/components/code-block.astro'
 import PackageManagerTabs from '@/components/PackageManagerTabs.astro'
 import Docs from '@/layouts/Docs.astro'
-
-import { Callout } from '@santi020k/lumen-astro'
+import { getGithubWorkflow } from '../../../../../packages/astro-doctor/src/utils/get-github-workflow'
 ---
 
 <Docs
   title="Quick Start"
-  description="Get astro-doctor running in your project in 5 minutes."
+  description="Scan your Astro project, read the report, and add checks to ESLint and CI."
   editPath="apps/docs/src/pages/docs/quick-start.astro"
 >
   <header class="docs-page-header">
     <h1>Quick start</h1>
     <p class="docs-page-lead">
-      Get up and running in about 5 minutes.
+      Run your first scan without changing your project. Then add the checks to your
+      development workflow and pull requests.
     </p>
   </header>
 
-  <h2>Step 1 — Install</h2>
+  <Steps layout="rail">
+    <StepsItem title="Run a scan" headingLevel={2}>
+      <p>Open a terminal in the root of your Astro project and choose your package manager.</p>
+      <PackageManagerTabs
+        pnpm="pnpm dlx @santi020k/astro-doctor@latest"
+        npm="npx @santi020k/astro-doctor@latest"
+        yarn="yarn dlx @santi020k/astro-doctor@latest"
+        bun="bunx @santi020k/astro-doctor@latest"
+      />
+    </StepsItem>
 
-  <PackageManagerTabs
-    pnpm="pnpm add -D @santi020k/astro-doctor @santi020k/eslint-plugin-astro-doctor"
-    npm="npm install --save-dev @santi020k/astro-doctor @santi020k/eslint-plugin-astro-doctor"
-    yarn="yarn add -D @santi020k/astro-doctor @santi020k/eslint-plugin-astro-doctor"
-    bun="bun add -D @santi020k/astro-doctor @santi020k/eslint-plugin-astro-doctor"
-  />
+    <StepsItem title="Read the report" headingLevel={2}>
+      <p>
+        Each finding includes a file, line, column, and rule name. Here the{' '}
+        <Link href="/docs/rules/no-missing-alt">no-missing-alt</Link> rule flags an image on line 12.
+        The dashboard also hydrates two components immediately. The default limit is one per file.
+      </p>
+      <CodeBlock
+        code={`src/components/Dashboard.astro
+  3:10      warning  This file uses client:load 2 times (max: 1). Move non-critical components to client:idle or client:visible to reduce Time to Interactive.  (no-client-load-overuse)
 
-  <h2>Step 2 — Configure ESLint</h2>
+src/pages/blog.astro
+  12:5      error    Image elements must have an alt attribute. Provide a descriptive text for meaningful images, or alt="" for decorative ones.  (no-missing-alt)
 
-  <p>Add the plugin to your existing <code>eslint.config.js</code> (flat config):</p>
+✖ 2 problems (1 error, 1 warning) across 14 files
+Astro Doctor Score: 89/100 (B) 🟢
+  perf: 99/100  a11y: 89/100  sec: 100/100  practices: 100/100`}
+        label="Example report"
+        copy={false}
+      />
+      <p>
+        Add an accurate description to the image, or use <code>alt=""</code> for a decorative
+        image. Run the scan again to see how the <Link href="/docs#health-score">health score</Link> changes.
+      </p>
+    </StepsItem>
 
-  <CodeBlock
-    code={`// eslint.config.js
-import astroDoctorPlugin from '@santi020k/eslint-plugin-astro-doctor'
+    <StepsItem title="Install the CLI and ESLint plugin" headingLevel={2}>
+      <p>The CLI works on its own. To use the plugin directly, add it to a project with ESLint 10.</p>
+      <PackageManagerTabs
+        pnpm="pnpm add -D @santi020k/astro-doctor @santi020k/eslint-plugin-astro-doctor"
+        npm="npm install --save-dev @santi020k/astro-doctor @santi020k/eslint-plugin-astro-doctor"
+        yarn="yarn add -D @santi020k/astro-doctor @santi020k/eslint-plugin-astro-doctor"
+        bun="bun add -D @santi020k/astro-doctor @santi020k/eslint-plugin-astro-doctor"
+      />
+      <p>Include the recommended checks in your ESLint flat config.</p>
+      <CodeBlock
+        code={`import astroDoctorPlugin from '@santi020k/eslint-plugin-astro-doctor'
 
 export default [
-  // your existing config...
   astroDoctorPlugin.configs.recommended,
 ]`}
-    label="eslint.config.js"
-    language="javascript"
-    theme="auto"
-    variant="block"
-    copy
-  />
+        label="eslint.config.js"
+        language="javascript"
+      />
+    </StepsItem>
 
-  <h2>Step 3 — Run a scan</h2>
-
-  <PackageManagerTabs
-    pnpm="pnpm dlx @santi020k/astro-doctor@latest"
-    npm="npx @santi020k/astro-doctor@latest"
-    yarn="yarn dlx @santi020k/astro-doctor@latest"
-    bun="bunx @santi020k/astro-doctor@latest"
-  />
-
-  <p>You'll see output like:</p>
-
-  <CodeBlock
-    code={`Scanning /my-project...
-
-  ✗  error  src/pages/blog.astro:12:5
-     no-missing-alt — image element is missing an alt attribute
-
-  ⚠  warn   src/components/Counter.astro:3:1
-     no-client-load-overuse — prefer client:idle or client:visible over client:load
-
-14 files scanned · 1 error · 1 warning
-
-Astro Doctor Score: 89/100 (B) 🟢`}
-    language="text"
-    theme="auto"
-    variant="block"
-    copy
-  />
-
-  <h2>Step 4 — Add to package.json</h2>
-
-  <CodeBlock
-    code={`{
+    <StepsItem title="Add project scripts" headingLevel={2}>
+      <p>Use one script for terminal output and another to save a JSON report.</p>
+      <CodeBlock
+        code={`{
   "scripts": {
     "astro:check": "astro-doctor",
     "astro:check:json": "astro-doctor --json report.json"
   }
 }`}
-    label="package.json"
-    language="json"
-    theme="auto"
-    variant="block"
-    copy
-  />
+        label="package.json"
+        language="json"
+      />
+    </StepsItem>
 
-  <h2>Step 5 — Add to CI (optional)</h2>
-
-  <p>Drop this into <code>.github/workflows/astro-doctor.yml</code>:</p>
-
-  <CodeBlock
-    code={`name: Astro Doctor
-on:
-  pull_request:
-    paths:
-      - '**/*.astro'
-      - 'astro.config.*'
-      - 'package.json'
-      - '.env.example'
-      - 'src/content/**'
-
-jobs:
-  scan:
-    runs-on: ubuntu-latest
-    permissions:
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: santi020k/astro-doctor@v1
-        with:
-          diff-only: true
-          comment: true
-          fail-on: error`}
-    label=".github/workflows/astro-doctor.yml"
-    language="yaml"
-    theme="auto"
-    variant="block"
-    copy
-  />
+    <StepsItem title="Check pull requests (optional)" headingLevel={2}>
+      <p>The <Link href="/docs/github-action">GitHub Action</Link> compares each pull request
+        with its base and reports new findings. Keep the full Git history for this comparison.</p>
+      <CodeBlock
+        code={getGithubWorkflow().trimEnd()}
+        label=".github/workflows/astro-doctor.yml"
+        language="yaml"
+      />
+    </StepsItem>
+  </Steps>
 
   <Callout>
-    <strong>Next steps:</strong> Read the <a href="/docs/configuration">configuration guide</a> to
-    tune presets, rules, ignore paths, and fail thresholds.
+    <p>
+      Use the <Link href="/docs/configuration">configuration guide</Link> to choose a preset,
+      adjust rule severities, ignore files, and set a minimum passing score.
+    </p>
   </Callout>
 </Docs>

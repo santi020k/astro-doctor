@@ -5,6 +5,47 @@
   "description": "Configuration schema for doctor.config.json / doctor.config.jsonc",
   "type": "object",
   "additionalProperties": false,
+  "definitions": {
+    "imageRule": {
+      "oneOf": [
+        { "type": "string", "enum": ["error", "warn", "off"] },
+        {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": [
+            { "type": "string", "enum": ["error", "warn", "off"] },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "allowDimensionedSvg": { "type": "boolean" },
+                "allowResponsive": { "type": "boolean" },
+                "optimizedPaths": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "type": "string", "pattern": "^/[^/]" }
+                },
+                "optimizedHelpers": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["from", "name"],
+                    "properties": {
+                      "from": { "type": "string", "minLength": 1 },
+                      "name": { "type": "string", "minLength": 1 }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
   "properties": {
     "$schema": {
       "const": "https://doctor.santi020k.com/schema/config.json"
@@ -30,6 +71,9 @@
           },
           "rules": {
             "type": "object",
+            "properties": {
+              "astro-doctor/use-astro-image": { "$ref": "#/definitions/imageRule" }
+            },
             "additionalProperties": {
               "type": "string",
               "enum": ["error", "warn", "off"]
@@ -47,28 +91,41 @@
       },
       "properties": {
         "astro-doctor/no-client-load-overuse": { "type": "string", "enum": ["error", "warn", "off"] },
-        "astro-doctor/use-astro-image":        { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/no-hydration-in-loop": { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/no-fetch-waterfall": { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/no-collection-refetch": { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/no-non-serializable-island-props": { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/no-browser-globals-in-frontmatter": { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/no-duplicate-navigation-listeners": { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/no-prerender-mismatch": { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/use-astro-image": { "$ref": "#/definitions/imageRule" },
         "astro-doctor/require-image-dimensions": { "type": "string", "enum": ["error", "warn", "off"] },
-        "astro-doctor/no-blocking-script":     { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/no-conflicting-image-priority": { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/no-blocking-script": { "type": "string", "enum": ["error", "warn", "off"] },
         "astro-doctor/no-unprocessed-script-surprises": { "type": "string", "enum": ["error", "warn", "off"] },
-        "astro-doctor/no-missing-alt":         { "type": "string", "enum": ["error", "warn", "off"] },
-        "astro-doctor/no-missing-lang":        { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/no-missing-alt": { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/no-missing-lang": { "type": "string", "enum": ["error", "warn", "off"] },
         "astro-doctor/require-island-fallback": { "type": "string", "enum": ["error", "warn", "off"] },
-        "astro-doctor/no-public-secret-env":   { "type": "string", "enum": ["error", "warn", "off"] },
-        "astro-doctor/no-set-html":            { "type": "string", "enum": ["error", "warn", "off"] },
-        "astro-doctor/prefer-class-list":      { "type": "string", "enum": ["error", "warn", "off"] },
-        "astro-doctor/no-process-env":         { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/no-public-secret-env": { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/no-set-html": { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/no-astro-component-hydration": { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/prefer-class-list": { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/no-process-env": { "type": "string", "enum": ["error", "warn", "off"] },
         "astro-doctor/prefer-content-collections": { "type": "string", "enum": ["error", "warn", "off"] },
         "astro-doctor/no-disabled-origin-check": { "type": "string", "enum": ["error", "warn", "off"] },
         "astro-doctor/no-insecure-session-cookie": { "type": "string", "enum": ["error", "warn", "off"] },
         "astro-doctor/no-legacy-astro-7-experimental-flags": { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/no-legacy-astro-7-markdown": { "type": "string", "enum": ["error", "warn", "off"] },
         "astro-doctor/no-open-allowed-domains": { "type": "string", "enum": ["error", "warn", "off"] },
-        "astro-doctor/prefer-env-schema":      { "type": "string", "enum": ["error", "warn", "off"] },
-        "astro-doctor/prefer-pnpm":            { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/no-removed-astro-db": { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/prefer-env-schema": { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/prefer-pnpm": { "type": "string", "enum": ["error", "warn", "off"] },
         "astro-doctor/require-action-input-schema": { "type": "string", "enum": ["error", "warn", "off"] },
         "astro-doctor/require-client-router-script-lifecycle": { "type": "string", "enum": ["error", "warn", "off"] },
         "astro-doctor/require-content-config": { "type": "string", "enum": ["error", "warn", "off"] },
-        "astro-doctor/require-fetch-default-export": { "type": "string", "enum": ["error", "warn", "off"] }
+        "astro-doctor/require-fetch-default-export": { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/require-server-adapter": { "type": "string", "enum": ["error", "warn", "off"] },
+        "astro-doctor/require-sitemap-site": { "type": "string", "enum": ["error", "warn", "off"] }
       }
     },
     "ignore": {

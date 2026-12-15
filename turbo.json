@@ -1,7 +1,14 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalEnv": ["VITEST"],
-  "globalDependencies": ["skills/SKILL.md", "scripts/copy-agent-skill.mjs"],
+  "agentGuidance": false,
+  "globalEnv": ["VITEST", "QUALITY_TASK_RUNTIME"],
+  "globalDependencies": [
+    "skills/SKILL.md",
+    "scripts/copy-agent-skill.mjs",
+    "tsconfig.base.json",
+    "scripts/check-package-exports.mjs",
+    "scripts/utils/get-package-manager-command.mjs"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
@@ -22,16 +29,8 @@
       "outputLogs": "errors-only"
     },
     "test:coverage": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["build"],
       "outputs": ["coverage/**"],
-      "outputLogs": "errors-only"
-    },
-    "lint": {
-      "dependsOn": ["^build"],
-      "outputLogs": "errors-only"
-    },
-    "lint:fix": {
-      "dependsOn": ["^build"],
       "outputLogs": "errors-only"
     },
     "check:exports": {
@@ -52,12 +51,14 @@
     "//#lint:knip": {
       "outputLogs": "errors-only"
     },
-    "//#lint:repo": {
-      "dependsOn": ["^build"],
-      "outputLogs": "errors-only"
-    },
     "clean": {
       "cache": false
+    },
+    "@santi020k/astro-doctor-docs#build": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": ["dist/**"],
+      "outputLogs": "errors-only"
     },
     "@santi020k/astro-doctor#test": {
       "dependsOn": ["^build"],
@@ -66,20 +67,38 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/action.yml",
+        "$TURBO_ROOT$/apps/docs/src/data/rules.ts",
+        "$TURBO_ROOT$/apps/docs/src/pages/docs/cli.astro",
+        "$TURBO_ROOT$/scripts/format-pr-comment.ts",
         "$TURBO_ROOT$/.github/workflows/*.yml",
-        "$TURBO_ROOT$/scripts/check-validated-commit.sh"
+        "$TURBO_ROOT$/scripts/check-validated-commit.sh",
+        "$TURBO_ROOT$/scripts/check-extension-release-source.sh",
+        "$TURBO_ROOT$/scripts/publish-packages.mjs",
+        "$TURBO_ROOT$/scripts/registry-verification.mjs",
+        "$TURBO_ROOT$/scripts/constants.ts"
       ]
     },
     "@santi020k/astro-doctor#test:coverage": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["build", "^build"],
       "outputs": ["coverage/**"],
       "outputLogs": "errors-only",
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/action.yml",
+        "$TURBO_ROOT$/apps/docs/src/data/rules.ts",
+        "$TURBO_ROOT$/apps/docs/src/pages/docs/cli.astro",
+        "$TURBO_ROOT$/scripts/format-pr-comment.ts",
         "$TURBO_ROOT$/.github/workflows/*.yml",
-        "$TURBO_ROOT$/scripts/check-validated-commit.sh"
+        "$TURBO_ROOT$/scripts/check-validated-commit.sh",
+        "$TURBO_ROOT$/scripts/check-extension-release-source.sh",
+        "$TURBO_ROOT$/scripts/publish-packages.mjs",
+        "$TURBO_ROOT$/scripts/registry-verification.mjs",
+        "$TURBO_ROOT$/scripts/constants.ts"
       ]
+    },
+    "@santi020k/astro-doctor-docs#typecheck": {
+      "dependsOn": ["build"],
+      "outputLogs": "errors-only"
     }
   },
   "futureFlags": {

@@ -4,7 +4,6 @@ import type { Mock } from 'vitest'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import * as vscode from 'vscode'
 import { LanguageClient } from 'vscode-languageclient/node'
-
 import {
   activate,
   createServerOptions,
@@ -16,7 +15,7 @@ import {
   resolveConfiguredServer,
   resolveDevelopmentServer,
   resolveRuntime,
-  resolveWorkspaceServer,
+  resolveWorkspaceServer
 } from '../src/extension'
 
 const ENV_LOCAL = 'local'
@@ -27,7 +26,7 @@ const createMockFileStat = () => ({
   ctime: Date.now(),
   mtime: Date.now(),
   size: EMPTY_FILE_SIZE_BYTES,
-  type: vscode.FileType.File,
+  type: vscode.FileType.File
 })
 
 const workspaceFileSystem = vi.mocked(vscode.workspace.fs)
@@ -47,7 +46,7 @@ const resetWorkspaceFileSystemMock = () => {
 const makeMockConfig = (overrides: Record<string, unknown> = {}) => {
   const overridesMap = new Map(Object.entries(overrides))
   return {
-    get: vi.fn((key: string, defaultValue?: unknown) => overridesMap.get(key) ?? defaultValue),
+    get: vi.fn((key: string, defaultValue?: unknown) => overridesMap.get(key) ?? defaultValue)
   }
 }
 
@@ -56,13 +55,13 @@ const makeMockStatusBarItem = () => ({
   dispose: vi.fn(),
   show: vi.fn(),
   text: '',
-  tooltip: '',
+  tooltip: ''
 })
 
 const makeMockOutputChannel = () => ({
   appendLine: vi.fn(),
   dispose: vi.fn(),
-  show: vi.fn(),
+  show: vi.fn()
 })
 
 const makeMockContext = (mode: number) =>
@@ -119,7 +118,7 @@ describe('resolveConfiguredServer', () => {
     expect(result).toEqual({
       args: ['experimental-lsp'],
       command: '/usr/local/bin/astro-doctor',
-      shell: false,
+      shell: false
     })
   })
 
@@ -153,7 +152,7 @@ describe('resolveDevelopmentServer', () => {
     expect(result).toMatchObject({
       args: expect.arrayContaining(['experimental-lsp']) as unknown[],
       command: process.execPath,
-      shell: false,
+      shell: false
     })
 
     const expectedPath = path.join(
@@ -162,7 +161,7 @@ describe('resolveDevelopmentServer', () => {
       'astro-doctor',
       'dist',
       'bin',
-      'astro-doctor.js',
+      'astro-doctor.js'
     )
 
     expect(result?.args[0]).toBe(expectedPath)
@@ -180,33 +179,35 @@ describe('resolveDevelopmentServer', () => {
 describe('resolveWorkspaceServer', () => {
   afterEach(() => {
     resetWorkspaceFileSystemMock()
-    vscode.workspace.workspaceFolders = []
+    vi.restoreAllMocks()
   })
 
   test('returns undefined when there are no workspace folders', async () => {
-    vscode.workspace.workspaceFolders = []
-
     const result = await resolveWorkspaceServer()
 
     expect(result).toBeUndefined()
   })
 
   test('returns a ResolvedServer when a workspace bin is found', async () => {
-    vscode.workspace.workspaceFolders = [{ uri: { fsPath: '/my-project' } }]
+    vi.spyOn(vscode.workspace, 'workspaceFolders', 'get').mockReturnValue([
+      { index: 0, name: 'my-project', uri: vscode.Uri.file('/my-project') }
+    ])
 
     mockExistingWorkspaceFile()
 
     const result = await resolveWorkspaceServer()
 
     expect(result).toMatchObject({
-      args: ['experimental-lsp'],
+      args: ['experimental-lsp']
     })
 
     expect(result?.command).toContain('astro-doctor')
   })
 
   test('returns undefined when no workspace bin matches', async () => {
-    vscode.workspace.workspaceFolders = [{ uri: { fsPath: '/my-project' } }]
+    vi.spyOn(vscode.workspace, 'workspaceFolders', 'get').mockReturnValue([
+      { index: 0, name: 'my-project', uri: vscode.Uri.file('/my-project') }
+    ])
 
     mockMissingWorkspaceFile()
 
@@ -240,7 +241,6 @@ describe('resolveBundledServer', () => {
 
 describe('createServerOptions', () => {
   beforeEach(() => {
-    vscode.workspace.workspaceFolders = []
     delete process.env.ASTRO_DOCTOR_EXTENSION_ENV
   })
 
@@ -260,7 +260,7 @@ describe('createServerOptions', () => {
       config as unknown as vscode.WorkspaceConfiguration,
       '/ext',
       outputChannel as unknown as vscode.OutputChannel,
-      runtime,
+      runtime
     )
 
     expect(result).toBeDefined()
@@ -271,7 +271,9 @@ describe('createServerOptions', () => {
     const config = makeMockConfig({ nodePath: '/resolved/node', serverPath: '' })
     const runtime = { environment: ENV_PRODUCTION, preferWorkspaceServer: false }
 
-    workspaceFileSystem.stat.mockImplementation((uri) => uri.fsPath.includes('server.mjs') ? Promise.resolve(createMockFileStat()) : Promise.reject(new Error('missing')))
+    workspaceFileSystem.stat.mockImplementation(uri =>
+      uri.fsPath.includes('server.mjs') ? Promise.resolve(createMockFileStat()) : Promise.reject(new Error('missing'))
+    )
 
     const outputChannel = makeMockOutputChannel()
 
@@ -279,13 +281,13 @@ describe('createServerOptions', () => {
       config as unknown as vscode.WorkspaceConfiguration,
       '/ext',
       outputChannel as unknown as vscode.OutputChannel,
-      runtime,
+      runtime
     )
 
     expect(result).toBeDefined()
-    expect((result as { run: { args?: string[], command?: string } }).run).toMatchObject({
+    expect((result as { run: { args?: string[]; command?: string } }).run).toMatchObject({
       args: [path.join('/ext', 'dist', 'server.mjs'), '--stdio'],
-      command: '/resolved/node',
+      command: '/resolved/node'
     })
   })
 
@@ -301,7 +303,7 @@ describe('createServerOptions', () => {
       config as unknown as vscode.WorkspaceConfiguration,
       '/ext',
       channel as unknown as vscode.OutputChannel,
-      runtime,
+      runtime
     )
 
     expect(result).toBeUndefined()
@@ -312,7 +314,7 @@ describe('createServerOptions', () => {
 describe('getStartFailureMessage', () => {
   test('explains how to configure Node.js when its executable is missing', () => {
     const result = getStartFailureMessage(
-      new Error('Launching server using command node failed. Error: spawn node ENOENT'),
+      new Error('Launching server using command node failed. Error: spawn node ENOENT')
     )
 
     expect(result).toContain('Node.js was not found')
@@ -342,7 +344,7 @@ describe('renderStatus', () => {
     renderStatus(item as unknown as vscode.StatusBarItem, {
       health: 'error',
       message: 'Something broke',
-      quiescent: true,
+      quiescent: true
     })
 
     expect(item.text).toBe('$(error) Astro Doctor')
@@ -373,7 +375,7 @@ describe('renderStatus', () => {
     renderStatus(item as unknown as vscode.StatusBarItem, {
       health: 'ok',
       message: 'Custom tooltip',
-      quiescent: true,
+      quiescent: true
     })
 
     expect(item.tooltip).toBe('Custom tooltip')
@@ -393,27 +395,19 @@ describe('createServerStatusFeature', () => {
 
     feature.fillClientCapabilities(capabilities)
 
-    expect(
-      (capabilities.experimental as Record<string, unknown>).serverStatusNotification,
-    ).toBe(true)
+    expect((capabilities.experimental as Record<string, unknown>).serverStatusNotification).toBe(true)
   })
 
   test('merges into existing experimental capabilities', () => {
     const feature = createServerStatusFeature()
     const existing = { otherFlag: true }
-    const capabilities = { experimental: existing } as Parameters<
-      typeof feature.fillClientCapabilities
-    >[0]
+    const capabilities = { experimental: existing } as Parameters<typeof feature.fillClientCapabilities>[0]
 
     feature.fillClientCapabilities(capabilities)
 
-    expect(
-      (capabilities.experimental as Record<string, unknown>).serverStatusNotification,
-    ).toBe(true)
+    expect((capabilities.experimental as Record<string, unknown>).serverStatusNotification).toBe(true)
 
-    expect(
-      (capabilities.experimental as Record<string, unknown>).otherFlag,
-    ).toBe(true)
+    expect((capabilities.experimental as Record<string, unknown>).otherFlag).toBe(true)
   })
 })
 
@@ -426,6 +420,41 @@ describe('configuration lifecycle', () => {
     resetWorkspaceFileSystemMock()
   })
 
+  test('keeps the score visible when the scan finishes and opens the sidebar from the status bar', async () => {
+    vi.mocked(vscode.workspace.getConfiguration).mockReturnValue(
+      makeMockConfig({ serverPath: '/bin/astro-doctor' }) as unknown as vscode.WorkspaceConfiguration
+    )
+
+    await activate({ ...makeMockContext(vscode.ExtensionMode.Production), subscriptions: [] })
+
+    const activeClient = vi.mocked(LanguageClient).mock.instances.at(-1)
+    if (!activeClient) throw new Error('Missing language client')
+
+    const notifications = vi.mocked(activeClient, true).onNotification.mock.calls
+    const status = notifications.find(([method]) => method === 'experimental/serverStatus')?.[1]
+    const health = notifications.find(([method]) => method === 'experimental/healthScore')?.[1]
+    const result = vi.mocked(vscode.window.createStatusBarItem).mock.results.at(-1)
+    if (result?.type !== 'return') throw new Error('Missing status bar')
+
+    const item = result.value
+
+    status?.({ health: 'ok', quiescent: false })
+    health?.({ score: 89, scoreLabel: 'B', fileCount: 8, errorCount: 1, warningCount: 0 })
+    status?.({ health: 'ok', quiescent: true })
+
+    expect(item).toMatchObject({
+      command: 'astroDoctor.sidebar.focus',
+      text: '$(error) Astro Doctor 89/100'
+    })
+    expect(item.tooltip).toContain('Grade B')
+
+    status?.({ health: 'ok', quiescent: false })
+    expect(item).toMatchObject({ text: '$(sync~spin) Astro Doctor' })
+
+    health?.({ score: 100, fileCount: 0 })
+    expect(item).toMatchObject({ text: '$(circle-slash) Astro Doctor' })
+  })
+
   test('starts, stops, and rebuilds the client when settings change', async () => {
     let enabled = false
     let scanOnType = true
@@ -436,28 +465,27 @@ describe('configuration lifecycle', () => {
         if (key === 'nodePath') return '/resolved/node'
         if (key === 'scanOnType') return scanOnType
         return key === 'serverPath' ? '' : defaultValue
-      }),
+      })
     }
 
     vi.mocked(vscode.workspace.getConfiguration).mockReturnValue(
-      configuration as unknown as vscode.WorkspaceConfiguration,
+      configuration as unknown as vscode.WorkspaceConfiguration
     )
     mockExistingWorkspaceFile()
 
     await activate({
       extensionMode: vscode.ExtensionMode.Production,
       extensionPath: '/ext',
-      subscriptions,
+      subscriptions
     } as unknown as vscode.ExtensionContext)
 
     expect(LanguageClient).not.toHaveBeenCalled()
 
-    const configurationListener = vi.mocked(vscode.workspace.onDidChangeConfiguration)
-      .mock.calls[0]?.[0]
+    const configurationListener = vi.mocked(vscode.workspace.onDidChangeConfiguration).mock.calls[0]?.[0]
 
     enabled = true
     configurationListener?.({
-      affectsConfiguration: () => true,
+      affectsConfiguration: () => true
     })
 
     await vi.waitFor(() => {
@@ -468,7 +496,7 @@ describe('configuration lifecycle', () => {
 
     scanOnType = false
     configurationListener?.({
-      affectsConfiguration: () => true,
+      affectsConfiguration: () => true
     })
 
     await vi.waitFor(() => {
@@ -478,13 +506,13 @@ describe('configuration lifecycle', () => {
 
     expect(vi.mocked(LanguageClient).mock.calls[1]?.[3]).toMatchObject({
       initializationOptions: {
-        scanOnType: false,
-      },
+        scanOnType: false
+      }
     })
 
     enabled = false
     configurationListener?.({
-      affectsConfiguration: () => true,
+      affectsConfiguration: () => true
     })
 
     const secondClient = vi.mocked(LanguageClient).mock.results[1]?.value as unknown as { stop: Mock }

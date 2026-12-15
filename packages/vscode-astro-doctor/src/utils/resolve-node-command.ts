@@ -6,13 +6,13 @@ import type * as vscode from 'vscode'
 import { NODE_RESOLUTION_TIMEOUT_MILLISECONDS } from '../constants'
 
 const resolveNodeFromShell = (shellPath: string): Promise<null | string> =>
-  new Promise((resolve) => {
+  new Promise(resolve => {
     execFile(
       shellPath,
       ['-ilc', 'command -v node'],
       {
         encoding: 'utf8',
-        timeout: NODE_RESOLUTION_TIMEOUT_MILLISECONDS,
+        timeout: NODE_RESOLUTION_TIMEOUT_MILLISECONDS
       },
       (error, standardOutput) => {
         if (error) {
@@ -23,18 +23,18 @@ const resolveNodeFromShell = (shellPath: string): Promise<null | string> =>
 
         const nodeCommand = standardOutput
           .split(/\r?\n/)
-          .map((outputLine) => outputLine.trim())
+          .map(outputLine => outputLine.trim())
           .reverse()
-          .find((outputLine) => path.isAbsolute(outputLine))
+          .find(outputLine => path.isAbsolute(outputLine))
 
         resolve(nodeCommand ?? null)
-      },
+      }
     )
   })
 
 export const resolveNodeCommand = async (
   configuration: vscode.WorkspaceConfiguration,
-  outputChannel: vscode.OutputChannel,
+  outputChannel: vscode.OutputChannel
 ): Promise<string> => {
   const configuredNodePath = configuration.get<string>('nodePath', '').trim()
 

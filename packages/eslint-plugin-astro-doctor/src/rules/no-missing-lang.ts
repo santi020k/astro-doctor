@@ -29,7 +29,7 @@ export default createRule({
         forEachAstroElement(context, elementNode => {
           if (elementNode.name !== HTML_ELEMENT_NAME) return
 
-          const hasLanguage = (elementNode.attributes ?? []).some(
+          const hasLanguage = elementNode.attributes.some(
             attributeNode => attributeNode.name === LANGUAGE_ATTRIBUTE_NAME
           )
 

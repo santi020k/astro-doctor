@@ -1,16 +1,55 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="220" viewBox="0 0 1200 220" role="img" aria-labelledby="readme-title readme-description">
   <title id="readme-title">Astro Doctor — Clear diagnostics. Healthier Astro projects.</title>
-  <desc id="readme-description">Cli · Editors · Continuous Integration. Decorative scan illustration in the project's existing palette.</desc>
-  <!-- README artwork. Palette and naming follow this repository's existing brand sources. -->
-  <rect x="1" y="1" width="1198" height="218" rx="22" fill="#fffaf6" stroke="#a55117" stroke-opacity=".24"/>
-  <path d="M778 25V195" stroke="#a55117" stroke-opacity=".16"/>
-  <g fill="none" stroke="#a55117" stroke-opacity=".07"><circle cx="1025" cy="110" r="205"/><circle cx="1025" cy="110" r="238"/></g>
-  <svg x="48" y="30" width="38" height="38" viewBox="0 0 32 32" aria-hidden="true">
-  <rect width="32" height="32" rx="8" fill="#f97316"/>
-  <path d="M16 5.5 22.8 21c.28.64-.37 1.27-1 .97l-4.1-1.83a4.18 4.18 0 0 0-3.4 0l-4.1 1.83c-.63.3-1.28-.33-1-.97L16 5.5Z" fill="#fff"/>
-  <path d="M14.46 18.2 16 14.55l1.54 3.65a5.99 5.99 0 0 0-3.08 0Z" fill="#f97316"/>
-  <path d="M11.85 23.1h2.35l.78-1.45 1.26 2.95.98-1.5h2.93" fill="none" stroke="#fff" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif"><text x="100" y="59" font-size="13" letter-spacing="1.3" fill="#a55117">CLI · EDITORS · CONTINUOUS INTEGRATION</text><text x="48" y="120" font-size="38" font-weight="700" letter-spacing="-1" fill="#10141d">Astro Doctor</text><text x="50" y="162" font-size="21" fill="#10141d">Clear diagnostics. Healthier Astro projects.</text></g>
-  <g transform="translate(903 10) scale(.68)" stroke-linecap="round" stroke-linejoin="round"><path d="M28 98V30H96M204 30H272V98M272 193V260H204M96 260H28V193" fill="none" stroke="#a55117" stroke-width="6"/><circle cx="150" cy="145" r="78" fill="none" stroke="#a55117" stroke-width="2"/><path d="M98 145L132 178 205 110" fill="none" stroke="#f5b747" stroke-width="9"/><path d="M-4 215H304" stroke="#a55117" stroke-width="2" opacity=".5"/></g>
+  <desc id="readme-description">CLI, editors and continuous integration.</desc>
+  <rect x="298" width="902" height="220" rx="22" fill="#FAF8F5" />
+  <path d="M22 0 H320 V220 H22 A22 22 0 0 1 0 198 V22 A22 22 0 0 1 22 0 Z" fill="#1B1826" />
+  <g transform="translate(78 24) scale(1.64)" fill="#84F4BE">
+    <path d="M32 17 Q35.93 8 45.4 8 H54.6 Q64.07 8 68 17 L76.54 36.6 H62.7
+      Q59.42 36.6 57.92 39.6 L53.47 48.5 47.79 31.3 C46.11 26.2 40.28 25.94 37.6 31.3
+      L29.75 47 H18.925 Z" />
+    <path d="M14.39 57.4 H32.6 Q35.9 57.4 37.4 54.4 L41.85 45.5 47.53 62.7
+      C49.21 67.8 55.04 68.06 57.72 62.7 L65.57 47 H81.075 L97.2 84
+      C99.1 88.4 96.7 92 92 92 H72 Q66 92 63.3 85.77 L61.65 82
+      C59.2 76.47 56.8 75.5 50 75.5 S40.8 76.47 38.35 82 L36.7 85.77
+      Q34 92 28 92 H8 C3.3 92 .9 88.4 2.8 84 Z" />
+  </g>
+  <g transform="translate(390 58) scale(0.82)" fill="#1B1826">
+    <defs>
+      <path id="t" d="M0 26 H12 V7 H31.5 V26 H50 V42.8 H31.5 V73
+        C31.5 80.3 34.2 83 41.4 83 H50 V100 H38 C20.3 100 12 92.4 12 75.8 V42.8 H0 Z" />
+      <path id="r" d="M0 100 V26 H18.5 V39.3 C23.6 29.1 30.7 25.3 42.9 25.3
+        H46 V44.2 H40.2 C26.6 44.2 19.5 51.3 19.5 65.4 V100 Z" />
+      <path id="o" d="M0 63 C0 40.7 16 24.5 39 24.5 S78 40.7 78 63
+        S62 101.5 39 101.5 S0 85.3 0 63 Z M19.7 63 C19.7 76 27.5 84.4 39 84.4
+        S58.3 76 58.3 63 S50.5 41.6 39 41.6 S19.7 50 19.7 63 Z" />
+    </defs>
+    <path d="M0 100 38 5 Q40 0 45 0 H55 Q60 0 62 5 L100 100 H78.5 L71 79.7 H28.8
+      L21.4 100 Z M35 62.5 H64.6 L49.8 22.2 Z" />
+    <path transform="translate(101 0)" d="M.5 77.3 H18.6 C19.6 83.8 25 87.4 34.6 87.4
+      C42.8 87.4 47.7 84.6 47.7 79.6 C47.7 74.8 43.9 73.5 36.7 72 L24.4 69.4
+      C10.5 66.5 2.9 60.7 2.9 48 C2.9 33.8 15.3 24.6 33.6 24.6
+      C52.5 24.6 64.1 33.8 65 47.8 H46.9 C46 41.7 41.2 38.6 33.1 38.6
+      C25.7 38.6 21.4 41.5 21.4 46.2 C21.4 50.3 24.8 52.1 31.3 53.5 L43.4 56
+      C59.8 59.4 66.6 65 66.6 77.6 C66.6 92 54.3 101.6 34.3 101.6
+      C14.2 101.6 1.8 92 .5 77.3 Z" />
+    <use href="#t" x="171.8" />
+    <use href="#r" x="230.8" />
+    <use href="#o" x="276.8" />
+    <path transform="translate(390.8 0)" d="M0 0 H38.8 C70.7 0 91 19.5 91 50
+      S70.7 100 38.8 100 H0 Z M20.6 18.5 V81.5 H38.8 C58.7 81.5 70 70.3 70 50
+      S58.7 18.5 38.8 18.5 Z" />
+    <use href="#o" x="487.3" />
+    <path transform="translate(570.3 0)" d="M74.8 54 H55.6 C53.6 46.4 47.7 41.6 38.8 41.6
+      C27.5 41.6 19.7 50.5 19.7 63 C19.7 75.5 27.5 84.4 38.8 84.4
+      C47.7 84.4 53.6 79.6 55.6 72 H74.8 C71.8 90.4 57.2 101.5 38.8 101.5
+      C15.7 101.5 0 85.3 0 63 C0 40.7 15.7 24.5 38.8 24.5
+      C57.2 24.5 71.8 35.6 74.8 54 Z" />
+    <use href="#t" x="646.8" />
+    <use href="#o" x="701.8" />
+    <use href="#r" x="788.8" />
+  </g>
+  <g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif">
+    <text x="392" y="37" fill="#067354" font-size="15" font-weight="600" letter-spacing="2">CLI · EDITORS · CONTINUOUS INTEGRATION</text>
+    <text x="392" y="184" fill="#1B1826" font-size="28" letter-spacing="-.4">Clear diagnostics. Healthier Astro projects.</text>
+  </g>
 </svg>

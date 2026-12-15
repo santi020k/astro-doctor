@@ -10,8 +10,8 @@
 <h1 align="center">Documentation</h1>
 
 <p align="center">
-  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-13967e?style=flat-square" alt="License: MIT"></a>
-  <a href="package.json"><img src="https://img.shields.io/badge/built_with-Astro-a55117?style=flat-square" alt="Built With: Astro"></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-1b1826?style=flat-square" alt="License: MIT"></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/built_with-Astro-067354?style=flat-square" alt="Built With: Astro"></a>
 </p>
 
 <p align="center">
@@ -71,17 +71,20 @@ build to regenerate cards and verify the built metadata, images and sitemap audi
 
 ## Design and motion
 
-The documentation uses Lumen v4 with Astro Doctor's orange and amber identity, charcoal dark
-surfaces, cream light canvas, and locally served Montserrat. The joined homepage identity tab,
-solid surfaces, open rows, and typography follow the shared Santiago website and theme direction.
-Reading pages use a compact header and a quieter sidebar. Keep colors in the semantic tokens in
-`src/styles/partials/tokens.css`; do not copy another project's brand palette.
+The site uses Lumen Astro and Core 6.1 with locally served Inter. Pulse pairs mint
+(`#84F4BE`) with aubergine (`#1B1826`) in dark mode and deep teal (`#067354`) with warm
+paper (`#FAF8F5`) in light mode. The sample scan always uses the dark theme. Shared
+colors live in `src/styles/partials/tokens.css`.
 
-`Base.astro` loads Lumen styles and `UIPrimitives` once. Astro's `ClientRouter` handles page
-navigation. Lumen `ScrollReveal`, `Sheet`, `CodeTabs`, `Code`, and the public
-`runLumenViewTransition` helper supply interaction and motion. Reinitialize document-bound
-listeners on `astro:page-load`, close overlays and abort listeners before swaps, and preserve
-reduced-motion and no-JavaScript reading behavior. Use public props and `data-slot` hooks.
+Import each component from its Lumen subpath. Components load their styles alongside the
+shared foundation. `Base.astro` mounts `UIPrimitives` once. The inline theme bootstrap applies
+the saved preference before paint. Lumen’s `ThemeToggle` handles subsequent changes.
+Astro’s `ClientRouter` preserves the theme across page transitions.
+
+Press Command+K or Ctrl+K to search the documentation. The dialog fetches `/search.json`
+on the first query. Astro builds this index from the page metadata and rule catalog.
+The rules page also supports filtering the current list. Without JavaScript the complete
+catalog, navigation links, command text and interactive sample report stay available.
 
 The browser suite covers every route in light/dark themes at mobile/desktop sizes, accessibility,
 external link safety, theme persistence, package-manager keyboard behavior, clipboard commands,

@@ -63,13 +63,9 @@ ruleTester.run('no-process-env', rule, {
     },
     // Multiple process.env usages — one error each
     {
-      code: [
-        '---',
-        'const key = process.env.API_KEY',
-        'const secret = process.env.SECRET',
-        '---',
-        '<p>test</p>'
-      ].join('\n'),
+      code: ['---', 'const key = process.env.API_KEY', 'const secret = process.env.SECRET', '---', '<p>test</p>'].join(
+        '\n'
+      ),
       filename: 'test.astro',
       output: [
         '---',

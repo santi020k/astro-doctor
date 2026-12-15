@@ -6,9 +6,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { runInstall } from '../src/install.js'
 
-const REAL_SKILL_CONTENT = readFileSync(
-  resolve(import.meta.dirname, '../../../skills/SKILL.md'), 'utf8'
-)
+const REAL_SKILL_CONTENT = readFileSync(resolve(import.meta.dirname, '../../../skills/SKILL.md'), 'utf8')
 
 describe('runInstall', () => {
   let testDirectory: string
@@ -40,10 +38,8 @@ describe('runInstall', () => {
   test('installs native agent hooks with the same skill content when requested', async () => {
     await runInstall(['-y', '--agent-hooks'], testDirectory)
 
-    expect(readFileSync(join(testDirectory, '.claude/skills/astro-doctor.md'), 'utf8'))
-      .toBe(REAL_SKILL_CONTENT)
-    expect(readFileSync(join(testDirectory, '.cursor/rules/astro-doctor.mdc'), 'utf8'))
-      .toBe(REAL_SKILL_CONTENT)
+    expect(readFileSync(join(testDirectory, '.claude/skills/astro-doctor.md'), 'utf8')).toBe(REAL_SKILL_CONTENT)
+    expect(readFileSync(join(testDirectory, '.cursor/rules/astro-doctor.mdc'), 'utf8')).toBe(REAL_SKILL_CONTENT)
     expect(process.exitCode).toBeUndefined()
   })
 
