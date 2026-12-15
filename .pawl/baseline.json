@@ -27,9 +27,6 @@
     "packages/astro-doctor/tests/lsp.test.ts": {
       "biome:suspicious/noTemplateCurlyInString": 1
     },
-    "packages/astro-doctor/tests/release-workflows.test.ts": {
-      "biome:suspicious/noTemplateCurlyInString": 3
-    },
     "packages/eslint-plugin-astro-doctor/tests/rules/prefer-class-list.test.ts": {
       "biome:suspicious/noTemplateCurlyInString": 4
     },

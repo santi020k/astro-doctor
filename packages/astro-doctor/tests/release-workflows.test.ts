@@ -23,6 +23,8 @@ const getString = (value: unknown): string => {
   return value
 }
 
+const workflowExpression = (expression: string): string => `\${{ ${expression} }}`
+
 const evaluateCondition = (condition: string, context: Readonly<Record<string, unknown>>): unknown =>
   runInNewContext(condition, { cancelled: () => false, ...context })
 
@@ -129,8 +131,8 @@ describe.each(['publish', 'deploy-docs'])('%s workflow', workflowName => {
   test('checks out the validated SHA', () => {
     const environment = getRecord(job.env)
 
-    expect(environment.VALIDATED_COMMIT).toBe('${{ github.event.workflow_run.head_sha || github.sha }}')
-    expect(environment.WORKFLOW_COMMIT).toBe('${{ github.sha }}')
+    expect(environment.VALIDATED_COMMIT).toBe(workflowExpression('github.event.workflow_run.head_sha || github.sha'))
+    expect(environment.WORKFLOW_COMMIT).toBe(workflowExpression('github.sha'))
     if (!Array.isArray(job.steps)) throw new Error('Expected steps')
 
     const checkout: unknown = job.steps.find(
@@ -138,7 +140,7 @@ describe.each(['publish', 'deploy-docs'])('%s workflow', workflowName => {
         isPlainObject(step) && typeof step.uses === 'string' && step.uses.startsWith('actions/checkout@')
     )
 
-    expect(getRecord(getRecord(checkout).with).ref).toBe('${{ env.VALIDATED_COMMIT }}')
+    expect(getRecord(getRecord(checkout).with).ref).toBe(workflowExpression('env.VALIDATED_COMMIT'))
   })
 
   test.each(['current', 'superseded', 'wrong-checkout', 'wrong-context', 'advanced-after-gate'])(
@@ -354,6 +356,67 @@ await import('./scripts/publish-packages.mjs');
     },
     GIT_WORKFLOW_TEST_TIMEOUT_MS
   )
+})
+
+describe('editor publishing', () => {
+  const workflow = getRecord(
+    parseYAML(readFileSync(resolve(import.meta.dirname, '../../../.github/workflows/publish.yml'), 'utf8'))
+  )
+  const job = getJob(workflow)
+
+  if (!Array.isArray(job.steps)) throw new Error('Expected release steps')
+
+  const steps = job.steps.map((step: unknown) => getRecord(step))
+  const findStep = (id: string) => getRecord(steps.find(step => step.id === id))
+
+  test('binds Marketplace authentication to the release environment and isolates Open VSX credentials', () => {
+    expect(getRecord(job.environment).name).toBe('npm')
+    expect(getRecord(job.permissions)['id-token']).toBe('write')
+    expect(JSON.stringify(job)).not.toContain('VSCE_PAT')
+    expect(steps.filter(step => JSON.stringify(step).includes('OVSX_PAT'))).toEqual([findStep('ovsx')])
+    expect(findStep('ovsx').env).toEqual({ OVSX_PAT: workflowExpression('secrets.OVSX_PAT') })
+    expect(getString(findStep('marketplace').run)).toContain('pnpm run publish:vsce --oidc')
+    expect(getString(findStep('ovsx').run)).toContain('pnpm run publish:ovsx')
+  })
+
+  test.each(['marketplace', 'ovsx'])('guards %s independently after successful packaging', store => {
+    const step = findStep(store)
+    const condition = getString(step.if)
+
+    expect(steps.indexOf(step)).toBeGreaterThan(steps.indexOf(findStep('vsix')))
+    expect(step).not.toHaveProperty('continue-on-error')
+    expect(getString(step.run)).toMatch(
+      /^bash \.\.\/\.\.\/scripts\/check-extension-release-source\.sh\npnpm run publish:/u
+    )
+    expect(condition).toContain('!cancelled()')
+
+    for (const outcome of ['success', 'failure', 'cancelled', 'skipped']) {
+      const context = { steps: { vsix: { outcome }, marketplace: { outcome: 'failure' } } }
+
+      expect(evaluateCondition(condition, context)).toBe(outcome === 'success')
+      expect(evaluateCondition(condition, { ...context, cancelled: () => true })).toBe(false)
+    }
+  })
+
+  test.each([
+    { relevant: 'true', ready: 'false', recovery: false, expected: true },
+    { relevant: 'false', ready: 'false', recovery: false, expected: false },
+    { relevant: 'true', ready: 'true', recovery: false, expected: false },
+    { relevant: 'true', ready: 'false', recovery: true, expected: false }
+  ])('checks credentials without an upload only on non-release commits: %j', scenario => {
+    const verification = findStep('verify_marketplace')
+    const context = {
+      inputs: { publish_extension_recovery: scenario.recovery },
+      steps: {
+        'release-ready': { outputs: { ready: scenario.ready } },
+        'release-scope': { outputs: { relevant: scenario.relevant } }
+      }
+    }
+
+    expect(getString(verification.run)).toContain('getOIDCCredential')
+    expect(getString(verification.run)).not.toContain('publish:')
+    expect(evaluateCondition(getString(verification.if), context)).toBe(scenario.expected)
+  })
 })
 
 describe('editor recovery source validation', () => {

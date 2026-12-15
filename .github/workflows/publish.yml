@@ -157,18 +157,43 @@ jobs:
         run: pnpm exec turbo run build --filter=vscode-astro-doctor...
 
       - name: Package VS Code Extension
+        id: vsix
         if: steps.scope.outputs.relevant == 'true' && (steps.release-ready.outputs.ready == 'true' || inputs.publish_extension_recovery)
         run: pnpm run package
         working-directory: packages/vscode-astro-doctor
 
-      - name: Publish VS Code Extension
-        if: steps.scope.outputs.relevant == 'true' && (steps.release-ready.outputs.ready == 'true' || inputs.publish_extension_recovery)
+      - name: Verify Marketplace Trusted Publishing without uploading
+        id: verify_marketplace
+        if: steps['release-scope'].outputs.relevant == 'true' && steps['release-ready'].outputs.ready == 'false' && !inputs.publish_extension_recovery
+        working-directory: packages/vscode-astro-doctor
+        run: |
+          node --input-type=commonjs <<'JS'
+          const { getOIDCCredential } = require('@vscode/vsce/out/oidc')
+          const { publisher } = require('./package.json')
+          getOIDCCredential(publisher).then(() => {
+            console.log('Marketplace Trusted Publishing verified')
+          }).catch(() => {
+            console.error('Marketplace authentication failed. Check the publish.yml policy for environment npm.')
+            process.exitCode = 1
+          })
+          JS
+
+      - name: Publish to Visual Studio Marketplace
+        id: marketplace
+        if: >-
+          !cancelled() && steps.vsix.outcome == 'success'
         run: |
           bash ../../scripts/check-extension-release-source.sh
-          pnpm run publish:vsce
+          pnpm run publish:vsce --oidc
+        working-directory: packages/vscode-astro-doctor
+
+      - name: Publish to Open VSX
+        id: ovsx
+        if: >-
+          !cancelled() && steps.vsix.outcome == 'success'
+        run: |
           bash ../../scripts/check-extension-release-source.sh
           pnpm run publish:ovsx
         working-directory: packages/vscode-astro-doctor
         env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
           OVSX_PAT: ${{ secrets.OVSX_PAT }}

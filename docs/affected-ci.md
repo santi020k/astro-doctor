@@ -73,6 +73,19 @@ compiler/lint caches first, then measure one cold and two warm runs per mode.
 
 ## Release and recovery
 
+Visual Studio Marketplace trusts GitHub Actions for `santi020k/astro-doctor`,
+workflow `publish.yml`, environment `npm`. Keep that environment restricted to
+`main` and grant the release job `id-token: write`. The workflow checks the
+[Trusted Publishing policy](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#publish-with-github-actions-and-trusted-publishing)
+without uploading when the current commit has no editor release.
+
+The two stores use the same VSIX. Only Open VSX receives `OVSX_PAT`. If one
+upload fails, the other still runs and the job reports the failure. Each store
+requires the current validated commit to match the CLI version tag. While that
+commit is still on `main`, rerun the failed job after correcting the cause.
+Both clients skip existing versions. Verify the version and download in each
+public registry after validation finishes.
+
 Changeset Markdown notes in `.changeset/` preserve affected selection. Their Turbo
 root marker is accepted only when a note is present and is excluded from workspace
 commands. Changeset configuration and unknown paths still force full validation.
