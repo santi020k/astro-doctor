@@ -59,7 +59,7 @@ pkg.devDependencies['@types/vscode'] = pkg.engines.vscode
 try {
   writeFileSync(PKG_PATH, `${JSON.stringify(pkg, null, 2)}\n`)
 
-  execSync('pnpm dlx @vscode/vsce package --no-dependencies -o astro-doctor.vsix', {
+  execSync('pnpm exec vsce package --no-dependencies -o astro-doctor.vsix', {
     cwd: resolve(__dirname, '..'),
     stdio: 'inherit'
   })
