@@ -2,6 +2,9 @@ import { RULE_DOCS_BASE_URL } from '../constants.js'
 import type { AstroElementNode } from '../utils/astro-ast.js'
 import { forEachAstroElement, reportAstroNode } from '../utils/astro-ast.js'
 import { hasAstroAttribute } from '../utils/attribute.js'
+import { getAstroComponentElements } from '../utils/get-astro-component-elements.js'
+import { getStaticJsxAttributeValue } from '../utils/get-static-jsx-attribute-value.js'
+import { isAstroComponentElement } from '../utils/is-astro-component-element.js'
 import { createRule, isAstroFile } from '../utils/rule.js'
 
 const CLIENT_ONLY_ATTRIBUTE_NAME = 'client:only'
@@ -9,24 +12,20 @@ const SERVER_DEFER_ATTRIBUTE_NAME = 'server:defer'
 const SLOT_ATTRIBUTE_NAME = 'slot'
 const FALLBACK_SLOT_VALUE = 'fallback'
 
-interface AstroElementRecord {
-  readonly type?: string
-  readonly name?: string
-  readonly value?: string | boolean | number | null
-  readonly attributes?: readonly unknown[]
-  readonly children?: readonly unknown[]
-}
-
-const isAstroElementRecord = (node: unknown): node is AstroElementRecord => typeof node === 'object' && node !== null
-
-const isFallbackSlotAttribute = (node: unknown): boolean =>
-  isAstroElementRecord(node) && node.name === SLOT_ATTRIBUTE_NAME && node.value === FALLBACK_SLOT_VALUE
-
-const isFallbackElement = (node: unknown): boolean =>
-  isAstroElementRecord(node) && (node.attributes ?? []).some(attributeNode => isFallbackSlotAttribute(attributeNode))
-
 const hasFallbackSlot = (elementNode: AstroElementNode): boolean =>
-  (elementNode.children ?? []).some(childNode => isFallbackElement(childNode))
+  Boolean(
+    elementNode.openingElement.parent?.children.some(
+      child =>
+        child.type === 'JSXElement' &&
+        child.openingElement.attributes.some(
+          attribute =>
+            attribute.type !== 'JSXSpreadAttribute' &&
+            attribute.name.type === 'JSXIdentifier' &&
+            attribute.name.name === SLOT_ATTRIBUTE_NAME &&
+            getStaticJsxAttributeValue(attribute.value) === FALLBACK_SLOT_VALUE
+        )
+    )
+  )
 
 export default createRule({
   meta: {
@@ -50,12 +49,17 @@ export default createRule({
 
     return {
       Program() {
+        const astroComponents = getAstroComponentElements(context)
+
         forEachAstroElement(context, elementNode => {
           if (hasFallbackSlot(elementNode)) return
 
-          const attributes = elementNode.attributes ?? []
+          const attributes = elementNode.attributes
 
-          if (hasAstroAttribute(attributes, CLIENT_ONLY_ATTRIBUTE_NAME)) {
+          if (
+            hasAstroAttribute(attributes, CLIENT_ONLY_ATTRIBUTE_NAME) &&
+            !isAstroComponentElement(elementNode, astroComponents)
+          ) {
             reportAstroNode(context, elementNode, 'clientOnlyFallback')
 
             return

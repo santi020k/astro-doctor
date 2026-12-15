@@ -119,10 +119,24 @@ try {
         ) {
           throw new Error(JSON.stringify(result.messages))
         }
+
+        const all = new ESLint({
+          overrideConfigFile: true,
+          overrideConfig: [astroDoctorPlugin.configs.all],
+        })
+        const [clean] = await all.lintText('<p>Hello</p>', { filePath: 'clean.astro' })
+        if (clean.messages.length > 0) throw new Error(JSON.stringify(clean.messages))
+        const [missing] = await all.lintText('<html><body><img src="/hero.jpg" /></body></html>', {
+          filePath: 'missing.astro',
+        })
+        if (expectedRuleIds.some((ruleId) => !missing.messages.some((message) => message.ruleId === ruleId))) {
+          throw new Error(JSON.stringify(missing.messages))
+        }
       `
     ],
     {
       cwd: temporaryDirectory,
+      env: { ...process.env, NODE_PATH: '' },
       stdio: 'pipe'
     }
   )
@@ -136,6 +150,13 @@ try {
   const installTargetDirectory = join(temporaryDirectory, 'install-target')
 
   mkdirSync(installTargetDirectory, { recursive: true })
+
+  writeFileSync(join(installTargetDirectory, 'index.astro'), '<p>Hello</p>')
+  execFileSync(process.execPath, [astroDoctorBinPath, '--preset', 'all', '--json', '--threshold', '100'], {
+    cwd: installTargetDirectory,
+    env: { ...process.env, ASTRO_DOCTOR_NO_TELEMETRY: '1', NODE_PATH: '' },
+    stdio: 'pipe'
+  })
 
   execFileSync(process.execPath, [astroDoctorBinPath, 'install', '-y', '--agent-hooks'], {
     cwd: installTargetDirectory,

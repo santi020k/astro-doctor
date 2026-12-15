@@ -25,6 +25,9 @@ describe('project audits', () => {
       [
         'PUBLIC_KEYBOARD_LAYOUT=en',
         'PUBLIC_TOKENIZER_MODE=basic',
+        'PUBLIC_TURNSTILE_SITE_KEY=public',
+        'PUBLIC_TURNSTILE_SECRET_KEY=value',
+        'PUBLIC_TURNSTILE_SITE_KEY_TOKEN=value',
         'PUBLIC_KEY=value',
         'PUBLIC_ACCESS_TOKEN=value'
       ].join('\n')
@@ -32,13 +35,85 @@ describe('project audits', () => {
     const result = await scan({ directory: testDirectory })
     const secrets = result.diagnostics.filter(diagnostic => diagnostic.ruleId === 'astro-doctor/no-public-secret-env')
 
-    expect(secrets).toHaveLength(2)
+    expect(secrets).toHaveLength(4)
     expect(secrets.map(diagnostic => diagnostic.message)).toEqual(
       expect.arrayContaining([
+        expect.stringContaining('PUBLIC_TURNSTILE_SECRET_KEY is declared'),
+        expect.stringContaining('PUBLIC_TURNSTILE_SITE_KEY_TOKEN is declared'),
         expect.stringContaining('PUBLIC_KEY is declared'),
         expect.stringContaining('PUBLIC_ACCESS_TOKEN is declared')
       ])
     )
+  })
+
+  test.each([
+    ['site.ts', 'const url = import.meta.env.PUBLIC_URL'],
+    ['site.js', 'const url = process.env["PUBLIC_URL"]'],
+    ['site.ts', 'const { PUBLIC_URL: url } = import.meta.env'],
+    ['site.astro', '---\nconst url = import.meta.env.PUBLIC_URL\n---\n<p>{url}</p>'],
+    ['site.astro', '<p>{import.meta.env.PUBLIC_URL}</p>'],
+    ['site.astro', '<script>console.log(import.meta.env.PUBLIC_URL)</script>']
+  ])('advises on documented app reads in %s with %s', async (fileName, content) => {
+    writeFileSync(join(testDirectory, '.env.example'), 'PUBLIC_URL=https://example.com')
+    writeFileSync(join(testDirectory, 'astro.config.ts'), "export default { srcDir: './client' }")
+    mkdirSync(join(testDirectory, 'client'))
+    writeFileSync(join(testDirectory, 'client', fileName), content)
+    const result = await scan({ directory: testDirectory, files: ['.env.example'] })
+    expect(result.diagnostics.map(diagnostic => diagnostic.ruleId)).toContain('astro-doctor/prefer-env-schema')
+  })
+
+  test.each(['app.tsx', 'app.jsx', 'app.cjs', 'app.cts', 'app.mjs', 'app.ts', 'app.astro'])(
+    'checks selected runtime reads in %s even when only the reader changed',
+    async file => {
+      mkdirSync(join(testDirectory, 'src'))
+      const reader = join(testDirectory, 'src', file)
+      writeFileSync(join(testDirectory, '.env.example'), 'PUBLIC_URL=https://example.com')
+      writeFileSync(
+        reader,
+        file.endsWith('.astro') ? '<p>{import.meta.env.PUBLIC_URL}</p>' : 'const url = process.env.PUBLIC_URL'
+      )
+      writeFileSync(join(testDirectory, 'src/other.ts'), 'const url = process.env.OTHER_URL')
+      const read = await scan({ directory: testDirectory, files: [reader] })
+      expect(read.diagnostics.map(diagnostic => diagnostic.ruleId)).toContain('astro-doctor/prefer-env-schema')
+      const unrelated = await scan({ directory: testDirectory, files: ['src/other.ts'] })
+      expect(unrelated.diagnostics).toEqual([])
+    }
+  )
+
+  test.each([
+    ['{}', true],
+    ['{ OTHER: envField.string() }', true],
+    ['{ PUBLIC_URL: envField.string() }', false],
+    ['{ ...external }', false],
+    ['makeSchema()', false]
+  ])('checks static schema coverage in %s without guessing dynamic keys', async (schema, warns) => {
+    mkdirSync(join(testDirectory, 'src'))
+    writeFileSync(join(testDirectory, '.env.example'), 'OTHER=example\nPUBLIC_URL=https://example.com')
+    writeFileSync(join(testDirectory, 'src/app.ts'), 'const url = import.meta.env.PUBLIC_URL')
+    writeFileSync(join(testDirectory, 'astro.config.ts'), `export default {env: {schema: ${schema}}}`)
+    const result = await scan({ directory: testDirectory })
+    expect(result.diagnostics.some(diagnostic => diagnostic.ruleId === 'astro-doctor/prefer-env-schema')).toBe(warns)
+  })
+
+  test('keeps tooling, separate bindings, declarations and unrelated reads out of env schema advice', async () => {
+    writeFileSync(join(testDirectory, '.env.example'), 'PUBLIC_URL=https://example.com\nDEPLOY_TOKEN=example')
+    writeFileSync(join(testDirectory, 'astro.config.ts'), 'export default { site: process.env.PUBLIC_URL }')
+    mkdirSync(join(testDirectory, 'src'))
+    writeFileSync(join(testDirectory, 'src/env.d.ts'), 'interface ImportMetaEnv { readonly PUBLIC_URL: string }')
+    writeFileSync(join(testDirectory, 'src/worker.ts'), 'export const origin = context.env.PUBLIC_URL')
+    writeFileSync(join(testDirectory, 'src/deploy.test.ts'), 'const token = process.env.DEPLOY_TOKEN')
+    writeFileSync(join(testDirectory, 'src/ignored.ts'), 'const token = process.env.DEPLOY_TOKEN')
+    writeFileSync(
+      join(testDirectory, 'src/site.ts'),
+      [
+        'const mode = import.meta.env.MODE',
+        'const help = "import.meta.env.PUBLIC_URL"',
+        '// const token = process.env.DEPLOY_TOKEN',
+        'const { PUBLIC_URL_OTHER: url } = import.meta.env'
+      ].join('\n')
+    )
+    const result = await scan({ directory: testDirectory, ignore: ['src/ignored.ts'] })
+    expect(result.diagnostics.map(diagnostic => diagnostic.ruleId)).not.toContain('astro-doctor/prefer-env-schema')
   })
 
   test('inherits pnpm configuration from the workspace root', async () => {
@@ -218,6 +293,39 @@ describe('project audits', () => {
     ])
   })
 
+  test('ignores comments and unrelated config objects when checking security settings', async () => {
+    writeFileSync(
+      join(testDirectory, 'astro.config.ts'),
+      [
+        'const unrelated = { checkOrigin: false, allowedDomains: [{}] }',
+        'export default defineConfig({',
+        '  // security: { checkOrigin: false },',
+        '  security: { checkOrigin: true, allowedDomains: [{ hostname: "example.com" }] },',
+        '})'
+      ].join('\n')
+    )
+
+    expect((await scan({ directory: testDirectory })).diagnostics).toEqual([])
+  })
+
+  test('checks static CommonJS config exports without executing them', async () => {
+    writeFileSync(
+      join(testDirectory, 'astro.config.cjs'),
+      [
+        'throw new Error("Do not run the config")',
+        'const security = { "checkOrigin": false, allowedDomains: [{ hostname: "example.com" }, {}] }',
+        'module.exports = { security }'
+      ].join('\n')
+    )
+
+    const result = await scan({ directory: testDirectory })
+
+    expect(result.diagnostics).toMatchObject([
+      { ruleId: 'astro-doctor/no-disabled-origin-check', line: 2 },
+      { ruleId: 'astro-doctor/no-open-allowed-domains', line: 2 }
+    ])
+  })
+
   test('reports explicit insecure session cookie overrides only inside session.cookie', async () => {
     writeFileSync(
       join(testDirectory, 'astro.config.ts'),
@@ -358,6 +466,174 @@ describe('project audits', () => {
     expect(
       scanResult.diagnostics.some(diagnostic => diagnostic.ruleId === 'astro-doctor/no-insecure-session-cookie')
     ).toBe(false)
+  })
+
+  test('reports legacy Markdown options on the exported Astro 7 config at their actual keys', async () => {
+    writeFileSync(join(testDirectory, 'package.json'), JSON.stringify({ devDependencies: { astro: '^7.0.0' } }))
+    const configPath = join(testDirectory, 'astro.config.ts')
+
+    writeFileSync(
+      configPath,
+      [
+        'const unrelated = { markdown: { remarkPlugins: [unused] } }',
+        'const config = defineConfig({',
+        '  markdown: {',
+        '    "remarkPlugins": [remarkToc],',
+        '    rehypePlugins: [[rehypeSlug, {}]],',
+        '    remarkRehype: { allowDangerousHtml: false },',
+        '  },',
+        '} satisfies AstroUserConfig)',
+        'export default config'
+      ].join('\n')
+    )
+
+    const result = await scan({ directory: testDirectory, files: [configPath] })
+
+    expect(result.diagnostics.map(diagnostic => diagnostic.line)).toEqual([4, 5, 6])
+
+    for (const [index, option] of ['remarkPlugins', 'rehypePlugins', 'remarkRehype'].entries()) {
+      const diagnostic = result.diagnostics[index]
+
+      expect(diagnostic).toMatchObject({
+        ruleId: 'astro-doctor/no-legacy-astro-7-markdown',
+        category: 'best-practices',
+        filePath: configPath,
+        severity: 'warning',
+        column: 5
+      })
+      expect(diagnostic?.message).toContain(`markdown.${option}`)
+    }
+  })
+
+  test.each([
+    'export default { markdown: { processor: unified({ remarkPlugins: [toc] }) } }',
+    'export default { markdown: { remarkPlugins: [/* empty */], rehypePlugins: [], remarkRehype: {} } }',
+    'export default { integrations: [mdx({ remarkPlugins: [toc] })] }',
+    'export default { markdown: { /* remarkPlugins: [toc] */ } }',
+    'export default { markdown: { remarkPlugins: getPlugins(), rehypePlugins: undefined } }',
+    'const clear = { remarkPlugins: [] }; export default { markdown: { remarkPlugins: [toc], ...clear } }',
+    'export default { markdown: { remarkPlugins: [toc], ...getOptions() } }',
+    'let plugins = [toc]; plugins = []; export default { markdown: { remarkPlugins: plugins } }',
+    'const circular = { ...circular }; export default { ...circular }',
+    'const remarkPlugins = []; export default { markdown: { remarkPlugins } }'
+  ])('skips modern, unrelated, empty or indeterminate Markdown settings in %s', async config => {
+    writeFileSync(join(testDirectory, 'package.json'), JSON.stringify({ dependencies: { astro: '7.0.0' } }))
+    writeFileSync(join(testDirectory, 'astro.config.mjs'), config)
+
+    expect((await scan({ directory: testDirectory })).diagnostics).toEqual([])
+  })
+
+  test('audits static spreads in order and ignores overridden values', async () => {
+    writeFileSync(join(testDirectory, 'package.json'), JSON.stringify({ dependencies: { astro: '7.0.0' } }))
+    writeFileSync(join(testDirectory, '.env.example'), 'SITE_URL=https://example.com')
+    writeFileSync(
+      join(testDirectory, 'astro.config.ts'),
+      [
+        'const defaults = { env: { schema: { SITE_URL: envField.string({}) } } }',
+        'const plugins = { remarkPlugins: [toc] }',
+        'export default defineConfig({',
+        '  ...defaults,',
+        '  security: { checkOrigin: false, ...{ checkOrigin: true } },',
+        '  markdown: { remarkPlugins: [], ...plugins },',
+        '})'
+      ].join('\n')
+    )
+
+    const result = await scan({ directory: testDirectory })
+
+    expect(result.diagnostics).toMatchObject([{ ruleId: 'astro-doctor/no-legacy-astro-7-markdown', line: 2 }])
+  })
+
+  test('avoids guessing about an env schema or fetch entrypoint hidden by a dynamic spread', async () => {
+    writeFileSync(join(testDirectory, 'package.json'), JSON.stringify({ dependencies: { astro: '7.0.0' } }))
+    writeFileSync(join(testDirectory, '.env.example'), 'SITE_URL=https://example.com')
+    writeFileSync(join(testDirectory, 'astro.config.ts'), 'export default { ...getDefaults() }')
+    mkdirSync(join(testDirectory, 'src'))
+    writeFileSync(join(testDirectory, 'src/fetch.ts'), 'export const helper = () => null')
+
+    expect((await scan({ directory: testDirectory })).diagnostics).toEqual([])
+  })
+
+  test.each(['dependencies', 'devDependencies'])('locates the removed Astro DB package in %s', async section => {
+    const manifestPath = join(testDirectory, 'package.json')
+    writeFileSync(
+      manifestPath,
+      [
+        '{',
+        '  "description": "@astrojs/db",',
+        '  "overrides": { "@astrojs/db": "0.1.0" },',
+        `  "${section}": {`,
+        '    "astro": "^7.0.0",',
+        '    "@astrojs/db": "^0.1.0"',
+        '  }',
+        '}'
+      ].join('\n')
+    )
+
+    const result = await scan({ directory: testDirectory })
+
+    expect(result.diagnostics).toMatchObject([
+      {
+        ruleId: 'astro-doctor/no-removed-astro-db',
+        severity: 'warning',
+        category: 'best-practices',
+        filePath: manifestPath,
+        line: 6,
+        column: 5
+      }
+    ])
+  })
+
+  test('limits Astro 7 audits to relevant files and respects preset and rule overrides', async () => {
+    writeFileSync(
+      join(testDirectory, 'package.json'),
+      JSON.stringify({ dependencies: { astro: 'catalog:', '@astrojs/db': '0.1.0' } })
+    )
+    writeFileSync(join(testDirectory, 'pnpm-workspace.yaml'), 'catalog:\n  astro: ^7.0.0\n')
+    writeFileSync(
+      join(testDirectory, 'astro.config.mjs'),
+      'const remarkPlugins = [toc]; export default { markdown: { remarkPlugins } }'
+    )
+
+    const unrelated = await scan({ directory: testDirectory, files: ['.env.example'] })
+    const strict = await scan({ directory: testDirectory, files: ['package.json'], rules: getPresetRules('strict') })
+    const disabled = await scan({
+      directory: testDirectory,
+      rules: { 'astro-doctor/no-legacy-astro-7-markdown': 'off', 'astro-doctor/no-removed-astro-db': 'off' }
+    })
+
+    expect(unrelated.diagnostics).toEqual([])
+    expect(strict.errorCount).toBe(2)
+    expect(disabled.diagnostics).toEqual([])
+  })
+
+  test('ignores indirect references to Astro DB on Astro 7', async () => {
+    writeFileSync(
+      join(testDirectory, 'package.json'),
+      JSON.stringify({ dependencies: { astro: '^7.0.0' }, overrides: { '@astrojs/db': '0.1.0' } })
+    )
+
+    expect((await scan({ directory: testDirectory })).diagnostics).toEqual([])
+  })
+
+  test('looks for content entries before requiring collection config', async () => {
+    const nested = join(testDirectory, 'src/content/sections')
+    mkdirSync(nested, { recursive: true })
+    writeFileSync(join(nested, 'intro.ts'), 'export const intro = "Hello"')
+    writeFileSync(join(nested, 'intro.test.ts'), 'export {}')
+    expect((await scan({ directory: testDirectory })).diagnostics).toEqual([])
+    writeFileSync(join(nested, 'intro.mdx'), '# Hello')
+    expect((await scan({ directory: testDirectory })).diagnostics).toMatchObject([
+      { ruleId: 'astro-doctor/require-content-config' }
+    ])
+  })
+
+  test('recognizes content.config.mts', async () => {
+    mkdirSync(join(testDirectory, 'src/content'), { recursive: true })
+    writeFileSync(join(testDirectory, 'src/content/post.md'), '# Post')
+    writeFileSync(join(testDirectory, 'src/content.config.mts'), 'export const collections = {}')
+
+    expect((await scan({ directory: testDirectory })).diagnostics).toEqual([])
   })
 
   test('reports Astro 7 experimental flags that moved or were removed', async () => {
@@ -734,16 +1010,21 @@ describe('project audits', () => {
 
   test('does not apply Astro 7 migration audits to Astro 6 projects', async () => {
     mkdirSync(join(testDirectory, 'src'), { recursive: true })
-    writeFileSync(join(testDirectory, 'package.json'), JSON.stringify({ dependencies: { astro: '^6.4.0' } }))
+    writeFileSync(
+      join(testDirectory, 'package.json'),
+      JSON.stringify({ dependencies: { astro: '^6.4.0', '@astrojs/db': '^0.1.0' } })
+    )
     writeFileSync(
       join(testDirectory, 'astro.config.ts'),
-      'export default defineConfig({ experimental: { advancedRouting: true } })'
+      'export default defineConfig({ experimental: { advancedRouting: true }, markdown: { remarkPlugins: [toc] } })'
     )
     writeFileSync(join(testDirectory, 'src', 'fetch.ts'), 'export const fetchJson = () => null')
 
     const scanResult = await scan({ directory: testDirectory })
     const astro7MigrationRuleIds = [
       'astro-doctor/no-legacy-astro-7-experimental-flags',
+      'astro-doctor/no-legacy-astro-7-markdown',
+      'astro-doctor/no-removed-astro-db',
       'astro-doctor/require-fetch-default-export'
     ]
 

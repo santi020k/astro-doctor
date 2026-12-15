@@ -6,7 +6,7 @@
   },
   "workspaces": {
     ".": {
-      "entry": ["pawl.config.ts"],
+      "entry": ["pawl.config.ts", "scripts/format-pr-comment.ts"],
       "ignoreDependencies": ["@santi020k/pawl-policy"]
     },
     "apps/docs": {

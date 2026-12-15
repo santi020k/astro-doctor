@@ -2,6 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "rootDir": ".",
+    "lib": ["ES2024", "ESNext.Array", "DOM"],
     "outDir": "dist",
     "noEmit": false,
     "allowImportingTsExtensions": false,

@@ -18,6 +18,14 @@ const ruleTester = new RuleTester({
 
 ruleTester.run('no-public-secret-env', rule, {
   valid: [
+    ...[
+      'const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY',
+      'const siteKey = import.meta.env["PUBLIC_TURNSTILE_SITE_KEY"]',
+      'const { PUBLIC_TURNSTILE_SITE_KEY: siteKey } = import.meta.env'
+    ].map(declaration => ({
+      code: `---\n${declaration}\n---\n<p>{siteKey}</p>`,
+      filename: 'test.astro'
+    })),
     {
       code: '---\nconst layout = import.meta.env.PUBLIC_KEYBOARD_LAYOUT\n---\n<p>{layout}</p>',
       filename: 'test.astro'
@@ -44,6 +52,16 @@ const secret = import.meta.env.API_SECRET
     }
   ],
   invalid: [
+    ...[
+      'PUBLIC_TURNSTILE_SECRET_KEY',
+      'PUBLIC_TURNSTILE_SITE_KEY_TOKEN',
+      'PUBLIC_PRIVATE_KEY',
+      'PUBLIC_TURNSTILE_KEY'
+    ].map(variableName => ({
+      code: `---\nconst value = import.meta.env.${variableName}\n---\n<p>{value}</p>`,
+      filename: 'test.astro',
+      errors: [{ messageId: 'publicSecretEnv', data: { variableName } }]
+    })),
     ...[
       'const token = import.meta.env["PUBLIC_TOKEN"]',
       'const token = import.meta["env"].PUBLIC_TOKEN',

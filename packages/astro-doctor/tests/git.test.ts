@@ -58,6 +58,14 @@ describe('getStagedAstroFiles', () => {
     expect(result).toContain('/project/package.json')
   })
 
+  test('includes source extensions for the environment audit in staged and diff scans', () => {
+    const files = ['src/card.jsx', 'src/app.tsx', 'src/api.cjs', 'src/pages/café.astro', 'src/server.cts']
+    mockExec.mockReturnValue(nulDelimited(files))
+    const expected = files.map(file => `/site/${file}`)
+    expect(getStagedAstroFiles('/site')).toEqual(expected)
+    expect(getDiffAstroFiles('/site', 'main')).toEqual(expected)
+  })
+
   test('includes custom Astro 7 fetch entrypoint candidates', () => {
     mockExec.mockReturnValueOnce(nulDelimited(['source/server/handler.mts', 'src/styles/main.css']))
     const result = getStagedAstroFiles('/project')
@@ -77,7 +85,7 @@ describe('getStagedAstroFiles', () => {
     mockExec.mockReturnValueOnce(nulDelimited(['src/pages/index.astro']))
     getStagedAstroFiles('/project')
 
-    const [, args] = mockExec.mock.calls[0]
+    const args = mockExec.mock.calls[0]?.[1]
 
     expect(args).toEqual(
       expect.arrayContaining(['diff', '--cached', '--relative', '--name-only', '-z', '--diff-filter=ACMR'])
@@ -126,7 +134,7 @@ describe('getDiffAstroFiles', () => {
     mockExec.mockReturnValue(nulDelimited(['src/pages/index.astro']))
     getDiffAstroFiles('/project', 'develop')
 
-    const [, args] = mockExec.mock.calls[mockExec.mock.calls.length - 1]
+    const args = mockExec.mock.calls.at(-1)?.[1]
 
     expect(args).toContain('develop')
   })
@@ -142,7 +150,7 @@ describe('getDiffAstroFiles', () => {
     mockExec.mockReturnValue(nulDelimited(['src/pages/index.astro']))
     getDiffAstroFiles('/project', 'main')
 
-    const [, args] = mockExec.mock.calls[mockExec.mock.calls.length - 1]
+    const args = mockExec.mock.calls.at(-1)?.[1]
 
     expect(args).toEqual(
       expect.arrayContaining(['diff', '--relative', '--name-only', '-z', '--diff-filter=ACMR', 'main', 'HEAD'])
@@ -166,9 +174,7 @@ describe('getDiffAstroFiles', () => {
 
     expect(result).toEqual(['/project/src/pages/index.astro'])
 
-    const firstCall = mockExec.mock.calls[0]
-
-    expect(firstCall[1]).toContain('main')
+    expect(mockExec.mock.calls[0]?.[1]).toContain('main')
   })
 
   test('falls back to HEAD~1 when no known branch exists', () => {
@@ -192,8 +198,6 @@ describe('getDiffAstroFiles', () => {
 
     expect(result).toEqual(['/project/src/pages/index.astro'])
 
-    const diffCall = mockExec.mock.calls[mockExec.mock.calls.length - 1]
-
-    expect(diffCall[1]).toContain('HEAD~1')
+    expect(mockExec.mock.calls.at(-1)?.[1]).toContain('HEAD~1')
   })
 })

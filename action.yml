@@ -24,6 +24,10 @@ inputs:
     description: On PRs, report only diagnostics introduced by this PR (true | false)
     required: false
     default: "true"
+  require-files:
+    description: Fail full scans when no .astro files are found (true | false)
+    required: false
+    default: "false"
   json-report:
     description: Path to write a JSON report (leave empty to skip)
     required: false
@@ -70,6 +74,7 @@ runs:
         MIN_SCORE: ${{ inputs.min-score }}
         COMMENT: ${{ inputs.comment }}
         DIFF_ONLY: ${{ inputs.diff-only }}
+        REQUIRE_FILES: ${{ inputs.require-files }}
         UPLOAD_SARIF: ${{ inputs.upload-sarif }}
       run: |
         case "$FAIL_ON" in
@@ -80,7 +85,7 @@ runs:
           echo "::error::Invalid min-score. Use an integer from 0 to 100."
           exit 1
         fi
-        for BOOLEAN_INPUT in "$COMMENT" "$DIFF_ONLY" "$UPLOAD_SARIF"; do
+        for BOOLEAN_INPUT in "$COMMENT" "$DIFF_ONLY" "$REQUIRE_FILES" "$UPLOAD_SARIF"; do
           case "$BOOLEAN_INPUT" in
             true|false) ;;
             *) echo "::error::Boolean inputs must be true or false."; exit 1 ;;
@@ -98,12 +103,18 @@ runs:
         BASE_SHA: ${{ github.event.pull_request.base.sha }}
         WORKING_DIRECTORY: ${{ inputs.working-directory }}
       run: |
-        CHANGED_FILES=$(git -C "$WORKING_DIRECTORY" diff --name-only --diff-filter=AMR --relative "$BASE_SHA"...HEAD)
-
-        if ! grep -E '(\.astro$|\.(ts|js|mjs|mts)$|(^|/)astro\.config\.(ts|mjs|js|cjs|mts|cts)$|(^|/)package\.json$|(^|/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|bun\.lock|bun\.lockb)$|(^|/)\.env\.example$|(^|/)src/content\.config\.(ts|mjs|js)$|(^|/)src/content/config\.(ts|mjs|js)$|(^|/)src/content/|(^|/)src/actions/)' \
-          <<< "$CHANGED_FILES" > /dev/null; then
-          echo "no_astro_changes=true" >> "$GITHUB_OUTPUT"
-        fi
+        git -C "$WORKING_DIRECTORY" diff --name-only -z --diff-filter=ACMR --relative "$BASE_SHA"...HEAD -- | {
+          relevant=false
+          while IFS= read -r -d '' file; do
+            case "/$file" in
+              *.astro|*.ts|*.js|*.mts|*.mjs|*.cts|*.cjs|*.tsx|*.jsx|*/doctor.config.json|*/doctor.config.jsonc|*/package.json|*/package-lock.json|*/npm-shrinkwrap.json|*/yarn.lock|*/bun.lock|*/bun.lockb|*/.env.example|*/src/content/*|*/src/actions/*)
+                relevant=true ;;
+            esac
+          done
+          if [ "$relevant" = "false" ]; then
+            echo "no_astro_changes=true" >> "$GITHUB_OUTPUT"
+          fi
+        }
 
     - name: Skip scan (no Astro Doctor changes)
       if: steps.diff.outputs.no_astro_changes == 'true'
@@ -118,6 +129,7 @@ runs:
       env:
         JSON_REPORT_PATH: ${{ steps.prepare.outputs.json_path }}
         FAIL_ON: ${{ inputs.fail-on }}
+        REQUIRE_FILES: ${{ inputs.require-files }}
         WORKING_DIRECTORY: ${{ inputs.working-directory }}
         EVENT_NAME: ${{ github.event_name }}
         DIFF_ONLY: ${{ inputs.diff-only }}
@@ -125,6 +137,9 @@ runs:
       run: |
         JSON_FLAG=(--json "$JSON_REPORT_PATH")
         FAIL_FLAG=(--fail-on "$FAIL_ON" --threshold 0)
+        if [ "$REQUIRE_FILES" = "true" ]; then
+          FAIL_FLAG+=(--require-files)
+        fi
         DIR_FLAG=(--dir "$WORKING_DIRECTORY")
         CHANGED_FLAG=()
 
@@ -290,45 +305,23 @@ runs:
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       env:
         JSON_REPORT_PATH: ${{ steps.prepare.outputs.json_path }}
-        EVENT_NAME: ${{ github.event_name }}
+        ACTION_DIRECTORY: ${{ github.action_path }}
         DIFF_ONLY: ${{ inputs.diff-only }}
+        MIN_SCORE: ${{ inputs.min-score }}
       with:
         script: |
-          const fs = require('fs')
-          const report = JSON.parse(fs.readFileSync(process.env.JSON_REPORT_PATH, 'utf8'))
-
-          const scoreEmoji = { S: '🌟', A: '✅', B: '🟢', C: '🟡', D: '🟠', F: '🔴' }[report.scoreLabel] ?? '🟡'
-          const diffMode = process.env.EVENT_NAME === 'pull_request' && process.env.DIFF_ONLY === 'true'
-          const scopeNote = diffMode ? ' _(introduced issues only)_' : ''
-          const escapeCell = value => String(value)
-            .replaceAll('|', '\\|')
-            .replaceAll('\r', '')
-            .replaceAll('\n', '<br>')
-
-          const rows = report.diagnostics.slice(0, 25).map(d => {
-            const rel = d.filePath.replace(`${process.env.GITHUB_WORKSPACE}/`, '')
-            const icon = d.severity === 'error' ? '🔴' : '🟡'
-            return `| ${icon} | \`${escapeCell(rel)}\` | ${d.line}:${d.column} | ${escapeCell(d.message)} | \`${escapeCell(d.ruleId.replace('astro-doctor/', ''))}\` |`
-          }).join('\n')
-
-          const truncated = report.diagnostics.length > 25
-            ? `\n> ⚠ Showing 25 of ${report.diagnostics.length} diagnostics. Run \`pnpm dlx @santi020k/astro-doctor@latest\` locally to see all.`
-            : ''
-
-          const issuesSection = report.errorCount + report.warningCount === 0
-            ? '**No issues found!** 🎉'
-            : `| | File | Location | Message | Rule |\n|---|---|---|---|---|\n${rows}${truncated}`
-
-          const body = [
-            `<!-- astro-doctor-comment -->`,
-            `## Astro Doctor ${scoreEmoji} ${report.score}/100 (${report.scoreLabel})${scopeNote}`,
-            '',
-            issuesSection,
-            '',
-            `**${report.errorCount} error${report.errorCount === 1 ? '' : 's'}, ${report.warningCount} warning${report.warningCount === 1 ? '' : 's'}** across ${report.fileCount} file${report.fileCount === 1 ? '' : 's'}`,
-            '',
-            `<sub>Powered by [Astro Doctor](https://github.com/santi020k/astro-doctor)</sub>`,
-          ].join('\n')
+          const { readFileSync } = require('node:fs')
+          const { join } = require('node:path')
+          const { COMMENT_MARKER, formatPrComment } = require(join(process.env.ACTION_DIRECTORY, 'scripts/format-pr-comment.ts'))
+          const report = JSON.parse(readFileSync(process.env.JSON_REPORT_PATH, 'utf8'))
+          const body = formatPrComment(report, {
+            workspace: process.env.GITHUB_WORKSPACE,
+            repositoryUrl: `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}`,
+            headSha: context.payload.pull_request.head.sha,
+            runId: process.env.GITHUB_RUN_ID,
+            diffOnly: process.env.DIFF_ONLY === 'true',
+            minimumScore: Number(process.env.MIN_SCORE),
+          })
 
           const { data: comments } = await github.rest.issues.listComments({
             owner: context.repo.owner,
@@ -336,7 +329,7 @@ runs:
             issue_number: context.issue.number,
           })
 
-          const existing = comments.find(c => c.body?.includes('<!-- astro-doctor-comment -->'))
+          const existing = comments.find(comment => comment.body?.includes(COMMENT_MARKER))
 
           if (existing) {
             await github.rest.issues.updateComment({

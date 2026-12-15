@@ -39,7 +39,9 @@ export const workspace = {
   onDidChangeConfiguration: vi.fn(() => ({
     dispose: vi.fn()
   })),
-  workspaceFolders: [] as { uri: { fsPath: string } }[]
+  get workspaceFolders() {
+    return []
+  }
 }
 
 export const window = {

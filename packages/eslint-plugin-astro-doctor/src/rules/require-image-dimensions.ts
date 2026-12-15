@@ -2,8 +2,8 @@ import { RULE_DOCS_BASE_URL } from '../constants.js'
 import type { AstroAttributeNode } from '../utils/astro-ast.js'
 import { forEachAstroElement, reportAstroNode } from '../utils/astro-ast.js'
 import { getAstroAttribute } from '../utils/attribute.js'
-import { getAstroImageComponentNames } from '../utils/get-astro-image-component-names.js'
-import { getStaticAstroAttributeValue } from '../utils/get-static-astro-attribute-value.js'
+import { getAstroComponentElements } from '../utils/get-astro-component-elements.js'
+import { isAstroComponentElement } from '../utils/is-astro-component-element.js'
 import { createRule, isAstroFile } from '../utils/rule.js'
 
 const SOURCE_ATTRIBUTE_NAME = 'src'
@@ -23,7 +23,7 @@ const hasExplicitDimensions = (attributes: readonly AstroAttributeNode[]): boole
 const hasSizeInference = (attributes: readonly AstroAttributeNode[]): boolean => {
   const attributeNode = getAstroAttribute(attributes, INFER_SIZE_ATTRIBUTE_NAME)
 
-  return Boolean(attributeNode) && getStaticAstroAttributeValue(attributeNode) !== false
+  return Boolean(attributeNode) && attributeNode?.staticValue !== false
 }
 
 export default createRule({
@@ -45,16 +45,16 @@ export default createRule({
   create(context) {
     if (!isAstroFile(context.filename)) return {}
 
-    const componentNames = getAstroImageComponentNames(context)
-
     return {
       Program() {
-        forEachAstroElement(context, elementNode => {
-          if (!elementNode.name || !componentNames.has(elementNode.name)) return
+        const imageElements = getAstroComponentElements(context, 'astro:assets')
 
-          const attributes = elementNode.attributes ?? []
+        forEachAstroElement(context, elementNode => {
+          if (!isAstroComponentElement(elementNode, imageElements)) return
+
+          const attributes = elementNode.attributes
           const sourceAttribute = getAstroAttribute(attributes, SOURCE_ATTRIBUTE_NAME)
-          const sourceValue = getStaticAstroAttributeValue(sourceAttribute)
+          const sourceValue = sourceAttribute?.staticValue
 
           if (typeof sourceValue !== 'string') return
 

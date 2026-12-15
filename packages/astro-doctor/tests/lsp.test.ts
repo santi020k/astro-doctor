@@ -63,6 +63,19 @@ describe('LSP commands', () => {
 })
 
 describe('LSP code actions', () => {
+  test('opens the migration guide for an Astro 7 project audit', () => {
+    const actions = buildCodeActionsForDiagnostic('file:///workspace/package.json', {
+      range: { start: { line: 2, character: 0 }, end: { line: 2, character: 1 } },
+      code: 'astro-doctor/no-removed-astro-db',
+      source: 'astro-doctor',
+      message: 'Astro 7 removed Astro DB.'
+    })
+
+    expect(actions).toMatchObject([
+      { command: { command: 'astro-doctor.openDocs', arguments: [expect.stringContaining('upgrade-to/v7')] } }
+    ])
+  })
+
   test('exposes rule suggestions and documentation without an unsafe template suppression', () => {
     const range = {
       start: { line: 2, character: 0 },

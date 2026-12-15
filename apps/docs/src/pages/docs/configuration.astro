@@ -35,38 +35,32 @@ doctor.config.jsonc`}
     copy
   />
 
-  <h2>Schema</h2>
+  <h2>Example configuration</h2>
 
   <CodeBlock
     code={`// doctor.config.ts
 import type { AstroDoctorConfig } from '@santi020k/astro-doctor'
 
 export default {
-  // 'recommended' | 'strict' | 'ci' | 'all'
   preset: 'recommended',
-
-  // Override rule severities
   rules: {
-    'astro-doctor/no-client-load-overuse': 'error',   // upgrade to error
-    'astro-doctor/prefer-class-list': 'off',           // disable a rule
+    'astro-doctor/no-client-load-overuse': 'error',
+    'astro-doctor/use-astro-image': ['warn', {
+      optimizedPaths: ['/generated/'],
+      optimizedHelpers: [{ from: '../lib/images', name: 'thumbnailHref' }]
+    }]
   },
-
-  // Apply template-rule overrides to matching Astro files
   overrides: [
     {
       files: ['src/legacy/**'],
       rules: {
-        'astro-doctor/no-set-html': 'off',
-      },
-    },
+        'astro-doctor/no-client-load-overuse': 'warn'
+      }
+    }
   ],
-
-  // Glob patterns to ignore (relative to scanned directory)
-  ignore: ['src/legacy/**', 'src/vendor/**'],
-
-  // When to exit with code 1: 'error' | 'warning' | 'off'
-  // CLI flag --fail-on overrides this
+  ignore: ['src/vendor/**'],
   failOn: 'error',
+  threshold: 80
 } satisfies AstroDoctorConfig`}
     label="doctor.config.ts"
     language="typescript"
@@ -75,36 +69,65 @@ export default {
     copy
   />
 
+  <p>
+    This configuration reports excess <code>client:load</code> directives as errors, except
+    in <code>src/legacy/</code>, where they remain warnings. It skips vendor templates and
+    fails the scan on any error or a score below 80.
+  </p>
+
   <h2>Fields</h2>
 
   <h3><code>preset</code></h3>
 
+  <ul>
+    <li><code>recommended</code> enables the default template rules, project audits and official Astro checks.</li>
+    <li><code>strict</code> adds project audits and selected official Astro rules. All enabled checks report errors.</li>
+    <li><code>all</code> adds all available non-deprecated official Astro rules to strict coverage.</li>
+    <li><code>ci</code> uses recommended coverage, fails on warnings and requires a minimum score of 90.</li>
+  </ul>
+
   <p>
-    Select the rule surface: <code>recommended</code> uses the high-signal defaults,{' '}
-    <code>strict</code> adds selected official Astro security and best-practice checks,{' '}
-    <code>all</code> enables every non-deprecated official Astro rule, and{' '}
-    <code>ci</code> uses recommended coverage while failing on warnings.
+    The CLI runs 51 checks with <code>all</code> on its own. Install <code>eslint-plugin-jsx-a11y</code>{' '}
+    or <code>eslint-plugin-jsx-a11y-x</code> alongside Astro Doctor for up to 85.
+    If neither is available, a single notice goes to standard error and the built-in alt text and
+    language checks remain active.
   </p>
 
   <h3><code>rules</code></h3>
 
   <p>
-    Override the default severity of any rule. Accepted values: <code>'error'</code>,{' '}
-    <code>'warn'</code>, <code>'off'</code>.
+    Override the preset severity of a rule with <code>'error'</code>, <code>'warn'</code> or{' '}
+    <code>'off'</code>.
+  </p>
+
+  <p>
+    Astro Doctor checks IDs beginning with <code>astro-doctor/</code> or <code>astro/</code>{' '}
+    when it loads the configuration, even for disabled rules and file overrides.
+    An unknown ID stops the scan. The error identifies the configuration entry and suggests
+    a similar rule when possible. Run <code>astro-doctor rules</code> for the full catalog.
+  </p>
+
+  <p>
+    For <code>astro-doctor/use-astro-image</code>, you can also set <code>[severity, options]</code>{' '}
+    in rules or file overrides. Other Doctor rules accept only a severity.
+    Use <code>optimizedPaths</code> for exact public paths or directories ending in a slash
+    and <code>optimizedHelpers</code> for named imports. These exceptions leave
+    alt text checks active. Set <code>allowDimensionedSvg</code> or <code>allowResponsive</code>{' '}
+    to <code>false</code> to check those images too.
   </p>
 
   <h3><code>ignore</code></h3>
 
   <p>
     An array of glob patterns (relative to the scanned directory) to exclude from the scan.
-    Useful for generated code, vendored components, or legacy directories you're not ready to
-    fix yet.
+    Template exclusions apply to full scans, changed files and explicit file lists.
+    Project settings such as <code>astro.config.ts</code> still receive project checks.
   </p>
 
   <h3><code>overrides</code></h3>
 
   <p>
-    Apply rule severities only to matching Astro file globs. Each entry requires a non-empty{' '}
+    Apply rule settings only to matching Astro file globs. Each entry requires a non-empty{' '}
     <code>files</code> array and a <code>rules</code> object. Project-audit rules remain
     project-wide.
   </p>
@@ -113,13 +136,16 @@ export default {
 
   <p>
     Select workspace packages by package name or relative path. Project-level configuration is
-    layered over the root configuration, including rule overrides.
+    layered over the root configuration, including rule overrides. When projects overlap,
+    the deepest selected project owns each file. Full scans, changed-file scans, baseline
+    comparisons and fix previews use the same ownership.
   </p>
 
   <h3><code>failOn</code></h3>
 
   <p>
-    Controls when Astro Doctor exits with a non-zero exit code:
+    This field selects which severities cause the scan to fail. Use <code>'warning'</code>{' '}
+    here and <code>'warn'</code> when setting individual rules.
   </p>
 
   <Table aria-label="Failure threshold options" scrollCue>
@@ -127,29 +153,45 @@ export default {
       <thead>
         <tr>
           <th>Value</th>
-          <th>Exits with 1 when…</th>
+          <th>Findings that fail the scan</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td><code>'error'</code> (default)</td>
-          <td>Any error-severity finding exists</td>
+          <td>Errors</td>
         </tr>
         <tr>
           <td><code>'warning'</code></td>
-          <td>Any error or warning finding exists</td>
+          <td>Errors and warnings</td>
         </tr>
         <tr>
           <td><code>'off'</code></td>
-          <td>Never (useful for reporting without blocking)</td>
+          <td>None by severity. The score threshold still applies.</td>
         </tr>
       </tbody>
     </table>
   </Table>
 
   <p>
-    The <code>--fail-on</code> CLI flag takes precedence over the config file value.
+    The <code>--fail-on</code> CLI flag overrides the config file value. The <code>ci</code>{' '}
+    preset defaults to <code>'warning'</code>.
   </p>
+
+  <h3><code>threshold</code></h3>
+
+  <p>
+    Set a minimum score from 0 to 100. The CLI exits with code 1 if the score falls below
+    that value, even with <code>failOn: 'off'</code>. Only <code>ci</code> sets a minimum
+    by default. The <code>--threshold</code> flag overrides the configured minimum.
+  </p>
+
+  <p>
+    Both checks apply to JSON output. To collect a report without failing on severity or score,
+    use the following command. Invalid configuration and scan errors still fail the command.
+  </p>
+
+  <CodeBlock code="astro-doctor --json --fail-on off --threshold 0" language="bash" />
 
   <h2>JSON / JSONC example</h2>
 
@@ -173,8 +215,8 @@ export default {
 
   <Callout>
     <p>
-      <strong>Tip:</strong> Adding <code>"$schema"</code> enables autocompletion and inline docs for
-      all rule names and values in VS Code, WebStorm, and any editor with JSON Schema support.
+      Adding <code>"$schema"</code> enables suggestions for configuration fields and Astro Doctor
+      rules in editors with JSON Schema support.
     </p>
   </Callout>
 

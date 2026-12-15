@@ -17,7 +17,7 @@ export const LanguageClient = vi.fn(
     public readonly registerFeature = vi.fn()
     public readonly restart = vi.fn()
     public readonly sendRequest = vi.fn()
-    public readonly start = vi.fn().mockResolvedValue()
-    public readonly stop = vi.fn().mockResolvedValue()
+    public readonly start = vi.fn().mockResolvedValue(undefined)
+    public readonly stop = vi.fn().mockResolvedValue(undefined)
   }
 )

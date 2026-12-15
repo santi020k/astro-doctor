@@ -10,6 +10,7 @@ import { runCli } from '../src/cli.js'
 import { getPresetRules } from '../src/presets.js'
 import { scan } from '../src/scanner/index.js'
 import { formatFixDiff } from '../src/utils/format-fix-diff.js'
+import { runWhy } from '../src/why.js'
 
 describe('diagnostic workflows', () => {
   let directory: string
@@ -23,6 +24,73 @@ describe('diagnostic workflows', () => {
     vi.restoreAllMocks()
     rmSync(directory, { recursive: true, force: true })
     process.exitCode = undefined
+  })
+
+  test('honors image exceptions from Doctor config in the CLI without exempting alt text', async () => {
+    const rule = 'astro-doctor/use-astro-image'
+    const config = {
+      rules: { [rule]: ['warn', { optimizedPaths: ['/generated/'] }] },
+      overrides: [
+        {
+          files: ['preview.astro'],
+          rules: { [rule]: ['error', { optimizedHelpers: [{ from: './gallery', name: 'preview' }] }] }
+        }
+      ]
+    }
+    writeFileSync(join(directory, 'doctor.config.json'), JSON.stringify(config))
+    writeFileSync(join(directory, 'index.astro'), '<img src="/generated/card.webp" />')
+    writeFileSync(
+      join(directory, 'preview.astro'),
+      '---\nimport { preview } from "./gallery"\n---\n<img src={preview(slug)} alt="Card" /><img src="/new.jpg" alt="Other" />'
+    )
+    const log = vi.spyOn(console, 'log').mockImplementation(vi.fn())
+    await runCli(['--dir', directory, '--json', '--no-telemetry', '--fail-on', 'off'])
+    const report: unknown = JSON.parse(String(log.mock.calls.at(-1)?.[0]))
+    expect(report).toMatchObject({ errorCount: 2, warningCount: 0 })
+    expect(report).toHaveProperty(
+      'diagnostics',
+      expect.arrayContaining([
+        expect.objectContaining({ ruleId: 'astro-doctor/no-missing-alt' }),
+        expect.objectContaining({ ruleId: rule, severity: 'error', filePath: join(directory, 'preview.astro') })
+      ])
+    )
+    await runCli(['explain-config', 'preview.astro', '--dir', directory, '--json'])
+    expect(JSON.parse(String(log.mock.calls.at(-1)?.[0]))).toMatchObject({ rules: { [rule]: 'error' } })
+  })
+
+  test.each(['scan', 'why'])('reports config typos on stderr without a stack trace in %s', async command => {
+    writeFileSync(
+      join(directory, 'doctor.config.json'),
+      JSON.stringify({ rules: { 'astro-doctor/no-blocking-scripts': 'off' } })
+    )
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(vi.fn())
+    const consoleLog = vi.spyOn(console, 'log').mockImplementation(vi.fn())
+
+    vi.spyOn(process, 'cwd').mockReturnValue(directory)
+    await runCli(command === 'scan' ? ['--json', '--no-telemetry'] : ['why', 'index.astro:1', '--no-telemetry'])
+
+    expect(process.exitCode).toBe(1)
+    expect(consoleLog).not.toHaveBeenCalled()
+    expect(consoleError).toHaveBeenCalledExactlyOnceWith(
+      'Failed to load doctor.config.json: Unknown rule "astro-doctor/no-blocking-scripts" in rules. Did you mean "astro-doctor/no-blocking-script"?'
+    )
+  })
+
+  test('explains only the requested file when a dependency change also triggers config audits', async () => {
+    writeFileSync(
+      join(directory, 'package.json'),
+      JSON.stringify({ dependencies: { astro: '^7.0.0', '@astrojs/db': '^0.1.0' } })
+    )
+    writeFileSync(join(directory, 'astro.config.ts'), 'export default { markdown: { remarkPlugins: [toc] } }')
+    const consoleLog = vi.spyOn(console, 'log').mockImplementation(vi.fn())
+
+    await runWhy('package.json:1', directory)
+
+    const output = consoleLog.mock.calls.flat().join('\n')
+
+    expect(output).toContain('no-removed-astro-db')
+    expect(output).toContain('Why this matters')
+    expect(output).not.toContain('no-legacy-astro-7-markdown')
   })
 
   test.each(['--scope', '--scope=changed'])('rejects introduced-only previews with %s', async scopeFlag => {
@@ -155,7 +223,8 @@ describe('diagnostic workflows', () => {
   )
 
   test('workspace fix previews apply from the invocation root with distinct targets', async () => {
-    writeFileSync(join(directory, 'pnpm-workspace.yaml'), 'packages:\n  - apps/*\n')
+    writeFileSync(join(directory, 'pnpm-workspace.yaml'), "packages:\n  - '.'\n  - apps/*\n")
+    writeFileSync(join(directory, 'package.json'), JSON.stringify({ name: 'root', dependencies: { astro: '^7.0.0' } }))
     for (const name of ['one', 'two']) {
       const project = join(directory, 'apps', name)
 
@@ -171,6 +240,7 @@ describe('diagnostic workflows', () => {
     }
     const patch = `${result.fixPreview.changes.map(change => change.diff).join('\n')}\n`
 
+    expect(result.fixPreview.changes).toHaveLength(2)
     expect(patch).toContain('a/apps/one/index.astro')
     expect(patch).toContain('a/apps/two/index.astro')
     expect(() => execFileSync('git', ['apply', '--check', '-'], { cwd: directory, input: patch })).not.toThrow()
@@ -455,7 +525,8 @@ describe('diagnostic workflows', () => {
     const firstProject = join(directory, 'apps', 'one')
     const secondProject = join(directory, 'apps', 'two')
 
-    writeFileSync(join(directory, 'pnpm-workspace.yaml'), 'packages:\n  - apps/*\n')
+    writeFileSync(join(directory, 'pnpm-workspace.yaml'), "packages:\n  - '.'\n  - apps/*\n")
+    writeFileSync(join(directory, 'package.json'), JSON.stringify({ name: 'root', dependencies: { astro: '^7.0.0' } }))
     for (const project of [firstProject, secondProject]) {
       mkdirSync(project, { recursive: true })
       writeFileSync(join(project, 'package.json'), JSON.stringify({ name: project, dependencies: { astro: '^7.0.0' } }))
@@ -471,11 +542,22 @@ describe('diagnostic workflows', () => {
 
     await runCli(['baseline', 'create', '--dir', directory])
     writeFileSync(join(firstProject, 'index.astro'), '<img src="/hero.png" />')
-    await runCli(['--dir', directory, '--baseline', '.astro-doctor-baseline.json', '--json', '--fail-on', 'off'])
+    await runCli([
+      '--dir',
+      directory,
+      '--baseline',
+      '.astro-doctor-baseline.json',
+      '--json',
+      '--fail-on',
+      'off',
+      '--require-files'
+    ])
 
     expect(JSON.parse(String(consoleLog.mock.calls.at(-1)?.[0]))).toMatchObject({
+      astroFileCount: 2,
       baselineProgress: { newCount: 1, existingCount: 2, resolvedCount: 0 }
     })
+    expect(process.exitCode).toBeUndefined()
     await runCli(['explain-config', 'apps/one/index.astro', '--dir', directory, '--json'])
     expect(JSON.parse(String(consoleLog.mock.calls.at(-1)?.[0]))).toMatchObject({
       directory: firstProject,
@@ -510,12 +592,12 @@ describe('diagnostic workflows', () => {
       { fileName: 'src/fetch.ts', excluded: true }
     ]
 
-    for (const { fileName, excluded } of fixtures) {
+    await Array.fromAsync(fixtures, async ({ fileName, excluded }) => {
       await runCli(['explain-config', fileName, '--dir', directory, '--json'])
       const explanation: unknown = JSON.parse(String(consoleLog.mock.calls.at(-1)?.[0]))
 
       expect(explanation).toMatchObject({ discoveryExcluded: excluded, ignored: excluded })
-    }
+    })
   })
 
   test('keeps project-audit explanations active despite template ignore patterns', async () => {

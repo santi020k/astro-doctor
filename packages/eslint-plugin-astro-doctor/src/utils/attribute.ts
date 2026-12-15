@@ -14,5 +14,5 @@ export const getAstroAttributeValue = (
 ): string | undefined => {
   const attributeNode = getAstroAttribute(attributes, attributeName)
 
-  return typeof attributeNode?.value === 'string' ? attributeNode.value : undefined
+  return typeof attributeNode?.staticValue === 'string' ? attributeNode.staticValue : undefined
 }

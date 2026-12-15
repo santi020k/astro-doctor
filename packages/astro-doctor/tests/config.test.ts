@@ -65,6 +65,43 @@ describe('loadConfig', () => {
     })
   })
 
+  test('loads image options from top-level rules and file overrides', async () => {
+    const rule = 'astro-doctor/use-astro-image'
+    const config = {
+      rules: { [rule]: ['warn', { optimizedPaths: ['/generated/', '/cover.png'], allowResponsive: false }] },
+      overrides: [
+        {
+          files: ['src/*.astro'],
+          rules: { [rule]: ['error', { optimizedHelpers: [{ from: '../images', name: 'thumbnail' }] }] }
+        }
+      ]
+    }
+    writeFileSync(join(testDirectory, 'doctor.config.json'), JSON.stringify(config))
+    expect(await loadConfig(testDirectory)).toEqual(config)
+  })
+
+  test.each([
+    { optimizedPaths: ['/'] },
+    { optimizedPaths: ['//images'] },
+    { optimizedPaths: ['generated/'] },
+    { optimizedPaths: ['/a', '/a'] },
+    { optimizedHelpers: [{ name: 'thumb' }] },
+    { optimizedHelpers: [{ name: '', from: 'gallery' }] },
+    { allowResponsive: 'always' },
+    { ignoredPaths: ['/a'] }
+  ])('rejects invalid image options even for unmatched overrides and disabled rules: %j', async options => {
+    const rule = 'astro-doctor/use-astro-image'
+    const config = { overrides: [{ files: ['unmatched/**'], rules: { [rule]: ['off', options] } }] }
+    writeFileSync(join(testDirectory, 'doctor.config.json'), JSON.stringify(config))
+    await expect(loadConfig(testDirectory)).rejects.toThrow(rule)
+  })
+
+  test('keeps project rules severity-only', async () => {
+    const rule = 'astro-doctor/prefer-env-schema'
+    writeFileSync(join(testDirectory, 'doctor.config.json'), JSON.stringify({ rules: { [rule]: ['error', {}] } }))
+    await expect(loadConfig(testDirectory)).rejects.toThrow(rule)
+  })
+
   test('rejects overrides without file globs', async () => {
     writeFileSync(
       join(testDirectory, 'doctor.config.json'),
@@ -179,6 +216,69 @@ describe('loadConfig', () => {
     )
     await expect(loadConfig(testDirectory)).rejects.toThrow('astro-doctor/no-set-html')
     await expect(loadConfig(testDirectory)).rejects.toThrow('invalid-severity')
+  })
+
+  test.each([
+    ['astro-doctor/no-set-xml', 'astro-doctor/no-set-html'],
+    ['astro-doctor/require-content-configs', 'astro-doctor/require-content-config'],
+    ['astro/jsx-a11y/alt-txt', 'astro/jsx-a11y/alt-text']
+  ])('suggests the closest rule for a disabled typo in %s', async (ruleId, suggestion) => {
+    writeFileSync(join(testDirectory, 'doctor.config.json'), JSON.stringify({ rules: { [ruleId]: 'off' } }))
+
+    await expect(loadConfig(testDirectory)).rejects.toThrow(
+      `Failed to load doctor.config.json: Unknown rule "${ruleId}" in rules. Did you mean "${suggestion}"?`
+    )
+  })
+
+  test('reports the location of a typo inside an override even when its files do not exist', async () => {
+    writeFileSync(
+      join(testDirectory, 'doctor.config.jsonc'),
+      JSON.stringify({
+        overrides: [
+          { files: ['src/**'], rules: { 'astro-doctor/prefer-pnpm': 'warn' } },
+          { files: ['drafts/**'], rules: { 'astro/no-unsafe-inline-script': 'error' } }
+        ]
+      })
+    )
+
+    await expect(loadConfig(testDirectory)).rejects.toThrow(
+      'Unknown rule "astro/no-unsafe-inline-script" in overrides[1].rules. Did you mean "astro/no-unsafe-inline-scripts"?'
+    )
+  })
+
+  test('validates the first config file without falling back to a lower-priority file', async () => {
+    writeFileSync(
+      join(testDirectory, 'doctor.config.ts'),
+      "export default { rules: { 'astro-doctor/no-sets-html': 'error' } }"
+    )
+    writeFileSync(join(testDirectory, 'doctor.config.json'), '{}')
+
+    await expect(loadConfig(testDirectory)).rejects.toThrow(
+      'Failed to load doctor.config.ts: Unknown rule "astro-doctor/no-sets-html" in rules. Did you mean "astro-doctor/no-set-html"?'
+    )
+  })
+
+  test.each(['astro/constructor', 'astro-doctor/__proto__', 'astro/unknown-rule'])(
+    'rejects unknown rule %s without an unrelated suggestion',
+    async ruleId => {
+      writeFileSync(join(testDirectory, 'doctor.config.json'), JSON.stringify({ rules: { [ruleId]: 'warn' } }))
+
+      await expect(loadConfig(testDirectory)).rejects.toThrow(/Unknown rule .* in rules\.$/u)
+    }
+  )
+
+  test('allows registered and deprecated rules and leaves other namespaces to ESLint', async () => {
+    const rules = {
+      'astro-doctor/prefer-pnpm': 'warn',
+      'astro/jsx-a11y/alt-text': 'error',
+      'astro/valid-compile': 'off',
+      'astro/no-omitted-end-tags': 'warn',
+      'no-debugger': 'error',
+      'another-plugin/custom-rule': 'off'
+    }
+    writeFileSync(join(testDirectory, 'doctor.config.json'), JSON.stringify({ rules }))
+
+    await expect(loadConfig(testDirectory)).resolves.toEqual({ rules })
   })
 
   test('throws when config JSON is an array, not a plain object', async () => {

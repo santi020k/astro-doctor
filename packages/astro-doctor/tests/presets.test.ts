@@ -1,3 +1,4 @@
+import { getAstroEcosystemRules } from '@santi020k/eslint-plugin-astro-doctor'
 import { describe, expect, test } from 'vitest'
 
 import { CI_THRESHOLD_SCORE, DISABLED_THRESHOLD_SCORE } from '../src/constants.js'
@@ -96,13 +97,21 @@ describe('getPresetRules', () => {
     expect(Object.keys(allRules).length).toBeGreaterThanOrEqual(Object.keys(strictRules).length)
   })
 
-  test("'all' enables all 54 non-deprecated upstream rules", () => {
+  test("'all' activates the available upstream rules and keeps native accessibility fallbacks", () => {
     const allRules = getPresetRules('all')
+    const upstreamRules = getAstroEcosystemRules('all')
     const activeAstroRuleIds = Object.entries(allRules).filter(
       ([ruleId, severity]) => ruleId.startsWith('astro/') && severity !== 'off'
     )
 
-    expect(activeAstroRuleIds).toHaveLength(54)
+    const enabledUpstreamRules = Object.entries(upstreamRules).filter(([, severity]) => severity !== 'off')
+    expect(Object.fromEntries(activeAstroRuleIds)).toEqual(Object.fromEntries(enabledUpstreamRules))
+    expect(allRules['astro-doctor/no-missing-alt']).toBe(
+      upstreamRules['astro/jsx-a11y/alt-text'] === 'error' ? 'off' : 'error'
+    )
+    expect(allRules['astro-doctor/no-missing-lang']).toBe(
+      upstreamRules['astro/jsx-a11y/html-has-lang'] === 'error' ? 'off' : 'error'
+    )
     expect(allRules['astro/sort-attributes']).toBe('error')
     expect(allRules['astro/valid-compile']).toBeUndefined()
     expect(allRules['astro-doctor/prefer-class-list']).toBe('off')

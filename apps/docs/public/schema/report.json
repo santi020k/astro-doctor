@@ -47,6 +47,10 @@
       "type": "integer",
       "minimum": 0
     },
+    "astroFileCount": {
+      "type": "integer",
+      "minimum": 0
+    },
     "errorCount": {
       "type": "integer",
       "minimum": 0
@@ -149,6 +153,7 @@
         "ruleId": { "type": "string" },
         "severity": { "enum": ["error", "warning"] },
         "message": { "type": "string" },
+        "messageId": { "type": "string" },
         "filePath": { "type": "string" },
         "line": { "type": "integer", "minimum": 1 },
         "column": { "type": "integer", "minimum": 1 },
@@ -175,6 +180,7 @@
         "name": { "type": "string" },
         "directory": { "type": "string" },
         "fileCount": { "type": "integer", "minimum": 0 },
+        "astroFileCount": { "type": "integer", "minimum": 0 },
         "errorCount": { "type": "integer", "minimum": 0 },
         "warningCount": { "type": "integer", "minimum": 0 },
         "score": { "type": "integer", "minimum": 0, "maximum": 100 },

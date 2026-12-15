@@ -1,11 +1,12 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
-import { PERSISTENT_BASELINE_VERSION } from './constants.js'
+import { LEGACY_BASELINE_VERSION, PERSISTENT_BASELINE_VERSION } from './constants.js'
 import { extractRevision } from './git.js'
 import { scan } from './scanner/index.js'
 import type { Diagnostic, ScanOptions, ScanResult } from './types.js'
 import { createScanResult } from './utils/create-scan-result.js'
+import { getDiagnosticFingerprint, getLegacyFingerprint } from './utils/get-diagnostic-fingerprint.js'
 import { isPlainObject } from './utils/is-plain-object.js'
 
 interface BaselineScanOptions {
@@ -87,14 +88,6 @@ export const scanBaseline = async (options: BaselineScanOptions): Promise<Baseli
   }
 }
 
-const getDiagnosticFingerprint = (diagnostic: Diagnostic, rootDirectory: string): string =>
-  [
-    relative(rootDirectory, diagnostic.filePath).replaceAll('\\', '/'),
-    diagnostic.ruleId,
-    diagnostic.severity,
-    diagnostic.message
-  ].join('\0')
-
 const createFingerprintCounts = (diagnostics: readonly Diagnostic[], rootDirectory: string): Map<string, number> => {
   const fingerprintCounts = new Map<string, number>()
 
@@ -148,8 +141,10 @@ export const readPersistentBaseline = (filePath: string): PersistentBaseline => 
 
   const version = parsed.version
 
-  if (version !== PERSISTENT_BASELINE_VERSION) {
-    throw new Error(`Unsupported baseline version "${String(version)}". Expected ${PERSISTENT_BASELINE_VERSION}.`)
+  if (version !== PERSISTENT_BASELINE_VERSION && version !== LEGACY_BASELINE_VERSION) {
+    throw new Error(
+      `Unsupported baseline version "${String(version)}". Expected ${LEGACY_BASELINE_VERSION} or ${PERSISTENT_BASELINE_VERSION}.`
+    )
   }
 
   if (typeof parsed.generatedAt !== 'string') {
@@ -168,7 +163,7 @@ export const readPersistentBaseline = (filePath: string): PersistentBaseline => 
 
   return {
     $schema: typeof parsed.$schema === 'string' ? parsed.$schema : PERSISTENT_BASELINE_SCHEMA_URL,
-    version: PERSISTENT_BASELINE_VERSION,
+    version,
     generatedAt: parsed.generatedAt,
     entries: parsed.entries
   }
@@ -177,37 +172,44 @@ export const readPersistentBaseline = (filePath: string): PersistentBaseline => 
 const recountFixPreview = (result: ScanResult, diagnostics: readonly Diagnostic[]): Pick<ScanResult, 'fixPreview'> =>
   result.fixPreview === undefined ? {} : { fixPreview: { ...result.fixPreview, remainingCount: diagnostics.length } }
 
+const matchBaseline = (result: ScanResult, baseline: PersistentBaseline, rootDirectory: string) => {
+  const legacy = baseline.version === LEGACY_BASELINE_VERSION
+  const remaining = new Map<string, number>()
+  for (const entry of baseline.entries) {
+    const key = legacy ? getLegacyFingerprint(entry.fingerprint) : entry.fingerprint
+    remaining.set(key, (remaining.get(key) ?? 0) + entry.count)
+  }
+  const existing: Diagnostic[] = []
+  const introduced: Diagnostic[] = []
+  for (const diagnostic of result.diagnostics) {
+    const fingerprint = getDiagnosticFingerprint(diagnostic, rootDirectory, legacy)
+    const count = remaining.get(fingerprint) ?? 0
+    if (count === 0) {
+      introduced.push(diagnostic)
+      continue
+    }
+    remaining.set(fingerprint, count - 1)
+    existing.push(diagnostic)
+  }
+  return { existing, introduced, resolvedCount: [...remaining.values()].reduce((total, count) => total + count, 0) }
+}
+
 export const filterPersistentBaselineDiagnostics = (
   result: ScanResult,
   baseline: PersistentBaseline,
   rootDirectory: string,
   fullComparison = true
 ): ScanResult => {
-  const baselineCounts = new Map(baseline.entries.map(entry => [entry.fingerprint, entry.count]))
-
-  const diagnostics = result.diagnostics.filter(diagnostic => {
-    const fingerprint = getDiagnosticFingerprint(diagnostic, rootDirectory)
-    const count = baselineCounts.get(fingerprint) ?? 0
-
-    if (count === 0) return true
-
-    baselineCounts.set(fingerprint, count - 1)
-
-    return false
-  })
-
+  const { existing, introduced: diagnostics, resolvedCount } = matchBaseline(result, baseline, rootDirectory)
   return {
     ...createScanResult(diagnostics, result.fileCount),
+    astroFileCount: result.astroFileCount,
     timings: result.timings,
     ...recountFixPreview(result, diagnostics),
     baselineProgress: {
       newCount: diagnostics.length,
-      existingCount: result.diagnostics.length - diagnostics.length,
-      ...(fullComparison
-        ? {
-            resolvedCount: [...baselineCounts.values()].reduce((total, count) => total + count, 0)
-          }
-        : {})
+      existingCount: existing.length,
+      ...(fullComparison ? { resolvedCount } : {})
     }
   }
 }
@@ -233,6 +235,7 @@ export const filterIntroducedDiagnostics = (
 
   return {
     ...createScanResult(introducedDiagnostics, currentResult.fileCount),
+    astroFileCount: currentResult.astroFileCount,
     ...recountFixPreview(currentResult, introducedDiagnostics)
   }
 }
@@ -242,14 +245,9 @@ export const prunePersistentBaseline = (
   baseline: PersistentBaseline,
   rootDirectory: string
 ): PersistentBaseline => {
-  const currentCounts = createFingerprintCounts(result.diagnostics, rootDirectory)
-
+  const { existing } = matchBaseline(result, baseline, rootDirectory)
   return {
-    ...baseline,
-    entries: baseline.entries.flatMap(entry => {
-      const count = Math.min(entry.count, currentCounts.get(entry.fingerprint) ?? 0)
-
-      return count > 0 ? [{ fingerprint: entry.fingerprint, count }] : []
-    })
+    ...createPersistentBaseline({ ...result, diagnostics: existing }, rootDirectory),
+    generatedAt: baseline.generatedAt
   }
 }

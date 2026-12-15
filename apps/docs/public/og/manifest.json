@@ -263,15 +263,15 @@
     },
     "/docs/rules/no-client-load-overuse/": {
       "alt": "no-client-load-overuse — Astro Doctor",
-      "description": "Prefer client:idle or client:visible over client:load for interactive islands.",
+      "description": "Limit the number of islands that hydrate immediately with client:load.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs/rules/no-client-load-overuse.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-client-load-overuse.webp?v=10c68153e2ba",
-          "version": "10c68153e2ba",
+          "url": "/og/docs/rules/no-client-load-overuse.webp?v=aae022e215e4",
+          "version": "aae022e215e4",
           "width": 1200
         }
       ],
@@ -281,17 +281,77 @@
       ],
       "title": "no-client-load-overuse"
     },
+    "/docs/rules/no-hydration-in-loop/": {
+      "alt": "no-hydration-in-loop — Astro Doctor",
+      "description": "Review islands created inside map() and flatMap() callbacks.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/no-hydration-in-loop.webp",
+          "primary": true,
+          "url": "/og/docs/rules/no-hydration-in-loop.webp?v=6d6c105e0887",
+          "version": "6d6c105e0887",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/no-hydration-in-loop/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "no-hydration-in-loop"
+    },
+    "/docs/rules/no-fetch-waterfall/": {
+      "alt": "no-fetch-waterfall — Astro Doctor",
+      "description": "Start independent fetch requests together in Astro frontmatter.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/no-fetch-waterfall.webp",
+          "primary": true,
+          "url": "/og/docs/rules/no-fetch-waterfall.webp?v=13b3e720b63a",
+          "version": "13b3e720b63a",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/no-fetch-waterfall/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "no-fetch-waterfall"
+    },
+    "/docs/rules/no-collection-refetch/": {
+      "alt": "no-collection-refetch — Astro Doctor",
+      "description": "Reuse collection entries from getStaticPaths() when rendering each page.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/no-collection-refetch.webp",
+          "primary": true,
+          "url": "/og/docs/rules/no-collection-refetch.webp?v=da58b1faecf6",
+          "version": "da58b1faecf6",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/no-collection-refetch/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "no-collection-refetch"
+    },
     "/docs/rules/use-astro-image/": {
       "alt": "use-astro-image — Astro Doctor",
-      "description": "Use <Image> from astro:assets instead of raw <img> tags.",
+      "description": "Use <Image> or <Picture> from astro:assets for images that need optimization.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs/rules/use-astro-image.webp",
           "primary": true,
-          "url": "/og/docs/rules/use-astro-image.webp?v=2a566ebbacfe",
-          "version": "2a566ebbacfe",
+          "url": "/og/docs/rules/use-astro-image.webp?v=244fe9fb11d5",
+          "version": "244fe9fb11d5",
           "width": 1200
         }
       ],
@@ -320,6 +380,26 @@
         "TechArticle"
       ],
       "title": "require-image-dimensions"
+    },
+    "/docs/rules/no-conflicting-image-priority/": {
+      "alt": "no-conflicting-image-priority — Astro Doctor",
+      "description": "Avoid combining lazy loading with high fetch priority on the same image.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/no-conflicting-image-priority.webp",
+          "primary": true,
+          "url": "/og/docs/rules/no-conflicting-image-priority.webp?v=5b7b3f9a950c",
+          "version": "5b7b3f9a950c",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/no-conflicting-image-priority/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "no-conflicting-image-priority"
     },
     "/docs/rules/no-missing-alt/": {
       "alt": "no-missing-alt — Astro Doctor",
@@ -383,15 +463,15 @@
     },
     "/docs/rules/prefer-class-list/": {
       "alt": "prefer-class-list — Astro Doctor",
-      "description": "Use class:list directive for conditional or dynamic class names.",
+      "description": "Use class:list to combine complete class names and conditional classes.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs/rules/prefer-class-list.webp",
           "primary": true,
-          "url": "/og/docs/rules/prefer-class-list.webp?v=047bfe544d87",
-          "version": "047bfe544d87",
+          "url": "/og/docs/rules/prefer-class-list.webp?v=c7ebbbc9d458",
+          "version": "c7ebbbc9d458",
           "width": 1200
         }
       ],
@@ -403,15 +483,15 @@
     },
     "/docs/rules/no-blocking-script/": {
       "alt": "no-blocking-script — Astro Doctor",
-      "description": "Disallow render-blocking <script src=\"...\"> tags — add defer, async, or type=\"module\".",
+      "description": "Keep external scripts from blocking HTML parsing.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs/rules/no-blocking-script.webp",
           "primary": true,
-          "url": "/og/docs/rules/no-blocking-script.webp?v=3dd0b735938b",
-          "version": "3dd0b735938b",
+          "url": "/og/docs/rules/no-blocking-script.webp?v=ccf36494adff",
+          "version": "ccf36494adff",
           "width": 1200
         }
       ],
@@ -481,6 +561,106 @@
       ],
       "title": "require-island-fallback"
     },
+    "/docs/rules/no-astro-component-hydration/": {
+      "alt": "no-astro-component-hydration — Astro Doctor",
+      "description": "Remove client directives from directly imported .astro components.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/no-astro-component-hydration.webp",
+          "primary": true,
+          "url": "/og/docs/rules/no-astro-component-hydration.webp?v=338e7a2b7421",
+          "version": "338e7a2b7421",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/no-astro-component-hydration/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "no-astro-component-hydration"
+    },
+    "/docs/rules/no-non-serializable-island-props/": {
+      "alt": "no-non-serializable-island-props — Astro Doctor",
+      "description": "Keep functions out of props sent to hydrated framework components.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/no-non-serializable-island-props.webp",
+          "primary": true,
+          "url": "/og/docs/rules/no-non-serializable-island-props.webp?v=ce03fe17467c",
+          "version": "ce03fe17467c",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/no-non-serializable-island-props/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "no-non-serializable-island-props"
+    },
+    "/docs/rules/no-prerender-mismatch/": {
+      "alt": "no-prerender-mismatch — Astro Doctor",
+      "description": "Avoid exporting getStaticPaths() alongside prerender = false.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/no-prerender-mismatch.webp",
+          "primary": true,
+          "url": "/og/docs/rules/no-prerender-mismatch.webp?v=27d2624aa78d",
+          "version": "27d2624aa78d",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/no-prerender-mismatch/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "no-prerender-mismatch"
+    },
+    "/docs/rules/no-browser-globals-in-frontmatter/": {
+      "alt": "no-browser-globals-in-frontmatter — Astro Doctor",
+      "description": "Avoid unguarded browser globals in Astro frontmatter.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/no-browser-globals-in-frontmatter.webp",
+          "primary": true,
+          "url": "/og/docs/rules/no-browser-globals-in-frontmatter.webp?v=d26de759ef64",
+          "version": "d26de759ef64",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/no-browser-globals-in-frontmatter/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "no-browser-globals-in-frontmatter"
+    },
+    "/docs/rules/no-duplicate-navigation-listeners/": {
+      "alt": "no-duplicate-navigation-listeners — Astro Doctor",
+      "description": "Avoid adding persistent window or document listeners on every navigation.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/no-duplicate-navigation-listeners.webp",
+          "primary": true,
+          "url": "/og/docs/rules/no-duplicate-navigation-listeners.webp?v=ce1ec087c397",
+          "version": "ce1ec087c397",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/no-duplicate-navigation-listeners/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "no-duplicate-navigation-listeners"
+    },
     "/docs/rules/no-process-env/": {
       "alt": "no-process-env — Astro Doctor",
       "description": "Disallow process.env in Astro files — use import.meta.env instead.",
@@ -503,15 +683,15 @@
     },
     "/docs/rules/prefer-content-collections/": {
       "alt": "prefer-content-collections — Astro Doctor",
-      "description": "Prefer Content Collections over Astro.glob() or import.meta.glob() for Markdown and MDX files.",
+      "description": "Consider content collections for Markdown, MDX and Markdoc glob imports.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs/rules/prefer-content-collections.webp",
           "primary": true,
-          "url": "/og/docs/rules/prefer-content-collections.webp?v=2d8fb83a9bec",
-          "version": "2d8fb83a9bec",
+          "url": "/og/docs/rules/prefer-content-collections.webp?v=ed7ef43717b4",
+          "version": "ed7ef43717b4",
           "width": 1200
         }
       ],
@@ -601,17 +781,57 @@
       ],
       "title": "no-legacy-astro-7-experimental-flags"
     },
+    "/docs/rules/no-legacy-astro-7-markdown/": {
+      "alt": "no-legacy-astro-7-markdown — Astro Doctor",
+      "description": "Move legacy Markdown plugin options into a processor in Astro 7 and later.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/no-legacy-astro-7-markdown.webp",
+          "primary": true,
+          "url": "/og/docs/rules/no-legacy-astro-7-markdown.webp?v=4969270c0357",
+          "version": "4969270c0357",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/no-legacy-astro-7-markdown/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "no-legacy-astro-7-markdown"
+    },
+    "/docs/rules/no-removed-astro-db/": {
+      "alt": "no-removed-astro-db — Astro Doctor",
+      "description": "Replace the @astrojs/db integration in projects using Astro 7 or later.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/no-removed-astro-db.webp",
+          "primary": true,
+          "url": "/og/docs/rules/no-removed-astro-db.webp?v=0e969d385b86",
+          "version": "0e969d385b86",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/no-removed-astro-db/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "no-removed-astro-db"
+    },
     "/docs/rules/prefer-env-schema/": {
       "alt": "prefer-env-schema — Astro Doctor",
-      "description": "Define an Astro env schema for variables documented in .env.example.",
+      "description": "Define an Astro env schema for documented variables used by the app.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs/rules/prefer-env-schema.webp",
           "primary": true,
-          "url": "/og/docs/rules/prefer-env-schema.webp?v=5301ef925757",
-          "version": "5301ef925757",
+          "url": "/og/docs/rules/prefer-env-schema.webp?v=503a34fcca3d",
+          "version": "503a34fcca3d",
           "width": 1200
         }
       ],
@@ -720,6 +940,46 @@
         "TechArticle"
       ],
       "title": "require-fetch-default-export"
+    },
+    "/docs/rules/require-server-adapter/": {
+      "alt": "require-server-adapter — Astro Doctor",
+      "description": "Configure an adapter for on-demand rendering.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/require-server-adapter.webp",
+          "primary": true,
+          "url": "/og/docs/rules/require-server-adapter.webp?v=ec5f31c274d8",
+          "version": "ec5f31c274d8",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/require-server-adapter/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "require-server-adapter"
+    },
+    "/docs/rules/require-sitemap-site/": {
+      "alt": "require-sitemap-site — Astro Doctor",
+      "description": "Set an absolute site URL when using @astrojs/sitemap.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs/rules/require-sitemap-site.webp",
+          "primary": true,
+          "url": "/og/docs/rules/require-sitemap-site.webp?v=c0525da26ae4",
+          "version": "c0525da26ae4",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/rules/require-sitemap-site/",
+      "schemaTypes": [
+        "TechArticle"
+      ],
+      "title": "require-sitemap-site"
     }
   },
   "version": 1

@@ -83,7 +83,9 @@ const categories = [...ruleGroups, { category: 'project-audits', label: 'Project
       {categoryDefinition.category === 'project-audits' && (
         <p>
           These checks examine configuration and relationships across files.
-          The label shows which preset enables each audit.
+          Recommended audits also run in <code>ci</code>, <code>strict</code> and <code>all</code>.
+          Strict audits run in <code>strict</code> and <code>all</code>. Enable opt-in audits
+          explicitly in your Doctor config.
         </p>
       )}
       <ul class="docs-link-list">
@@ -112,9 +114,12 @@ const categories = [...ruleGroups, { category: 'project-audits', label: 'Project
   <h2>Configure the checks</h2>
   <p>
     Astro Doctor combines its rules with <code>eslint-plugin-astro</code>. The <code>all</code>{' '}
-    preset enables 63 unique ESLint checks after removing overlaps. Override individual
-    severities in your ESLint config.
+    preset enables 38 ESLint checks on its own and up to 72 with <code>eslint-plugin-jsx-a11y</code>{' '}
+    or <code>eslint-plugin-jsx-a11y-x</code>. Run <code>astro-doctor rules list --preset all</code>{' '}
+    to see the active checks in your CLI installation, including project audits.
   </p>
+
+  <p>For direct ESLint use, scope overrides to Astro templates after the preset.</p>
 
   <CodeBlock
     code={`import astroDoctorPlugin from '@santi020k/eslint-plugin-astro-doctor'
@@ -122,6 +127,7 @@ const categories = [...ruleGroups, { category: 'project-audits', label: 'Project
 export default [
   astroDoctorPlugin.configs.recommended,
   {
+    files: ['**/*.astro'],
     rules: {
       'astro-doctor/no-client-load-overuse': 'error',
       'astro-doctor/prefer-class-list': 'off',

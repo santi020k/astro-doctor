@@ -28,14 +28,22 @@ import Docs from '@/layouts/Docs.astro'
 
   <h3>(no command) — scan</h3>
 
-  <p>Scans the target directory for Astro issues and prints a health report.</p>
+  <p>
+    Scan the target directory for Astro issues and print a health report. When projects overlap,
+    each file belongs to the deepest selected project. Use <code>--require-files</code> in CI
+    to catch incomplete checkouts. It fails a full scan when no <code>.astro</code> files remain
+    after applying ignore patterns. An empty changed-file scan still succeeds.
+  </p>
 
   <CodeBlock
     code={`# Scan current directory
 astro-doctor
 
-# Scan a specific directory
-astro-doctor --dir ./src
+# Scan an app from its project root
+astro-doctor --dir apps/site
+
+# Select two workspace projects
+astro-doctor --project apps/site --project apps/docs
 
 # Scan and write a JSON report
 astro-doctor --json report.json
@@ -70,12 +78,332 @@ astro-doctor --no-score`}
     copy
   />
 
+  <p>
+    Use <code>--diff main</code> to review all findings in files changed since <code>main</code>.
+    Use <code>--scope changed --base main</code> to compare those files with the base revision
+    and report only new findings. The GitHub Action defaults to this second mode for pull requests.
+  </p>
+
+  <p>
+    Changed files include project inputs such as <code>.env.example</code>, Astro config
+    and JavaScript or TypeScript files. The schema check looks at environment variables read
+    by the changed source files. Changing the example file or Astro config rechecks the whole app.
+    Each missing key points to its declaration in <code>.env.example</code>.
+  </p>
+
+  <h3><code>repos</code></h3>
+
+  <p>
+    Point <code>--dir</code> at a parent directory to inspect neighboring Git repositories.
+    The report lists Astro apps, component libraries, tooling versions, CI checks and missing
+    app builds. Standalone examples with their own package and Astro config appear separately.
+    Explicit workspace exclusions still apply.
+  </p>
+
+  <p>
+    Use <code>--scan</code> for recommended app checks. Add <code>--include-libraries</code>{' '}
+    to check component templates too. Libraries need no site build and skip app configuration
+    audits. JSON reports <code>scan.scope</code> as <code>project</code> for apps and{' '}
+    <code>templates</code> for libraries. An invalid static <code>site</code> URL produces
+    an <code>invalid-site</code> error against the Astro config. The scan still reports
+    source findings for that app.
+  </p>
+
+  <p>
+    The report groups repeated findings by rule and directory. JSON keeps every location
+    and shows the config path in{' '}
+    <code>configuredOff</code> when a literal Doctor rule or file override disables that finding.
+    These annotations leave scores, counts and exit status unchanged. The command skips
+    dynamic settings and never runs project code. Run a regular scan in the app to apply its
+    configuration.
+  </p>
+
+  <CodeBlock
+    code={`astro-doctor repos --dir ..
+astro-doctor repos --dir .. --scan --json
+astro-doctor repos --dir .. --scan --include-libraries --json`}
+    language="bash"
+    copy
+  />
+
+  <h3><code>audit</code></h3>
+
+  <p>
+    Run <code>audit</code> after building the deployable site. It combines <code>links</code>,
+    <code> seo</code> and <code>islands</code> in one pass and accepts their options.
+    The JSON report includes the combined issues and per-page island measurements.
+    These checks are independent of the source health score.
+  </p>
+
+  <CodeBlock
+    code={`astro-doctor audit --dir apps/site --json
+astro-doctor audit --max-eager 2 --max-js-kb 150 --format github
+astro-doctor audit --exclude "admin/**" --exclude "preview/**"`}
+    language="bash"
+    copy
+  />
+
+  <p>
+    All four build commands read static Astro settings without running your config.
+    The default output is <code>dist</code>. For split server builds they select the{' '}
+    <code>client</code> directory. Use <code>--out-dir dist/client</code> or{' '}
+    <code>--base /blog/</code> to override computed settings. For absolute URLs,
+    set <code>--site https://example.org</code> to identify your own domain.
+    Repeat <code>--exclude</code> to skip matching files or routes relative to the output directory.
+  </p>
+
+  <p>
+    Use <code>--json</code> for full reports or <code>--format github</code> for GitHub
+    workflow annotations on these commands, <code>repos</code>, <code>env</code>, <code>runtime</code>,
+    <code> dead-code</code> and <code>duplicates</code>. The{' '}
+    <a href="https://github.com/santi020k/astro-doctor/blob/main/docs/quality.md">Quality guide</a>{' '}
+    shows how to parse the annotations in CI.
+  </p>
+
+  <h3><code>islands</code></h3>
+
+  <p>
+    Run this after building an Astro app. The report lists HTML pages in order of local
+    JavaScript size, with the largest first. Each page includes its hydration directives,
+    components, eager island count and largest script. Use <code>--json</code> for the full file list.
+  </p>
+
+  <CodeBlock
+    code={`astro-doctor islands
+astro-doctor islands --dir apps/site --out-dir dist/client --base /blog/
+astro-doctor islands --max-eager 2 --max-js-kb 150 --json`}
+    language="bash"
+    copy
+  />
+
+  <p>
+    The estimate adds inline scripts and uncompressed local files, including island components,
+    renderers, module preloads and their static imports. A shared file counts once per page.
+    Deferred islands are included even if a visitor never activates them. External scripts and
+    dynamic imports are excluded. Only a browser visit can show which requests actually occurred.
+  </p>
+
+  <p>
+    Budgets are optional. <code>--max-eager</code> limits the combined number of{' '}
+    <code>client:load</code> and <code>client:only</code> islands.
+    <code> --max-js-kb</code> limits local JavaScript in decimal kilobytes.
+    Both accept non-negative integers. Exceeding a limit on any page produces an error.
+    Unresolved local scripts also fail an explicit JavaScript budget.
+  </p>
+
+  <h3><code>links</code> and <code>seo</code></h3>
+
+  <p>
+    Run these commands after building your site. Both scan prerendered HTML, work offline by
+    default, and report findings separately from the health score.
+  </p>
+
+  <CodeBlock
+    code={`astro-doctor links --dir apps/site --site https://example.org
+astro-doctor links --base /blog/ --out-dir dist/client --json
+astro-doctor seo --fail-on warning
+astro-doctor seo --sitemap-origin https://docs.example.org
+astro-doctor seo --require-sitemap-coverage --require-json-ld --exclude "app/**"`}
+    language="bash"
+    copy
+  />
+
+  <p>
+    <code>links</code> checks internal links, fragment targets, local scripts, images,
+    stylesheets, duplicate IDs and HTML redirects. It follows Cloudflare Pages{' '}
+    <code>_redirects</code> rules with parameters, wildcards and internal rewrites.
+    It reports missing destinations and redirect loops.
+    In server builds, unresolved routes without file extensions produce warnings because
+    the server may render them on demand. Use <code>runtime</code> to visit those pages.
+  </p>
+
+  <p>
+    The console groups repeated targets. If a common path prefix explains many missing
+    files, the report suggests a <code>--base</code> value. Confirm the deployment path
+    and rerun with that flag. The suggestion leaves the failure status unchanged.
+  </p>
+
+  <p>
+    Use <code>links --external</code> or <code>audit --external</code> only on trusted builds.
+    This option sends requests to public
+    HTTP and HTTPS URLs including their query strings. Each distinct URL is checked once,
+    ignoring fragments. Failed external checks produce warnings.
+  </p>
+
+  <p>
+    <code>seo</code> checks titles, descriptions, canonical URLs, and Open Graph metadata.
+    It skips error pages, redirects, and pages marked <code>noindex</code>. It flags
+    indexable pages under <code>draft/</code> or <code>drafts/</code> and pages with
+    draft metadata. It also checks XML sitemaps and their indexes against the build and
+    the general crawler rules in <code>robots.txt</code>. A canonical URL shared by
+    multiple indexable pages produces a warning.
+  </p>
+
+  <p>
+    For a combined sitemap, set your primary <code>--site</code> and repeat{' '}
+    <code>--sitemap-origin</code> with each additional HTTP(S) origin. The report counts
+    allowed remote entries as unverified in <code>externalSkipped</code>. Malformed URLs
+    and unexpected origins still fail.
+  </p>
+
+  <p>
+    <code>--require-sitemap-coverage</code> checks that every local canonical URL appears in
+    the sitemap and each local entry matches a canonical URL.
+    <code> --require-json-ld</code> checks that each indexable page has parseable structured
+    data and a matching canonical URL in <code>url</code>, <code>@id</code> or{' '}
+    <code>mainEntityOfPage</code>. It recognizes arrays and <code>@graph</code> nodes.
+  </p>
+
+  <p>
+    The four build commands and <code>repos</code> exit with code 1 for errors.
+    Choose <code>--fail-on warning</code> to include warnings or <code>--fail-on off</code>{' '}
+    to collect findings without failing CI. Invalid arguments still fail. A build command
+    needs an existing build. The repository inventory reports missing builds as warnings.
+  </p>
+
+  <h3><code>runtime &lt;url&gt;</code></h3>
+
+  <p>
+    Visit one HTTP or HTTPS page in a fresh headless browser. Start the app first and point
+    this command at its preview URL. Astro Doctor tries Playwright Chromium and then Google Chrome.
+    You can install the matching Chromium build with the first command below.
+  </p>
+
+  <CodeBlock
+    code={`pnpm dlx playwright-core@1.64.0 install chromium
+astro-doctor runtime http://localhost:4321
+astro-doctor runtime http://localhost:4321/docs --wait-ms 3000 --json
+astro-doctor runtime http://localhost:4321 --trace trace.json`}
+    language="bash"
+    copy
+  />
+
+  <p>
+    The report includes time to first byte, first and largest contentful paint, cumulative
+    layout shift, long tasks, page errors and script requests. Encoded script sizes can be
+    unavailable for cross-origin resources. Each island shows its hydration state at the
+    end of the visit. An offscreen <code>client:visible</code> island can stay pending.
+  </p>
+
+  <p>
+    The observation window defaults to 1,500 ms after load. Set <code>--wait-ms</code> from
+    0 to 60,000 to adjust it. This is one lab sample without scrolling or interaction.
+    Open the optional trace in the Chrome DevTools Performance panel. Use a new path and
+    keep the file private because traces can contain URLs and page data.
+  </p>
+
+  <h3><code>dead-code</code> and <code>duplicates</code></h3>
+
+  <CodeBlock
+    code={`astro-doctor dead-code --dir apps/site --json
+astro-doctor duplicates --dir apps/site --ignore "fixtures/**" --ignore "examples/**"`}
+    language="bash"
+    copy
+  />
+
+  <p>
+    <code>dead-code</code> follows references from Astro entry points, content, routes and
+    package exports. It looks for unreachable components, layouts and assets in the app’s
+    source and public directories. It understands local path aliases and static{' '}
+    <code>import.meta.glob()</code> calls. Check dynamic references, skipped files and external
+    consumers before removing any candidate. Without entry points, it makes no unused-file claims.
+  </p>
+
+  <p>
+    <code>duplicates</code> finds matching template sections containing at least four elements
+    within or across Astro files. It ignores indentation and comments while preserving
+    differences in text, attributes, directives, slots and expressions. Each group lists
+    file names, lines and columns.
+  </p>
+
+  <p>
+    These commands inspect one project at a time. Both accept repeated <code>--ignore</code>{' '}
+    globs and <code>--json</code>. They leave files untouched and do not change the lint score.
+  </p>
+
+  <h3><code>env</code></h3>
+
+  <p>
+    Run this after installing dependencies to check compatibility before a build. Astro Doctor
+    compares Node.js with the project and installed Astro engine requirements. It also checks
+    the installed Astro version against the project’s declared range and the Astro peer ranges
+    of installed direct dependencies and dev dependencies.
+  </p>
+
+  <CodeBlock
+    code={`astro-doctor env
+astro-doctor env --dir apps/site --json`}
+    language="bash"
+    copy
+  />
+
+  <p>
+    From a workspace root, <code>env</code> discovers Astro apps and checks each separately.
+    It reads local package manifests, including hoisted dependencies, and resolves pnpm catalogs.
+    It works offline without executing project configuration or changing the health score.
+  </p>
+
+  <p>
+    The JSON report contains <code>nodeVersion</code> and a <code>projects</code> array.
+    Each project lists its directory, installed Astro version, and checks with{' '}
+    <code>pass</code>, <code>fail</code>, or <code>skip</code> status. Missing Astro,
+    an unreadable project manifest, or an incompatible version causes exit code 1.
+    Unverifiable ranges and missing peer metadata are skipped. Skipped checks do not fail the run.
+  </p>
+
+  <h3><code>rules list</code> and <code>rules explain</code></h3>
+
+  <p>
+    Run <code>astro-doctor rules</code> to see every rule with its recommended severity.
+    The catalog includes project audits, opt-in checks, and rules from <code>eslint-plugin-astro</code>.
+    Add <code>--preset</code> to list only the checks enabled by that preset after Astro Doctor
+    removes overlaps. Repeat <code>--category</code> to include multiple categories in the list.
+    Use <code>explain-config</code> to see how your project overrides affect a file.
+  </p>
+
+  <CodeBlock
+    code={`astro-doctor rules list --preset strict --json
+astro-doctor rules list --category performance --category accessibility
+astro-doctor rules explain no-astro-component-hydration
+astro-doctor rules explain astro/jsx-a11y/alt-text --preset all --json`}
+    language="bash"
+    copy
+  />
+
+  <p>
+    Both commands support <code>--json</code>. The list includes each rule’s ID, source,
+    category, severity, description, and documentation link. Explanations also include examples
+    for Astro Doctor rules. Use the full <code>astro/</code> ID for upstream rules.
+  </p>
+
+  <h3><code>why &lt;file&gt;:&lt;line&gt;</code></h3>
+
+  <p>
+    Run from the project root to explain findings at a line and see available examples
+    and documentation. If the line has no findings, Astro Doctor checks up to three lines
+    on either side.
+  </p>
+
+  <CodeBlock code="astro-doctor why src/pages/index.astro:42" language="bash" />
+
+  <h3><code>init</code></h3>
+
+  <p>
+    Creates <code>doctor.config.ts</code>, a starter ESLint config and{' '}
+    <code>.github/workflows/astro-doctor.yml</code> in the current project. Existing files
+    are preserved. The optional <code>--preset</code> sets the Doctor config. The generated
+    ESLint config uses the recommended preset.
+  </p>
+
+  <CodeBlock code="astro-doctor init --preset recommended" language="bash" />
+
   <h3><code>install</code></h3>
 
   <p>
     Writes the portable skill to <code>skills/astro-doctor.md</code> and offers GitHub Actions
     setup. Use <code>--agent-hooks</code> for Claude Code and Cursor copies,{' '}
-    <code>--dry-run</code> to preview changes, or <code>--yes</code> to accept the setup prompts.
+    <code>--dry-run</code> to preview changes, or <code>-y</code> / <code>--yes</code>{' '}
+    to accept the setup prompts.
   </p>
 
   <CodeBlock code="astro-doctor install" language="bash" />
@@ -83,11 +411,12 @@ astro-doctor --no-score`}
   <h3><code>baseline create|update|prune</code></h3>
 
   <p>
-    Saves the current findings to <code>.astro-doctor-baseline.json</code>. Subsequent scans with{' '}
-    <code>--baseline</code> report only findings that are not already recorded, making gradual
-    adoption practical in existing projects. Reports include new and existing finding counts;
-    resolved counts are shown only for full, unfiltered scans. Resolved means no longer reported
-    under the current configuration, including findings in deleted files.
+    <code>baseline create</code> saves current findings to <code>.astro-doctor-baseline.json</code>.
+    Use <code>--output</code> for a custom path. Subsequent scans with <code>--baseline</code>{' '}
+    report only new findings. <code>baseline update</code> replaces the saved list with all
+    current findings, including new ones. Reports include new and existing counts.
+    Full, unfiltered scans also count findings no longer reported under the current
+    configuration, including those in deleted files.
   </p>
 
   <CodeBlock
@@ -102,11 +431,18 @@ astro-doctor baseline prune --output ./config/astro-baseline.json`}
   />
 
   <p>
+    Version 2 baselines use relative paths, rule IDs, severity, diagnostic reasons and counts.
+    Moving a line or changing message wording preserves the match. Version 1 files still work.
+    They lack reason IDs, so review the diff after migrating with <code>baseline prune</code>.
+  </p>
+
+  <p>
     <code>baseline prune</code> removes only recorded occurrences no longer reported, retaining
     the original timestamp and never accepting new findings. It requires a full scan and rejects
     file scopes, category filters, explicit project selections, fix flags, and{' '}
-    <code>--no-lint</code>. Astro parse failures block baseline comparisons and leave the baseline unchanged. Run pruning with the same
-    preset and configuration used to create the baseline; disabling a rule also removes its findings.
+    <code>--no-lint</code>. Astro parse failures block baseline comparisons and leave the
+    baseline unchanged. Run pruning with the original preset and configuration.
+    Disabling a rule also removes its findings.
   </p>
 
   <h3><code>explain-config &lt;file&gt;</code></h3>
@@ -133,18 +469,20 @@ astro-doctor explain-config src/pages/index.astro --preset strict --json`}
     Simulates the same safe fixes as <code>--fix</code> and prints unified diffs, the net count of
     findings removed, and remaining findings. Source files and the ESLint cache stay unchanged.
     Diagnostic counts, scores, and failure gates describe the simulated result. JSON reports include
-    an optional <code>fixPreview</code> object; baseline reports include{' '}
+    an optional <code>fixPreview</code> object. Baseline reports include{' '}
     <code>baselineProgress</code>, with <code>resolvedCount</code> omitted for partial scans.
     Combining previews with a baseline shows projected progress after fixes.
-    Use console or JSON output without category filters, <code>--score</code>,{' '}
+    Use <code>full</code> or <code>files</code> scope and console or JSON output
+    without category filters, <code>--score</code>,{' '}
     <code>--fix</code>, or <code>--no-lint</code>.
   </p>
 
   <h3><code>experimental-lsp</code></h3>
 
   <p>
-    Starts the experimental language server in stdio mode (for editor integration without ESLint).
-    This feature is a work in progress.
+    Start the experimental language server with <code>--stdio</code> from an editor that
+    supports the Language Server Protocol. It provides diagnostics, hover explanations and
+    code actions for Astro files.
   </p>
 
   <CodeBlock
@@ -156,6 +494,12 @@ astro-doctor explain-config src/pages/index.astro --preset strict --json`}
   />
 
   <h2>Options</h2>
+
+  <p>
+    These options apply to the main scan. Command-line values override the Doctor config,
+    which overrides the selected preset. The <code>ci</code> preset fails on warnings
+    and sets a minimum score of 90.
+  </p>
 
   <Table aria-label="CLI options" scrollCue>
     <table>
@@ -173,9 +517,19 @@ astro-doctor explain-config src/pages/index.astro --preset strict --json`}
           <td>Directory to scan</td>
         </tr>
         <tr>
+          <td><code>--project &lt;name|path&gt;</code></td>
+          <td>config or discovery</td>
+          <td>Select by package name or relative path. Repeat the flag or separate values with commas.</td>
+        </tr>
+        <tr>
           <td><code>--scope &lt;scope&gt;</code></td>
           <td><code>full</code></td>
-          <td>Choose <code>full</code>, changed <code>files</code>, or introduced diagnostics with <code>changed</code></td>
+          <td>Scan the project with <code>full</code>, selected files with <code>files</code>, or new findings with <code>changed</code></td>
+        </tr>
+        <tr>
+          <td><code>--diff [base]</code></td>
+          <td><em>off</em></td>
+          <td>Select files changed between a Git base and HEAD. Defaults to <code>files</code> scope.</td>
         </tr>
         <tr>
           <td><code>--base &lt;ref&gt;</code></td>
@@ -183,19 +537,29 @@ astro-doctor explain-config src/pages/index.astro --preset strict --json`}
           <td>Base revision for <code>files</code> or <code>changed</code> scope</td>
         </tr>
         <tr>
-          <td><code>--json [path]</code></td>
+          <td><code>--staged</code></td>
           <td><em>off</em></td>
-          <td>Output JSON to stdout (no path) or to a file</td>
+          <td>Select paths staged in Git and scan their current working tree contents</td>
         </tr>
         <tr>
-          <td><code>--fix</code></td>
+          <td><code>--changed-files-from &lt;path&gt;</code></td>
           <td><em>off</em></td>
-          <td>Apply safe automatic fixes provided by rules</td>
+          <td>Read one path per line from a file. Relative entries resolve from the scan directory.</td>
+        </tr>
+        <tr>
+          <td><code>--category &lt;name&gt;</code></td>
+          <td>all categories</td>
+          <td>Filter findings and scores by <code>performance</code>, <code>accessibility</code>, <code>security</code> or <code>best-practices</code>. Repeat to include more categories.</td>
         </tr>
         <tr>
           <td><code>--preset &lt;name&gt;</code></td>
           <td><code>recommended</code></td>
           <td><code>recommended</code> | <code>strict</code> | <code>ci</code> | <code>all</code></td>
+        </tr>
+        <tr>
+          <td><code>--fix</code></td>
+          <td><em>off</em></td>
+          <td>Apply safe automatic fixes provided by rules</td>
         </tr>
         <tr>
           <td><code>--fix-dry-run</code></td>
@@ -205,7 +569,7 @@ astro-doctor explain-config src/pages/index.astro --preset strict --json`}
         <tr>
           <td><code>--cache</code></td>
           <td><em>off</em></td>
-          <td>Cache ESLint results by file content at <code>.astro-doctor/cache</code>; add it to <code>.gitignore</code></td>
+          <td>Cache ESLint results by file content at <code>.astro-doctor/cache</code>. Add it to <code>.gitignore</code>.</td>
         </tr>
         <tr>
           <td><code>--baseline &lt;path&gt;</code></td>
@@ -213,24 +577,79 @@ astro-doctor explain-config src/pages/index.astro --preset strict --json`}
           <td>Suppress findings recorded in a persistent baseline</td>
         </tr>
         <tr>
+          <td><code>--no-lint</code></td>
+          <td><em>off</em></td>
+          <td>Discover files and skip template and project checks</td>
+        </tr>
+        <tr>
+          <td><code>--no-respect-inline-disables</code></td>
+          <td><em>off</em></td>
+          <td>Audit templates with inline ESLint suppression comments ignored</td>
+        </tr>
+        <tr>
+          <td><code>--json [path]</code></td>
+          <td><em>off</em></td>
+          <td>Print JSON to stdout or write it to the given file</td>
+        </tr>
+        <tr>
+          <td><code>--json-compact</code></td>
+          <td><em>off</em></td>
+          <td>Write JSON or SARIF on a single line</td>
+        </tr>
+        <tr>
           <td><code>--format &lt;format&gt;</code></td>
           <td><code>console</code></td>
           <td>Choose <code>console</code>, <code>github</code>, or <code>sarif</code></td>
         </tr>
         <tr>
+          <td><code>--score</code></td>
+          <td><em>off</em></td>
+          <td>Print only the numeric score and skip the severity and minimum score checks</td>
+        </tr>
+        <tr>
           <td><code>--no-score</code></td>
           <td><em>show score</em></td>
-          <td>Omit the health score from output</td>
+          <td>Hide the health score in the console report</td>
+        </tr>
+        <tr>
+          <td><code>--verbose</code></td>
+          <td><em>off</em></td>
+          <td>Include a per-rule summary and available phase timings in the console report</td>
+        </tr>
+        <tr>
+          <td><code>--quiet</code></td>
+          <td><em>off</em></td>
+          <td>Hide warning details in the console while retaining them in scores and exit checks</td>
         </tr>
         <tr>
           <td><code>--fail-on &lt;level&gt;</code></td>
           <td><code>error</code></td>
-          <td>Exit 1 on: <code>error</code> | <code>warning</code> | <code>off</code></td>
+          <td>Fail on errors, include warnings with <code>warning</code>, or disable severity checks with <code>off</code></td>
         </tr>
         <tr>
-          <td><code>--changed-files-from &lt;path&gt;</code></td>
+          <td><code>--blocking &lt;level&gt;</code></td>
+          <td><code>error</code></td>
+          <td>Alias for <code>--fail-on</code></td>
+        </tr>
+        <tr>
+          <td><code>--threshold &lt;score&gt;</code></td>
           <td><em>off</em></td>
-          <td>Scan only files listed in a file (one path per line) — used by the GitHub Action for PR diff mode</td>
+          <td>Exit 1 below the minimum score. Use an integer from 0 to 100.</td>
+        </tr>
+        <tr>
+          <td><code>--require-files</code></td>
+          <td><em>off</em></td>
+          <td>Exit 1 if a full scan finds zero <code>.astro</code> files</td>
+        </tr>
+        <tr>
+          <td><code>--no-telemetry</code></td>
+          <td><em>off</em></td>
+          <td>Disable usage telemetry. You can also set <code>ASTRO_DOCTOR_NO_TELEMETRY=1</code>.</td>
+        </tr>
+        <tr>
+          <td><code>-v, --version</code></td>
+          <td>—</td>
+          <td>Print the installed version</td>
         </tr>
         <tr>
           <td><code>-h, --help</code></td>
@@ -243,18 +662,23 @@ astro-doctor explain-config src/pages/index.astro --preset strict --json`}
 
   <h2>JSON report schema</h2>
 
-  <p>When using <code>--json</code>, the output conforms to this schema:</p>
+  <p>
+    The main scan’s <code>--json</code> report includes <code>astroFileCount</code>{' '}
+    for templates. The broader <code>fileCount</code> can include files with project findings.
+    A diagnostic can include a <code>messageId</code> that identifies its reason across wording changes.
+  </p>
 
   <CodeBlock
     code={`{
   "$schema": "https://doctor.santi020k.com/schema/report.json",
   "schemaVersion": 1,
-  "version": "1.x.x",
+  "version": "2.0.0",
   "scoreModel": 2,
   "timestamp": "2024-01-01T00:00:00.000Z",
   "directory": "/my-project",
   "scope": "full",
   "fileCount": 14,
+  "astroFileCount": 14,
   "errorCount": 1,
   "warningCount": 0,
   "score": 89,
@@ -269,6 +693,7 @@ astro-doctor explain-config src/pages/index.astro --preset strict --json`}
     {
       "ruleId": "astro-doctor/no-missing-alt",
       "severity": "error",
+      "messageId": "missingAlt",
       "message": "Image elements must have an alt attribute. Provide a descriptive text for meaningful images, or alt=\\"\\" for decorative ones.",
       "filePath": "/my-project/src/pages/blog.astro",
       "line": 12,
@@ -285,6 +710,12 @@ astro-doctor explain-config src/pages/index.astro --preset strict --json`}
 
   <h2>Exit codes</h2>
 
+  <p>
+    Scans apply the same severity and score limits when printing JSON to stdout or saving it
+    to a file. For a report that always succeeds on findings, use{' '}
+    <code>--json --fail-on off --threshold 0</code>. Operational errors still fail the command.
+  </p>
+
   <Table aria-label="CLI exit codes" scrollCue>
     <table>
       <thead>
@@ -296,11 +727,11 @@ astro-doctor explain-config src/pages/index.astro --preset strict --json`}
       <tbody>
         <tr>
           <td><code>0</code></td>
-          <td>Scan completed, no issues at or above the fail-on threshold</td>
+          <td>The scan completed and all enabled exit checks passed</td>
         </tr>
         <tr>
           <td><code>1</code></td>
-          <td>Issues found at or above the fail-on threshold</td>
+          <td>Severity, score or required file count failed, or a command could not run</td>
         </tr>
       </tbody>
     </table>
@@ -312,13 +743,13 @@ astro-doctor explain-config src/pages/index.astro --preset strict --json`}
     code={`# CI: fail on any warning
 astro-doctor --fail-on warning
 
-# CI: never fail, just report
-astro-doctor --fail-on off
+# Collect findings regardless of severity or score
+astro-doctor --fail-on off --threshold 0
 
 # Output JSON for downstream tools
 astro-doctor --json | jq '.score'
 
-# Write JSON to a file and show console output
+# Write JSON to a file and print the destination
 astro-doctor --json ./astro-report.json`}
     language="bash"
     theme="auto"

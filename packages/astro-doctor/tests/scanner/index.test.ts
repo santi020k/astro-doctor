@@ -4,6 +4,7 @@ import { join } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 
+import { DEFAULT_CACHE_DIRECTORY_NAME } from '../../src/constants.js'
 import { getPresetRules } from '../../src/presets.js'
 import { scan } from '../../src/scanner/index.js'
 
@@ -17,6 +18,31 @@ describe('scan', () => {
 
   afterEach(() => {
     rmSync(testDirectory, { recursive: true, force: true })
+  })
+
+  test('respects ignores and default exclusions when the caller selects changed files', async () => {
+    for (const folder of ['dist', 'src', 'src/legacy', '.hidden'])
+      mkdirSync(join(testDirectory, folder), { recursive: true })
+    const files = ['dist/output.astro', 'src/legacy/frozen.astro', '.hidden/copy.astro', 'src/café.astro']
+    for (const file of files) writeFileSync(join(testDirectory, file), '<img src="/hero.png" />')
+    const options = { directory: testDirectory, ignore: ['src/legacy/**'] }
+    const full = await scan(options)
+    const selected = await scan({ ...options, files: files.map(file => join(testDirectory, file)) })
+    expect(selected.astroFileCount).toBe(1)
+    expect(selected.diagnostics).toEqual(full.diagnostics)
+    expect(new Set(selected.diagnostics.map(diagnostic => diagnostic.filePath))).toEqual(
+      new Set([join(testDirectory, 'src/café.astro')])
+    )
+  })
+
+  test('limits library scans to template rules', async () => {
+    writeFileSync(join(testDirectory, '.env.example'), 'PUBLIC_TOKEN=test')
+    writeFileSync(join(testDirectory, 'index.astro'), '<img src="/hero.png" />')
+    const result = await scan({ directory: testDirectory, templateOnly: true })
+    expect(result.diagnostics.map(diagnostic => diagnostic.ruleId).sort()).toEqual([
+      'astro-doctor/no-missing-alt',
+      'astro-doctor/use-astro-image'
+    ])
   })
 
   test('returns a ScanResult with zero diagnostics for an empty project', async () => {
@@ -223,6 +249,21 @@ describe('scan', () => {
     expect(typeof scanResult.timings?.totalMs).toBe('number')
   })
 
+  test('preserves the content cache during uncached scans and fix previews', async () => {
+    const page = join(testDirectory, 'index.astro')
+    const cache = join(testDirectory, DEFAULT_CACHE_DIRECTORY_NAME)
+
+    writeFileSync(page, '---\nconst title = process.env.TITLE\n---\n<h1>{title}</h1>')
+    const cached = await scan({ directory: testDirectory, cache: true })
+    const cachedContent = readFileSync(cache, 'utf8')
+    const uncached = await scan({ directory: testDirectory })
+    const preview = await scan({ directory: testDirectory, fixDryRun: true })
+
+    expect(uncached.diagnostics).toEqual(cached.diagnostics)
+    expect(preview.fixPreview?.changes).toHaveLength(1)
+    expect(readFileSync(cache, 'utf8')).toBe(cachedContent)
+  })
+
   test('accumulates diagnostics across multiple files', async () => {
     writeFileSync(join(testDirectory, 'page-a.astro'), '---\n---\n<img src="/a.png" />')
     writeFileSync(join(testDirectory, 'page-b.astro'), '---\n---\n<img src="/b.png" />')
@@ -341,6 +382,8 @@ describe('scan', () => {
   })
 
   test('detects public secret env names and missing env schema', async () => {
+    mkdirSync(join(testDirectory, 'src'))
+    writeFileSync(join(testDirectory, 'src/site.ts'), 'const url = import.meta.env.PUBLIC_API_URL')
     writeFileSync(
       join(testDirectory, '.env.example'),
       ['PUBLIC_API_URL=https://example.com', 'PUBLIC_API_KEY=replace-me'].join('\n')
@@ -351,6 +394,21 @@ describe('scan', () => {
 
     expect(ruleIds).toContain('astro-doctor/no-public-secret-env')
     expect(ruleIds).toContain('astro-doctor/prefer-env-schema')
+  })
+
+  test('applies the same severity to template and project findings for a shared rule', async () => {
+    writeFileSync(join(testDirectory, '.env.example'), 'PUBLIC_TOKEN=replace-me')
+    writeFileSync(join(testDirectory, 'index.astro'), '---\nconst token = import.meta.env.PUBLIC_TOKEN\n---\n')
+
+    const ruleId = 'astro-doctor/no-public-secret-env'
+    const strict = await scan({ directory: testDirectory, rules: getPresetRules('strict') })
+    const disabled = await scan({ directory: testDirectory, rules: { [ruleId]: 'off' } })
+
+    expect(strict.diagnostics.filter(diagnostic => diagnostic.ruleId === ruleId)).toMatchObject([
+      { severity: 'error' },
+      { severity: 'error' }
+    ])
+    expect(disabled.diagnostics.some(diagnostic => diagnostic.ruleId === ruleId)).toBe(false)
   })
 
   test('detects content collections without a content config', async () => {

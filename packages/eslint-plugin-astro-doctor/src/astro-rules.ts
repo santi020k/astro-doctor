@@ -46,9 +46,7 @@ const normalizeRuleSeverity = (ruleEntry: Linter.RuleEntry | undefined): RuleSev
   return severity === 'warn' || severity === 1 ? 'warn' : 'off'
 }
 
-const getFlatConfigRules = (
-  configName: 'flat/recommended' | 'flat/jsx-a11y-recommended'
-): Record<string, RuleSeverity> => {
+const getFlatConfigRules = (configName: 'flat/recommended' | 'flat/all'): Record<string, RuleSeverity> => {
   const normalizedRules: Record<string, RuleSeverity> = {}
 
   for (const config of astroPlugin.configs[configName]) {
@@ -71,13 +69,16 @@ const getStrictRules = (): Record<string, RuleSeverity> => ({
   ...Object.fromEntries(STRICT_ASTRO_RULE_IDS.map(ruleId => [ruleId, 'error']))
 })
 
-const getAllRules = (): Record<string, RuleSeverity> =>
-  Object.fromEntries(
+const getAllRules = (): Record<string, RuleSeverity> => {
+  const availableRules = getFlatConfigRules('flat/all')
+
+  return Object.fromEntries(
     Object.keys(astroPlugin.rules)
       .map(ruleName => `astro/${ruleName}`)
       .filter(ruleId => !isDeprecatedAstroRuleId(ruleId))
-      .map(ruleId => [ruleId, 'error'])
+      .map(ruleId => [ruleId, availableRules[ruleId] ? 'error' : 'off'])
   )
+}
 
 export const getAstroEcosystemRules = (preset: AstroRulePreset): Record<string, RuleSeverity> => {
   if (preset === 'all') return getAllRules()

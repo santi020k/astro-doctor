@@ -19,6 +19,10 @@ const ruleTester = new RuleTester({
 
 ruleTester.run('no-client-load-overuse', rule, {
   valid: [
+    {
+      code: "---\nimport Header from './Header.astro'\n---\n<Header client:load /><Counter client:load />",
+      filename: 'test.astro'
+    },
     // client:idle is fine — hydrates after initial load
     {
       code: "---\nimport Counter from './Counter.tsx'\n---\n<Counter client:idle />",

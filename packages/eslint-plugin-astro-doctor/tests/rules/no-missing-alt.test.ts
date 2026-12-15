@@ -1,23 +1,31 @@
-import * as astroParser from 'astro-eslint-parser'
-import { RuleTester } from 'eslint'
-import { describe, test } from 'vitest'
-
 import rule from '../../src/rules/no-missing-alt.js'
-
-RuleTester.describe = describe
-RuleTester.it = test
-
-const ruleTester = new RuleTester({
-  languageOptions: {
-    parser: astroParser,
-    parserOptions: {
-      sourceType: 'module'
-    }
-  }
-})
+import { ruleTester } from '../utils/frontmatter.js'
 
 ruleTester.run('no-missing-alt', rule, {
   valid: [
+    {
+      code: [
+        '---',
+        "import { Picture, type LocalImageProps } from 'astro:assets'",
+        "const nativeImageProps = { ...getDimensions(), alt: ariaHidden ? '' : alt, src: image } satisfies LocalImageProps",
+        '---',
+        '{ready && <div><Picture {...nativeImageProps} /></div>}',
+        '{ready && !transition && <Picture {...nativeImageProps} />}'
+      ].join('\n'),
+      filename: 'test.astro'
+    },
+    {
+      code: '---\nconst label = { alt } as const\nconst props = { src, ...label }\n---\n<img {...props} />',
+      filename: 'test.astro'
+    },
+    {
+      code: '<Image {...{ src, "alt": title }} /><img {...{src, ["alt"]: title}} />',
+      filename: 'test.astro'
+    },
+    {
+      code: '<div>{items.map(item => <img src={item.src} alt={item.alt} />)}{visible && <img {src} {alt} />}</div>',
+      filename: 'test.astro'
+    },
     // <img> with alt attribute
     {
       code: '---\n---\n<img src="/hero.png" alt="A scenic mountain landscape" />',
@@ -51,6 +59,46 @@ ruleTester.run('no-missing-alt', rule, {
     }
   ],
   invalid: [
+    {
+      code: [
+        '---',
+        "const props = { alt: 'logo' }",
+        '---',
+        '<Picture {...props} />',
+        '{items.map(props => <Picture {...props} />)}'
+      ].join('\n'),
+      filename: 'test.astro',
+      errors: [{ messageId: 'missingAlt', line: 5 }]
+    },
+    ...[
+      '<img {...Astro.props} />',
+      '<img {...{ src, [alt]: title }} />',
+      '<img {...{ src, details: { alt } }} />',
+      '---\nconst props = { ...props }\n---\n<img {...props} />',
+      '---\nlet props = { alt }\nprops = { src }\n---\n<Picture {...props} />',
+      '---\nconst props = { src } satisfies ImageProps\n---\n<Picture {...props} />'
+    ].map(code => ({ code, filename: 'test.astro', errors: [{ messageId: 'missingAlt' }] })),
+    {
+      code: [
+        '<section>',
+        '  {ready && <img src="/logo.svg" width="80" height="20" />}',
+        '  {products.map(product => product.image ? <img src={product.image} /> : <Picture src={placeholder} />)}',
+        '  {items.map(item => { return <><img src={item.src} /><img {alt} /></> })}',
+        '  {[<img src="/one.jpg" />, <Image src={two} />]}',
+        '  <img src="/direct.jpg" />',
+        '</section>'
+      ].join('\n'),
+      filename: 'test.astro',
+      errors: [
+        { messageId: 'missingAlt', line: 2, column: 13 },
+        { messageId: 'missingAlt', line: 3 },
+        { messageId: 'missingAlt', line: 3 },
+        { messageId: 'missingAlt', line: 4 },
+        { messageId: 'missingAlt', line: 5 },
+        { messageId: 'missingAlt', line: 5 },
+        { messageId: 'missingAlt', line: 6 }
+      ]
+    },
     // <img> missing alt entirely
     {
       code: '---\n---\n<img src="/hero.png" />',

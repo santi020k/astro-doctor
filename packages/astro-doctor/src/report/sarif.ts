@@ -1,14 +1,9 @@
 import { createHash } from 'node:crypto'
 import { relative } from 'node:path'
 
-import type { AstroDoctorRule } from '@santi020k/eslint-plugin-astro-doctor'
-import astroDoctorPlugin, {
-  getAstroRuleCategory,
-  getAstroRuleDescription,
-  getAstroRuleDocUrl
-} from '@santi020k/eslint-plugin-astro-doctor'
-
+import { getRuleMetadata } from '../rule-catalog.js'
 import type { Diagnostic, ScanResult } from '../types.js'
+import { getDiagnosticFingerprint } from '../utils/get-diagnostic-fingerprint.js'
 import { getPackageVersion } from '../utils/get-package-version.js'
 
 const SARIF_SCHEMA_URL = 'https://json.schemastore.org/sarif-2.1.0.json'
@@ -73,32 +68,18 @@ export interface SarifReport {
   ]
 }
 
-const normalizePath = (filePath: string): string => filePath.replaceAll('\\', '/')
+const getArtifactUri = (filePath: string): string => filePath.split(/[\\/]/u).map(encodeURIComponent).join('/')
 
 const createFingerprint = (diagnostic: Diagnostic, rootDirectory: string): string =>
-  createHash('sha256')
-    .update(
-      [normalizePath(relative(rootDirectory, diagnostic.filePath)), diagnostic.ruleId, diagnostic.message].join('\0')
-    )
-    .digest('hex')
+  createHash('sha256').update(getDiagnosticFingerprint(diagnostic, rootDirectory)).digest('hex')
 
 const formatRule = (ruleId: string): SarifRule => {
-  const ecosystemCategory = getAstroRuleCategory(ruleId)
-  const ecosystemDescription = getAstroRuleDescription(ruleId)
-  const ecosystemRuleUrl = getAstroRuleDocUrl(ruleId)
-  const shortName = ruleId.replace('astro-doctor/', '')
-  const rule = astroDoctorPlugin.rules[shortName] as AstroDoctorRule | undefined
-  const helpUri = ecosystemRuleUrl ?? rule?.meta.docs.url
-
+  const { description, category, docs: helpUri } = getRuleMetadata(ruleId)
   const formattedRule: SarifRule = {
     id: ruleId,
-    name: shortName,
-    shortDescription: {
-      text: ecosystemDescription ?? rule?.meta.docs.description ?? shortName
-    },
-    properties: {
-      category: ecosystemCategory ?? rule?.meta.docs.category ?? 'best-practices'
-    }
+    name: ruleId.replace('astro-doctor/', ''),
+    shortDescription: { text: description },
+    properties: { category }
   }
 
   return helpUri === undefined ? formattedRule : { ...formattedRule, helpUri }
@@ -114,7 +95,7 @@ const formatResult = (diagnostic: Diagnostic, rootDirectory: string): SarifResul
     {
       physicalLocation: {
         artifactLocation: {
-          uri: normalizePath(relative(rootDirectory, diagnostic.filePath))
+          uri: getArtifactUri(relative(rootDirectory, diagnostic.filePath))
         },
         region: {
           startLine: diagnostic.line,

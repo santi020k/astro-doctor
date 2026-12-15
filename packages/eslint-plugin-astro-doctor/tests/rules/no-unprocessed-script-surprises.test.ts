@@ -19,6 +19,10 @@ const ruleTester = new RuleTester({
 ruleTester.run('no-unprocessed-script-surprises', rule, {
   valid: [
     {
+      code: '<script define:vars={{ theme }}>document.documentElement.dataset.theme = theme</script>',
+      filename: 'test.astro'
+    },
+    {
       code: `---
 ---
 <script>console.log('bundled')</script>`,
@@ -49,6 +53,11 @@ const structuredData = JSON.stringify({ '@context': 'https://schema.org' })
     }
   ],
   invalid: [
+    {
+      code: '<script define:vars={{ theme }} data-theme="dark">apply(theme)</script>',
+      filename: 'test.astro',
+      errors: [{ messageId: 'unprocessedScript' }]
+    },
     {
       code: `---
 ---

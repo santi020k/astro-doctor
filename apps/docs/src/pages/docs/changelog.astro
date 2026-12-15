@@ -2,31 +2,10 @@
 import Link from '@santi020k/lumen-astro/components/Link'
 import Docs from '@/layouts/Docs.astro'
 
-import { compiledContent as compileAstroDoctorChangelog } from '../../../../../packages/astro-doctor/CHANGELOG.md'
-import { compiledContent as compileEslintPluginChangelog } from '../../../../../packages/eslint-plugin-astro-doctor/CHANGELOG.md'
-import { compiledContent as compileOxlintConfigChangelog } from '../../../../../packages/oxlint-config-astro-doctor/CHANGELOG.md'
-import { compiledContent as compileVsCodeExtensionChangelog } from '../../../../../packages/vscode-astro-doctor/CHANGELOG.md'
-
-const formatPackageChangelog = async (compile: () => Promise<string>, packageId: string): Promise<string> =>
-  (await compile())
-    .replaceAll('<h1', '<p class="changelog-source-title"')
-    .replaceAll('</h1>', '</p>')
-    .replaceAll('<h3', '<h4')
-    .replaceAll('</h3>', '</h4>')
-    .replaceAll('<h2', '<h3')
-    .replaceAll('</h2>', '</h3>')
-    .replaceAll(' id="', ` id="${packageId}-`)
-    .replaceAll(' href="#', ` href="#${packageId}-`)
-    .replaceAll(' href="../astro-doctor/CHANGELOG.md#', ' href="#astro-doctor-')
-    .replaceAll(/<a (?=href="https?:\/\/)/g, '<a target="_blank" rel="noopener noreferrer" ')
-
-const [astroDoctorChangelog, eslintPluginChangelog, oxlintConfigChangelog, vsCodeExtensionChangelog] =
-  await Promise.all([
-    formatPackageChangelog(compileAstroDoctorChangelog, 'astro-doctor'),
-    formatPackageChangelog(compileEslintPluginChangelog, 'eslint-plugin'),
-    formatPackageChangelog(compileOxlintConfigChangelog, 'oxlint-config'),
-    formatPackageChangelog(compileVsCodeExtensionChangelog, 'vscode-extension')
-  ])
+import { Content as AstroDoctorChangelog } from '../../../../../packages/astro-doctor/CHANGELOG.md'
+import { Content as EslintPluginChangelog } from '../../../../../packages/eslint-plugin-astro-doctor/CHANGELOG.md'
+import { Content as OxlintConfigChangelog } from '../../../../../packages/oxlint-config-astro-doctor/CHANGELOG.md'
+import { Content as VsCodeExtensionChangelog } from '../../../../../packages/vscode-astro-doctor/CHANGELOG.md'
 ---
 
 <Docs
@@ -37,9 +16,9 @@ const [astroDoctorChangelog, eslintPluginChangelog, oxlintConfigChangelog, vsCod
   <header class="docs-page-header">
     <h1>Changelog</h1>
     <p class="docs-page-lead">
-      Release history for Astro Doctor and its integrations. This page is generated directly from
-      each package changelog and updates on the next documentation build after Changesets publishes a
-      version.
+      This page combines the changelogs for Astro Doctor and its integrations.
+      See the <Link href="/docs/installation#upgrade-v2">v2 upgrade checklist</Link> for
+      configuration, CI and baseline changes.
     </p>
   </header>
 
@@ -60,7 +39,9 @@ const [astroDoctorChangelog, eslintPluginChangelog, oxlintConfigChangelog, vsCod
         <code>@santi020k/astro-doctor</code>
       </Link>
     </p>
-    <div class="changelog-content" set:html={astroDoctorChangelog} />
+    <div class="changelog-content">
+      <AstroDoctorChangelog />
+    </div>
   </section>
 
   <section id="eslint-plugin" class="changelog-package" aria-labelledby="eslint-plugin-title">
@@ -71,7 +52,9 @@ const [astroDoctorChangelog, eslintPluginChangelog, oxlintConfigChangelog, vsCod
         <code>@santi020k/eslint-plugin-astro-doctor</code>
       </Link>
     </p>
-    <div class="changelog-content" set:html={eslintPluginChangelog} />
+    <div class="changelog-content">
+      <EslintPluginChangelog />
+    </div>
   </section>
 
   <section id="vscode-extension" class="changelog-package" aria-labelledby="vscode-extension-title">
@@ -82,7 +65,9 @@ const [astroDoctorChangelog, eslintPluginChangelog, oxlintConfigChangelog, vsCod
         <code>santi020k.vscode-astro-doctor</code>
       </Link>
     </p>
-    <div class="changelog-content" set:html={vsCodeExtensionChangelog} />
+    <div class="changelog-content">
+      <VsCodeExtensionChangelog />
+    </div>
   </section>
 
   <section id="oxlint-config" class="changelog-package" aria-labelledby="oxlint-config-title">
@@ -93,7 +78,9 @@ const [astroDoctorChangelog, eslintPluginChangelog, oxlintConfigChangelog, vsCod
         <code>@santi020k/oxlint-config-astro-doctor</code>
       </Link>
     </p>
-    <div class="changelog-content" set:html={oxlintConfigChangelog} />
+    <div class="changelog-content">
+      <OxlintConfigChangelog />
+    </div>
   </section>
 </Docs>
 

@@ -47,6 +47,20 @@ export const PROJECT_RULES: readonly ProjectRuleMeta[] = [
     strict: true
   },
   {
+    ruleId: 'astro-doctor/no-legacy-astro-7-markdown',
+    severity: 'warning',
+    category: 'best-practices',
+    recommended: true,
+    strict: true
+  },
+  {
+    ruleId: 'astro-doctor/no-removed-astro-db',
+    severity: 'warning',
+    category: 'best-practices',
+    recommended: true,
+    strict: true
+  },
+  {
     ruleId: 'astro-doctor/prefer-env-schema',
     severity: 'warning',
     category: 'best-practices',
@@ -83,6 +97,20 @@ export const PROJECT_RULES: readonly ProjectRuleMeta[] = [
   },
   {
     ruleId: 'astro-doctor/require-fetch-default-export',
+    severity: 'warning',
+    category: 'best-practices',
+    recommended: true,
+    strict: true
+  },
+  {
+    ruleId: 'astro-doctor/require-server-adapter',
+    severity: 'warning',
+    category: 'best-practices',
+    recommended: false,
+    strict: true
+  },
+  {
+    ruleId: 'astro-doctor/require-sitemap-site',
     severity: 'warning',
     category: 'best-practices',
     recommended: true,

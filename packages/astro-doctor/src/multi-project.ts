@@ -8,7 +8,9 @@ import { getPresetRules } from './presets.js'
 import { scan } from './scanner/index.js'
 import { computeScoreLabel } from './scorer.js'
 import type { AstroDoctorConfig, ProjectScanResult, ScanOptions, ScanResult } from './types.js'
+import { getNestedProjectPatterns } from './utils/get-nested-project-patterns.js'
 import { isFileInDirectory } from './utils/is-file-in-directory.js'
+import { readPackageManifest } from './utils/read-package-manifest.js'
 import { readPnpmWorkspacePatterns } from './utils/read-pnpm-workspace-patterns.js'
 
 export interface WorkspacePackage {
@@ -21,6 +23,7 @@ interface MultiProjectOptions {
   readonly projectArgs: readonly string[]
   readonly rootConfig: AstroDoctorConfig | null
   readonly preset?: PresetName
+  readonly onPreset?: (preset: PresetName) => void
   readonly scanOptions: Omit<ScanOptions, 'directory' | 'ignore' | 'rules'>
 }
 
@@ -65,23 +68,31 @@ const resolveDirectoryPackage = (directoryPath: string, rootDirectory: string): 
   }
 }
 
+export const getWorkspacePatterns = (rootDirectory: string): string[] => {
+  const pnpmGlobs = readPnpmWorkspacePatterns(rootDirectory)
+  return pnpmGlobs.length > 0 ? pnpmGlobs : readPackageJsonWorkspaceGlobs(rootDirectory)
+}
+
 /**
  * Read workspace package names from pnpm-workspace.yaml, package.json workspaces,
  * or yarn workspaces — return every workspace directory with its package name.
  */
 export const discoverWorkspacePackages = async (rootDirectory: string): Promise<WorkspacePackage[]> => {
-  const pnpmGlobs = readPnpmWorkspacePatterns(rootDirectory)
-  const globs = pnpmGlobs.length > 0 ? pnpmGlobs : readPackageJsonWorkspaceGlobs(rootDirectory)
+  const globs = getWorkspacePatterns(rootDirectory)
   const packages: WorkspacePackage[] = []
+  const patterns = globs.filter(pattern => !pattern.startsWith('!'))
+  const ignore = globs.filter(pattern => pattern.startsWith('!')).map(pattern => pattern.slice(1))
 
-  for (const pattern of globs) {
-    const directoryPaths = await glob(pattern, { cwd: rootDirectory, absolute: true })
+  const directoryPaths = await glob(patterns, {
+    cwd: rootDirectory,
+    absolute: true,
+    ignore: [...ignore, '**/node_modules/**']
+  })
 
-    for (const directoryPath of directoryPaths) {
-      const pkg = resolveDirectoryPackage(directoryPath, rootDirectory)
+  for (const directoryPath of directoryPaths) {
+    const workspacePackage = resolveDirectoryPackage(directoryPath, rootDirectory)
 
-      if (pkg) packages.push(pkg)
-    }
+    if (workspacePackage) packages.push(workspacePackage)
   }
 
   return packages
@@ -91,27 +102,18 @@ const hasAstroConfigFile = (directory: string): boolean =>
   existsSync(join(directory, 'astro.config.mjs')) ||
   existsSync(join(directory, 'astro.config.ts')) ||
   existsSync(join(directory, 'astro.config.js')) ||
-  existsSync(join(directory, 'astro.config.cjs'))
+  existsSync(join(directory, 'astro.config.cjs')) ||
+  existsSync(join(directory, 'astro.config.mts')) ||
+  existsSync(join(directory, 'astro.config.cts'))
 
 export const isAstroProject = (directory: string): boolean => {
   if (hasAstroConfigFile(directory)) return true
 
   const packageJsonPath = join(directory, 'package.json')
 
-  if (existsSync(packageJsonPath)) {
-    try {
-      const pkg = JSON.parse(readFileSync(packageJsonPath, 'utf8')) as {
-        dependencies?: Record<string, string>
-        devDependencies?: Record<string, string>
-      }
+  const manifest = readPackageManifest(packageJsonPath)
 
-      if (pkg.dependencies?.astro || pkg.devDependencies?.astro) return true
-    } catch {
-      // ignore JSON parse errors
-    }
-  }
-
-  return false
+  return Boolean(manifest?.dependencies?.astro || manifest?.devDependencies?.astro)
 }
 
 export const autoDiscoverAstroProjects = async (rootDirectory: string): Promise<WorkspacePackage[]> => {
@@ -164,7 +166,7 @@ export const resolveProjectDirectories = async (
 
   if (hasError) process.exitCode = 1
 
-  return resolved
+  return [...new Map(resolved.map(project => [project.directory, project])).values()]
 }
 
 const mergeRules = (root: AstroDoctorConfig | null, project: AstroDoctorConfig | null): AstroDoctorConfig['rules'] => ({
@@ -187,7 +189,7 @@ const mergeOverrides = (
  * Project-level rules and ignore lists layer on top; failOn and threshold are overridden only
  * when the project config explicitly sets them.
  */
-export const mergeConfigs = (root: AstroDoctorConfig | null, project: AstroDoctorConfig | null): AstroDoctorConfig => ({
+const mergeConfigs = (root: AstroDoctorConfig | null, project: AstroDoctorConfig | null): AstroDoctorConfig => ({
   rules: mergeRules(root, project),
   ignore: mergeIgnore(root, project),
   overrides: mergeOverrides(root, project),
@@ -196,12 +198,39 @@ export const mergeConfigs = (root: AstroDoctorConfig | null, project: AstroDocto
   threshold: project?.threshold ?? root?.threshold
 })
 
+export const resolveProjectScope = async (
+  project: WorkspacePackage,
+  projects: readonly WorkspacePackage[],
+  rootDirectory: string,
+  rootConfig: AstroDoctorConfig | null,
+  files?: readonly string[]
+) => {
+  const { directory } = project
+  const directories = projects.map(candidate => candidate.directory)
+  const projectConfig = directory === rootDirectory ? null : await loadConfig(directory)
+  const settings = mergeConfigs(rootConfig, projectConfig)
+  const nestedPatterns = getNestedProjectPatterns(directory, directories)
+  const owned = files
+    ?.map(file => resolve(rootDirectory, file))
+    .filter(
+      file =>
+        isFileInDirectory(file, directory) &&
+        !directories.some(candidate => candidate.length > directory.length && isFileInDirectory(file, candidate))
+    )
+
+  return {
+    config: { ...settings, ignore: [...(settings.ignore ?? []), ...nestedPatterns] },
+    files: owned === undefined ? undefined : [...new Set(owned)]
+  }
+}
+
 /** Aggregate multiple scan results into a single worst-of result. */
 export const aggregateResults = (results: readonly ProjectScanResult[]): ScanResult => {
   if (results.length === 0) {
     return {
       diagnostics: [],
       fileCount: 0,
+      astroFileCount: 0,
       errorCount: 0,
       warningCount: 0,
       score: 100,
@@ -249,6 +278,7 @@ export const aggregateResults = (results: readonly ProjectScanResult[]): ScanRes
     diagnostics,
     ...(fixPreview === undefined ? {} : { fixPreview }),
     fileCount,
+    astroFileCount: results.reduce((total, project) => total + (project.astroFileCount ?? 0), 0),
     errorCount,
     warningCount,
     score,
@@ -263,27 +293,21 @@ export const scanProjects = async (options: MultiProjectOptions): Promise<Projec
   const { rootDirectory, projectArgs, rootConfig, scanOptions } = options
   const projects = await resolveProjectDirectories(projectArgs, rootDirectory)
 
-  if (projects.length === 0) return []
-
-  const results: ProjectScanResult[] = []
-
-  for (const project of projects) {
-    const projectConfig = await loadConfig(project.directory)
-    const mergedConfig = mergeConfigs(rootConfig, projectConfig)
-    const projectFiles = scanOptions.files?.filter(filePath => isFileInDirectory(filePath, project.directory))
+  return Array.fromAsync(projects, async project => {
+    const { config, files } = await resolveProjectScope(project, projects, rootDirectory, rootConfig, scanOptions.files)
+    const preset = options.preset ?? config.preset ?? 'recommended'
 
     const result = await scan({
       ...scanOptions,
       directory: project.directory,
-      files: projectFiles,
-      ignore: mergedConfig.ignore,
-      rules: { ...getPresetRules(options.preset ?? mergedConfig.preset ?? 'recommended'), ...mergedConfig.rules },
+      files,
+      ignore: config.ignore,
+      rules: { ...getPresetRules(preset), ...config.rules },
       fixPreviewRoot: rootDirectory,
-      overrides: mergedConfig.overrides
+      overrides: config.overrides
     })
 
-    results.push({ ...result, name: project.name, directory: project.directory })
-  }
-
-  return results
+    if (result.astroFileCount) options.onPreset?.(preset)
+    return { ...result, name: project.name, directory: project.directory }
+  })
 }

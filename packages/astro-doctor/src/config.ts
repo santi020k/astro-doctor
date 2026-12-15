@@ -1,11 +1,17 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+import { ASTRO_ESLINT_PLUGINS, rules as templateRules } from '@santi020k/eslint-plugin-astro-doctor'
+
 import { parseJSON5 } from 'confbox'
 import { createJiti } from 'jiti'
-import { isPresetName } from './presets.js'
-import type { AstroDoctorConfig } from './types.js'
+import { isPresetName, type RuleSeverity } from './presets.js'
+import { getProjectRuleMeta } from './project-rules.js'
+import type { AstroDoctorConfig, RuleSetting } from './types.js'
+import { getRuleSuggestion } from './utils/get-rule-suggestion.js'
+import { isImageRuleOptions } from './utils/is-image-rule-options.js'
 import { isPlainObject } from './utils/is-plain-object.js'
+import { parseStaticConfig } from './utils/parse-static-config.js'
 
 const CONFIG_FILE_NAMES = [
   'doctor.config.ts',
@@ -22,14 +28,11 @@ const VALID_RULE_VALUES = new Set(['error', 'warn', 'off'])
 const isFailOnValue = (value: unknown): value is NonNullable<AstroDoctorConfig['failOn']> =>
   typeof value === 'string' && VALID_FAIL_ON.has(value)
 
-const isRuleSeverity = (value: unknown): value is NonNullable<AstroDoctorConfig['rules']>[string] =>
+const isRuleSeverity = (value: unknown): value is RuleSeverity =>
   typeof value === 'string' && VALID_RULE_VALUES.has(value)
 
 const isStringArray = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every(item => typeof item === 'string')
-
-const isRulesConfig = (value: unknown): value is NonNullable<AstroDoctorConfig['rules']> =>
-  isPlainObject(value) && Object.values(value).every(ruleValue => isRuleSeverity(ruleValue))
 
 const describeConfigValue = (value: unknown): string => {
   if (typeof value === 'string') return value
@@ -89,22 +92,48 @@ const validateProjects = (projects: unknown): AstroDoctorConfig['projects'] => {
   throw new TypeError('Config projects must be an array of package names or paths.')
 }
 
-const validateRules = (rules: unknown): AstroDoctorConfig['rules'] => {
+const validateRuleId = (ruleId: string, location: string): void => {
+  if (ruleId.startsWith('astro-doctor/')) {
+    if (Object.hasOwn(templateRules, ruleId.slice('astro-doctor/'.length)) || getProjectRuleMeta(ruleId)) return
+  } else if (ruleId.startsWith('astro/')) {
+    if (Object.hasOwn(ASTRO_ESLINT_PLUGINS.astro?.rules ?? {}, ruleId.slice('astro/'.length))) return
+  } else {
+    return
+  }
+
+  throw new Error(`Unknown rule "${ruleId}" in ${location}.${getRuleSuggestion(ruleId)}`)
+}
+
+const validateRules = (rules: unknown, location = 'rules'): AstroDoctorConfig['rules'] => {
   if (rules === undefined) return undefined
 
   if (!isPlainObject(rules)) {
-    throw new TypeError('Config rules must be a plain object.')
+    throw new TypeError(`Config ${location} must be a plain object.`)
   }
 
+  const settings = new Map<string, RuleSetting>()
   for (const [ruleId, ruleValue] of Object.entries(rules)) {
+    validateRuleId(ruleId, location)
+
+    if (ruleId === 'astro-doctor/use-astro-image' && Array.isArray(ruleValue)) {
+      const tuple: readonly unknown[] = ruleValue
+      const [severity, options, ...extra] = tuple
+      if (!isRuleSeverity(severity) || !isImageRuleOptions(options) || extra.length) {
+        throw new TypeError(`Invalid rule value for "${ruleId}" in ${location}. Expected [severity, image options].`)
+      }
+      settings.set(ruleId, [severity, options])
+      continue
+    }
+
     if (!isRuleSeverity(ruleValue)) {
       throw new Error(
         `Invalid rule value for "${ruleId}": "${describeConfigValue(ruleValue)}". Expected "error", "warn", or "off".`
       )
     }
+    settings.set(ruleId, ruleValue)
   }
 
-  return isRulesConfig(rules) ? rules : undefined
+  return Object.fromEntries(settings)
 }
 
 const validateOverrides = (overrides: unknown): AstroDoctorConfig['overrides'] => {
@@ -123,7 +152,7 @@ const validateOverrides = (overrides: unknown): AstroDoctorConfig['overrides'] =
       throw new TypeError(`Config overrides[${overrideIndex}].files must be a non-empty array of glob strings.`)
     }
 
-    const rules = validateRules(override.rules)
+    const rules = validateRules(override.rules, `overrides[${overrideIndex}].rules`)
 
     if (rules === undefined) {
       throw new TypeError(`Config overrides[${overrideIndex}].rules is required.`)
@@ -150,7 +179,7 @@ const validateConfig = (config: Record<string, unknown>): AstroDoctorConfig => {
     ...(failOn === undefined ? {} : { failOn }),
     ...(threshold === undefined ? {} : { threshold }),
     ...(ignore === undefined ? {} : { ignore }),
-    ...(rules === undefined || !isRulesConfig(rules) ? {} : { rules }),
+    ...(rules === undefined ? {} : { rules }),
     ...(overrides === undefined ? {} : { overrides }),
     ...(projects === undefined ? {} : { projects })
   }
@@ -183,22 +212,41 @@ const loadModuleConfig = async (filePath: string): Promise<AstroDoctorConfig> =>
   return extractConfig(imported)
 }
 
-export const loadConfig = async (directory: string): Promise<AstroDoctorConfig | null> => {
-  for (const fileName of CONFIG_FILE_NAMES) {
-    const filePath = resolve(directory, fileName)
+interface StaticDoctorConfig {
+  readonly filePath: string
+  readonly config: AstroDoctorConfig
+}
 
-    if (!existsSync(filePath)) continue
-
-    try {
-      return fileName.endsWith('.json') || fileName.endsWith('.jsonc')
-        ? loadJsonConfig(filePath)
-        : await loadModuleConfig(filePath)
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error)
-
-      throw new Error(`Failed to load ${fileName}: ${message}`, { cause: error })
-    }
+export const readStaticDoctorConfig = (directory: string): StaticDoctorConfig | null | undefined => {
+  const fileName = CONFIG_FILE_NAMES.find(candidate => existsSync(resolve(directory, candidate)))
+  if (!fileName) return
+  const filePath = resolve(directory, fileName)
+  try {
+    if (fileName.endsWith('.json') || fileName.endsWith('.jsonc')) return { filePath, config: loadJsonConfig(filePath) }
+    const content = readFileSync(filePath, 'utf8')
+    const value = parseStaticConfig(fileName, content)?.property()?.value
+    if (!value) return null
+    const literal: unknown = parseJSON5(content.slice(value.pos, value.end))
+    return { filePath, config: extractConfig(literal) }
+  } catch {
+    return null
   }
+}
 
-  return null
+export const loadConfig = async (directory: string): Promise<AstroDoctorConfig | null> => {
+  const fileName = CONFIG_FILE_NAMES.find(candidate => existsSync(resolve(directory, candidate)))
+
+  if (!fileName) return null
+
+  const filePath = resolve(directory, fileName)
+
+  try {
+    return fileName.endsWith('.json') || fileName.endsWith('.jsonc')
+      ? loadJsonConfig(filePath)
+      : await loadModuleConfig(filePath)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+
+    throw new Error(`Failed to load ${fileName}: ${message}`, { cause: error })
+  }
 }

@@ -16,6 +16,10 @@ export interface Rule {
   readonly severity: Severity
   readonly description: string
   readonly why: string
+  readonly reference?: {
+    readonly label: string
+    readonly href: string
+  }
   readonly bad: RuleExample
   readonly good: RuleExample
   readonly options?: readonly string[]
@@ -32,25 +36,128 @@ export const RULES: readonly Rule[] = [
     slug: 'no-client-load-overuse',
     category: 'performance',
     severity: 'warn',
-    description: 'Prefer client:idle or client:visible over client:load for interactive islands.',
-    why: 'client:load hydrates the component immediately, blocking the main thread during page startup. client:idle waits for the browser to be idle; client:visible waits until the element enters the viewport — both give the critical path a head start.',
+    description: 'Limit the number of islands that hydrate immediately with client:load.',
+    why: 'The default limit is one client:load per file. Each additional island competes for main thread time at startup. Keep client:load for essential interactions and use client:idle or client:visible for less urgent work. The rule skips directly imported Astro components. In ESLint, set max to change the limit or use max: 0 to report each occurrence. Changing the severity in Doctor config preserves the default limit.',
     bad: {
-      label: 'Uses client:load unnecessarily',
+      label: 'Both islands hydrate immediately',
       code: `---
-import Counter from '../components/Counter'
+import Menu from '../components/Menu.tsx'
+import Gallery from '../components/Gallery.tsx'
 ---
-<Counter client:load />`
+<Menu client:load />
+<Gallery client:load />`
     },
     good: {
-      label: 'Uses client:idle (below the fold) or client:visible',
+      label: 'Load the menu immediately and hydrate the gallery when it becomes visible',
       code: `---
-import Counter from '../components/Counter'
+import Menu from '../components/Menu.tsx'
+import Gallery from '../components/Gallery.tsx'
 ---
-<!-- Below-the-fold component: hydrate when browser is idle -->
-<Counter client:idle />
+<Menu client:load />
+<Gallery client:visible />`
+    }
+  },
+  {
+    id: 'astro-doctor/no-hydration-in-loop',
+    name: 'no-hydration-in-loop',
+    slug: 'no-hydration-in-loop',
+    category: 'performance',
+    severity: 'warn',
+    description: 'Review islands created inside map() and flatMap() callbacks.',
+    why: 'A client directive inside a loop creates a separate island for each item. When rows share state or controls, hydrating the list once can reduce startup work. Separate islands can still make sense for long lists where only a few rows become visible.',
+    reference: {
+      label: 'How client islands work',
+      href: 'https://docs.astro.build/en/concepts/islands/#client-islands'
+    },
+    bad: {
+      label: 'Each search result hydrates separately',
+      code: `---
+import Result from '../components/Result.tsx'
+const { results } = Astro.props
+---
+{results.map(result => <Result client:idle {result} />)}`
+    },
+    good: {
+      label: 'Hydrate the list and manage selection in one place',
+      code: `---
+import ResultList from '../components/ResultList.tsx'
+const { results } = Astro.props
+---
+<ResultList client:idle {results} />`
+    }
+  },
+  {
+    id: 'astro-doctor/no-fetch-waterfall',
+    name: 'no-fetch-waterfall',
+    slug: 'no-fetch-waterfall',
+    category: 'performance',
+    severity: 'warn',
+    description: 'Start independent fetch requests together in Astro frontmatter.',
+    why: 'Each await delays the next request. The rule checks consecutive fetch calls and skips pairs where the second uses a value from the first. Use Promise.all() when both requests can safely run at the same time. Keep them sequential when the order matters.',
+    reference: {
+      label: 'Fetching data in Astro',
+      href: 'https://docs.astro.build/en/guides/data-fetching/#fetch-in-astro'
+    },
+    bad: {
+      label: 'The venues request waits for the events request to finish',
+      code: `---
+const events = await fetch('https://api.example.com/events')
+const venues = await fetch('https://api.example.com/venues')
+---`
+    },
+    good: {
+      label: 'Start both requests before waiting for the responses',
+      code: `---
+const [events, venues] = await Promise.all([
+  fetch('https://api.example.com/events'),
+  fetch('https://api.example.com/venues')
+])
+---`
+    }
+  },
+  {
+    id: 'astro-doctor/no-collection-refetch',
+    name: 'no-collection-refetch',
+    slug: 'no-collection-refetch',
+    category: 'performance',
+    severity: 'warn',
+    description: 'Reuse collection entries from getStaticPaths() when rendering each page.',
+    why: 'A dynamic route can pass the matching entry to each page through props. This avoids loading and searching the full collection for every generated page. The rule compares unfiltered getCollection() calls with the same static collection name. It also catches repeated top-level queries in page frontmatter.',
+    reference: {
+      label: 'Passing data from getStaticPaths() through props',
+      href: 'https://docs.astro.build/en/reference/routing-reference/#data-passing-with-props'
+    },
+    bad: {
+      label: 'Each post page loads the blog collection again',
+      code: `---
+import { getCollection } from 'astro:content'
 
-<!-- Only visible when scrolled into view -->
-<Counter client:visible />`
+export const getStaticPaths = async () => {
+  const posts = await getCollection('blog')
+  return posts.map(post => ({ params: { id: post.id } }))
+}
+
+const posts = await getCollection('blog')
+const post = posts.find(entry => entry.id === Astro.params.id)
+---
+<p>{post?.data.title}</p>`
+    },
+    good: {
+      label: 'Pass each post alongside its route parameters',
+      code: `---
+import { getCollection } from 'astro:content'
+
+export const getStaticPaths = async () => {
+  const posts = await getCollection('blog')
+  return posts.map(post => ({
+    params: { id: post.id },
+    props: { post }
+  }))
+}
+
+const { post } = Astro.props
+---
+<p>{post.data.title}</p>`
     }
   },
   {
@@ -59,8 +166,8 @@ import Counter from '../components/Counter'
     slug: 'use-astro-image',
     category: 'performance',
     severity: 'warn',
-    description: 'Use <Image> from astro:assets instead of raw <img> tags.',
-    why: 'The built-in <Image> component automatically optimizes images (WebP/AVIF conversion, responsive srcset, lazy loading, explicit width/height to prevent layout shift). Plain <img> tags with static sources skip all of this. Source-less placeholders populated at runtime are ignored because they cannot be optimized at build time.',
+    description: 'Use <Image> or <Picture> from astro:assets for images that need optimization.',
+    why: 'Astro can optimize images at build time. This rule skips placeholders without src and accepts SVGs when every source is an SVG and the dimensions resolve to positive integers. A size map must cover every value of a locally declared prop union. For example, a map containing only sm leaves the width undefined when size can also be lg. It also accepts static sizes with a width-based srcset or generated srcSet.attribute. Set allowDimensionedSvg or allowResponsive to false in Doctor or ESLint config to check those cases too. For prepared assets, optimizedPaths accepts exact public paths or directory paths ending in a slash. Each optimizedHelpers entry identifies a named import by its module (from) and export (name). Alt text checks still apply.',
     bad: {
       label: 'Raw <img> tag',
       code: `---
@@ -99,6 +206,39 @@ import { Image } from 'astro:assets'
 <Image src="/hero.png" alt="Hero image" width="1200" height="630" />
 
 <Image src="https://cdn.example.com/hero.png" alt="Hero image" inferSize />`
+    }
+  },
+  {
+    id: 'astro-doctor/no-conflicting-image-priority',
+    name: 'no-conflicting-image-priority',
+    slug: 'no-conflicting-image-priority',
+    category: 'performance',
+    severity: 'warn',
+    description: 'Avoid combining lazy loading with high fetch priority on the same image.',
+    why: 'Lazy loading can delay a request even when the browser receives a high priority hint. The rule checks <img> and the Image and Picture components from astro:assets, which default to lazy loading unless you set priority. That prop also sets fetchpriority to high unless you override it. The rule skips unresolved values. Choose which hint to keep based on where the image appears.',
+    reference: {
+      label: 'How Astro sets image priority',
+      href: 'https://docs.astro.build/en/reference/modules/astro-assets/#priority'
+    },
+    bad: {
+      label: 'Both images request high priority while deferring the download',
+      code: `---
+import { Image, Picture } from 'astro:assets'
+import hero from '../assets/hero.jpg'
+import detail from '../assets/detail.jpg'
+---
+<Image src={hero} alt="Snowy peaks" priority loading="lazy" />
+<Picture src={detail} alt="Trail map" loading="lazy" fetchpriority="high" />`
+    },
+    good: {
+      label: 'Prioritize the hero and defer the map below the fold',
+      code: `---
+import { Image, Picture } from 'astro:assets'
+import hero from '../assets/hero.jpg'
+import detail from '../assets/detail.jpg'
+---
+<Image src={hero} alt="Snowy peaks" priority />
+<Picture src={detail} alt="Trail map" loading="lazy" />`
     }
   },
   {
@@ -143,7 +283,8 @@ const userContent = await fetchUserBio()
     },
     good: {
       label: 'Escaped interpolation or JSON-LD data',
-      code: `---
+      code: String.raw`---
+const plainTextContent = 'Example'
 const structuredData = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -164,7 +305,7 @@ const structuredData = JSON.stringify({
     category: 'security',
     severity: 'warn',
     description: 'Warn when PUBLIC_ environment variables appear to contain secrets.',
-    why: 'Astro exposes PUBLIC_ environment variables to client-side code. Names containing TOKEN, SECRET, PASSWORD, PRIVATE, or KEY as underscore-separated segments usually indicate accidental secret exposure. Dot access, static bracket access, and destructuring are checked; names such as PUBLIC_KEYBOARD_LAYOUT are allowed.',
+    why: 'Astro exposes PUBLIC_ variables to client code. The rule looks for TOKEN, SECRET, PASSWORD, PRIVATE or KEY as whole name segments in dot access, static bracket access and destructuring. The CLI also checks .env.example. PUBLIC_TURNSTILE_SITE_KEY is the one explicit exception because the widget uses it in the browser. Keep the Turnstile secret key on the server.',
     bad: {
       label: 'Secret-looking public env variable',
       code: `---
@@ -187,23 +328,25 @@ const publicUrl = import.meta.env.PUBLIC_API_URL
     slug: 'prefer-class-list',
     category: 'best-practices',
     severity: 'warn',
-    description: 'Use class:list directive for conditional or dynamic class names.',
-    why: "Template-literal class composition is error-prone (extra spaces, false-y values leaking). class:list is Astro's idiomatic way to build class strings — it handles objects, arrays, and conditionals correctly.",
+    description: 'Use class:list to combine complete class names and conditional classes.',
+    why: 'class:list handles spacing and optional classes when you combine several names. Interpolation within a single name is fine, even alongside a fixed class. For example, a variant can complete the name btn-primary.',
     bad: {
-      label: 'String concatenation / template literals',
+      label: 'The template string has to manage spacing for an optional class',
       code: `---
 const isActive = true
+const variant = 'primary'
 ---
-<button class={\`btn \${isActive ? 'btn-active' : ''}\`}>
+<button class={\`btn btn-\${variant} \${isActive ? 'btn-active' : ''}\`}>
   Click me
 </button>`
     },
     good: {
-      label: 'class:list directive',
+      label: 'Keep the variant together and let class:list handle the optional class',
       code: `---
 const isActive = true
+const variant = 'primary'
 ---
-<button class:list={['btn', { 'btn-active': isActive }]}>
+<button class:list={['btn', \`btn-\${variant}\`, { 'btn-active': isActive }]}>
   Click me
 </button>`
     }
@@ -214,32 +357,16 @@ const isActive = true
     slug: 'no-blocking-script',
     category: 'performance',
     severity: 'warn',
-    description: 'Disallow render-blocking <script src="..."> tags — add defer, async, or type="module".',
-    why: 'A <script src="..."> without defer, async, or type="module" blocks HTML parsing until the script downloads and executes. This delays the First Contentful Paint and Time to Interactive. Adding defer preserves execution order; async fires as soon as the script downloads; type="module" is always deferred.',
+    description: 'Keep external scripts from blocking HTML parsing.',
+    why: 'A classic external script can pause HTML parsing. Deferring a library alone can let an earlier deferred script or a later inline script run before the library loads. The rule withholds the defer suggestion in those cases, including a later script populated by set:html. Explicit defer={false} or async={false} does not enable that loading strategy. Check dependencies across components too. Astro bundles local relative scripts as modules when src is their only attribute.',
     bad: {
-      label: 'Render-blocking script tag',
-      code: `---
----
-<html lang="en">
-  <head>
-    <script src="/analytics.js"></script>
-  </head>
-</html>`
+      label: 'The browser pauses parsing to load and run this public script',
+      code: `<script is:inline src="/analytics.js"></script>`
     },
     good: {
-      label: 'Non-blocking script with defer',
-      code: `---
----
-<html lang="en">
-  <head>
-    <!-- defer — preserves execution order, non-blocking -->
-    <script src="/analytics.js" defer></script>
-    <!-- async — fires as soon as downloaded, order not guaranteed -->
-    <script src="/widget.js" async></script>
-    <!-- type="module" is always deferred -->
-    <script src="/app.js" type="module"></script>
-  </head>
-</html>`
+      label: 'Defer the public script and let Astro bundle the local script',
+      code: `<script is:inline src="/analytics.js" defer></script>
+<script src="../scripts/menu.ts"></script>`
     }
   },
   {
@@ -249,7 +376,7 @@ const isActive = true
     category: 'performance',
     severity: 'warn',
     description: 'Warn when script attributes opt out of Astro script processing.',
-    why: 'Astro bundles, deduplicates, TypeScript-processes, and may inline scripts with no attributes other than src. Unexpected attributes such as type, defer, async, or data-* opt out of that pipeline. Explicit is:inline scripts and JSON-LD data scripts are accepted because their processing opt-out is intentional.',
+    why: 'Astro bundles and deduplicates scripts with no attributes or just src. Attributes such as type, defer, async or data-* can turn off processing. The rule accepts explicit is:inline scripts and JSON-LD. The define:vars directive also signals intentional inline execution. The rule still checks other attributes on that script.',
     bad: {
       label: 'Accidentally unprocessed script',
       code: `---
@@ -259,15 +386,16 @@ const isActive = true
 </script>`
     },
     good: {
-      label: 'Processed or explicitly inline script',
+      label: 'Bundle ordinary code and pass theme data to an inline script',
       code: `---
+const theme = 'dark'
 ---
 <script>
   console.log('Bundled, deduped, and processed by Astro')
 </script>
 
-<script is:inline>
-  document.documentElement.dataset.theme = 'dark'
+<script define:vars={{ theme }}>
+  document.documentElement.dataset.theme = theme
 </script>`
     }
   },
@@ -324,6 +452,155 @@ import Chart from '../components/Chart.tsx'
     }
   },
   {
+    id: 'astro-doctor/no-astro-component-hydration',
+    name: 'no-astro-component-hydration',
+    slug: 'no-astro-component-hydration',
+    category: 'best-practices',
+    severity: 'warn',
+    description: 'Remove client directives from directly imported .astro components.',
+    why: 'Astro components render HTML and have no client runtime to hydrate. For interactivity, add a <script> inside the Astro component or apply the client directive to a UI framework component.',
+    bad: {
+      label: 'The client directive targets the Astro wrapper',
+      code: `---
+import Card from '../components/Card.astro'
+import Counter from '../components/Counter.tsx'
+---
+<Card client:visible>
+  <Counter />
+</Card>`
+    },
+    good: {
+      label: 'Hydrate the interactive counter inside the card',
+      code: `---
+import Card from '../components/Card.astro'
+import Counter from '../components/Counter.tsx'
+---
+<Card>
+  <Counter client:visible />
+</Card>`
+    }
+  },
+  {
+    id: 'astro-doctor/no-non-serializable-island-props',
+    name: 'no-non-serializable-island-props',
+    slug: 'no-non-serializable-island-props',
+    category: 'best-practices',
+    severity: 'warn',
+    description: 'Keep functions out of props sent to hydrated framework components.',
+    why: 'Astro serializes props for components with a client directive. A server function cannot travel to the browser as an executable callback. The rule checks inline functions and local definitions, including functions nested in arrays, objects and spread props.',
+    reference: {
+      label: 'Supported props for interactive framework components',
+      href: 'https://docs.astro.build/en/guides/framework-components/#passing-props-to-framework-components'
+    },
+    bad: {
+      label: 'The island receives a formatting function defined on the server',
+      code: `---
+import Price from '../components/Price.tsx'
+const format = (amount: number) => amount.toFixed(2)
+---
+<Price client:visible amount={12.5} {format} />`
+    },
+    good: {
+      label: 'Pass the amount and precision so Price can format the value itself',
+      code: `---
+import Price from '../components/Price.tsx'
+---
+<Price client:visible amount={12.5} precision={2} />`
+    }
+  },
+  {
+    id: 'astro-doctor/no-prerender-mismatch',
+    name: 'no-prerender-mismatch',
+    slug: 'no-prerender-mismatch',
+    category: 'best-practices',
+    severity: 'warn',
+    description: 'Avoid exporting getStaticPaths() alongside prerender = false.',
+    why: 'Astro uses getStaticPaths() to generate dynamic routes at build time. With prerender set to false, Astro resolves the route at request time and ignores the list of paths. Enable prerendering to generate those paths, or remove getStaticPaths() and read Astro.params on demand.',
+    reference: {
+      label: 'On-demand dynamic routes',
+      href: 'https://docs.astro.build/en/guides/routing/#on-demand-dynamic-routes'
+    },
+    bad: {
+      label: 'The on-demand route ignores its list of cities',
+      code: `---
+export const prerender = false
+export const getStaticPaths = () =>
+  ['london', 'paris'].map(city => ({ params: { city } }))
+---
+<p>{Astro.params.city}</p>`
+    },
+    good: {
+      label: 'Generate a page for each listed city at build time',
+      code: `---
+export const prerender = true
+export const getStaticPaths = () =>
+  ['london', 'paris'].map(city => ({ params: { city } }))
+---
+<p>{Astro.params.city}</p>`
+    }
+  },
+  {
+    id: 'astro-doctor/no-browser-globals-in-frontmatter',
+    name: 'no-browser-globals-in-frontmatter',
+    slug: 'no-browser-globals-in-frontmatter',
+    category: 'best-practices',
+    severity: 'warn',
+    description: 'Avoid unguarded browser globals in Astro frontmatter.',
+    why: 'Frontmatter runs at build time or on the server, where reading window or document can throw. Move browser work into a client script or a hydrated component. The rule recognizes common typeof checks and import.meta.env.SSR guards.',
+    reference: {
+      label: 'Troubleshooting window and document errors in Astro',
+      href: 'https://docs.astro.build/en/guides/troubleshooting/#document-or-window-is-not-defined'
+    },
+    bad: {
+      label: 'The server tries to measure the browser viewport',
+      code: `---
+const width = window.innerWidth
+---
+<output>{width}</output>`
+    },
+    good: {
+      label: 'Measure the viewport in a client script',
+      code: `<output id="width"></output>
+<script>
+  const output = document.getElementById('width')
+  if (output) output.textContent = String(window.innerWidth)
+</script>`
+    }
+  },
+  {
+    id: 'astro-doctor/no-duplicate-navigation-listeners',
+    name: 'no-duplicate-navigation-listeners',
+    slug: 'no-duplicate-navigation-listeners',
+    category: 'best-practices',
+    severity: 'warn',
+    description: 'Avoid adding persistent window or document listeners on every navigation.',
+    why: 'With ClientRouter, astro:page-load runs after each navigation and can register duplicate handlers. Register a shared handler once or clean up page-specific listeners before each swap. Call removeEventListener after registration with the same target, event, handler and capture setting. Removing a fresh callback before adding it leaves the previous callback active. The rule recognizes signal and once options in object literals and local constants. It also recognizes a persistent script-level flag set before registration. A flag recreated inside the callback cannot prevent duplicates.',
+    reference: {
+      label: 'When Astro fires the page load event',
+      href: 'https://docs.astro.build/en/guides/view-transitions/#astropage-load'
+    },
+    bad: {
+      label: 'Every navigation adds another resize handler',
+      code: `<script>
+  document.addEventListener('astro:page-load', () => {
+    window.addEventListener('resize', () => {
+      document.documentElement.dataset.width = String(window.innerWidth)
+    })
+  })
+</script>`
+    },
+    good: {
+      label: 'Register the resize handler once and update each new page',
+      code: `<script>
+  const updateWidth = () => {
+    document.documentElement.dataset.width = String(window.innerWidth)
+  }
+  window.addEventListener('resize', updateWidth)
+  document.addEventListener('astro:page-load', updateWidth)
+</script>`
+    }
+  },
+  {
     id: 'astro-doctor/no-process-env',
     name: 'no-process-env',
     slug: 'no-process-env',
@@ -354,12 +631,15 @@ const publicUrl = import.meta.env.PUBLIC_SITE_URL
     slug: 'prefer-content-collections',
     category: 'best-practices',
     severity: 'warn',
-    description: 'Prefer Content Collections over Astro.glob() or import.meta.glob() for Markdown and MDX files.',
-    why: 'Astro.glob() and import.meta.glob() return untyped content objects. Content Collections provide TypeScript types via the schema you define, build-time validation that catches typos and missing fields before deploy, and caching for better performance. They are the recommended approach for structured content.',
+    description: 'Consider content collections for Markdown, MDX and Markdoc glob imports.',
+    why: 'Astro 6 removed Astro.glob(). A collection schema validates frontmatter and gives getCollection() typed results. With import.meta.glob(), a collection is optional. Keep direct imports if your page needs module helpers such as rawContent(), compiledContent() or getHeadings(). The rule checks file extensions, including brace patterns such as *.{md,mdx}.',
+    reference: {
+      label: 'Migrating from Astro.glob()',
+      href: 'https://docs.astro.build/en/guides/upgrade-to/v6/#removed-astroglob'
+    },
     bad: {
       label: 'Using Astro.glob()',
       code: `---
-// No types, no validation, runs every request
 const posts = await Astro.glob('../content/blog/*.md')
 ---
 <ul>
@@ -373,7 +653,6 @@ const posts = await Astro.glob('../content/blog/*.md')
       code: `---
 import { getCollection } from 'astro:content'
 
-// Typed, validated at build time, cached
 const posts = await getCollection('blog', ({ data }) => !data.draft)
 ---
 <ul>
@@ -515,20 +794,86 @@ export default defineConfig({
     }
   },
   {
+    id: 'astro-doctor/no-legacy-astro-7-markdown',
+    name: 'no-legacy-astro-7-markdown',
+    slug: 'no-legacy-astro-7-markdown',
+    category: 'best-practices',
+    severity: 'warn',
+    preset: 'recommended',
+    description: 'Move legacy Markdown plugin options into a processor in Astro 7 and later.',
+    why: 'Astro 7 changed its default Markdown processor. Nonempty remarkPlugins, rehypePlugins, and remarkRehype settings directly under markdown now require a separate package. To keep these plugins, run pnpm add @astrojs/markdown-remark and pass the options to unified().',
+    bad: {
+      label: 'A remark plugin configured directly under markdown',
+      language: 'typescript',
+      code: `import { defineConfig } from 'astro/config'
+import remarkToc from 'remark-toc'
+
+export default defineConfig({
+  markdown: { remarkPlugins: [remarkToc] },
+})`
+    },
+    good: {
+      label: 'Configure the plugin on the unified processor',
+      language: 'typescript',
+      code: `import { unified } from '@astrojs/markdown-remark'
+import { defineConfig } from 'astro/config'
+import remarkToc from 'remark-toc'
+
+export default defineConfig({
+  markdown: {
+    processor: unified({ remarkPlugins: [remarkToc] }),
+  },
+})`
+    }
+  },
+  {
+    id: 'astro-doctor/no-removed-astro-db',
+    name: 'no-removed-astro-db',
+    slug: 'no-removed-astro-db',
+    category: 'best-practices',
+    severity: 'warn',
+    preset: 'recommended',
+    description: 'Replace the @astrojs/db integration in projects using Astro 7 or later.',
+    why: 'Astro 7 removed Astro DB. Migrate your schema, data, and queries to a supported database client such as Drizzle ORM. Remove the integration from astro.config and the package from dependencies or devDependencies in package.json.',
+    bad: {
+      label: 'The project still depends on Astro DB',
+      language: 'json',
+      code: `{
+  "dependencies": {
+    "astro": "^7.0.0",
+    "@astrojs/db": "^0.18.0"
+  }
+}`
+    },
+    good: {
+      label: 'After migrating local storage to the built-in node:sqlite module on Node.js',
+      language: 'json',
+      code: `{
+  "dependencies": {
+    "astro": "^7.0.0"
+  }
+}`
+    }
+  },
+  {
     id: 'astro-doctor/prefer-env-schema',
     name: 'prefer-env-schema',
     slug: 'prefer-env-schema',
     category: 'best-practices',
     severity: 'warn',
     preset: 'recommended',
-    description: 'Define an Astro env schema for variables documented in .env.example.',
-    why: 'An env schema validates required variables at startup and generates TypeScript types for server and client imports. Without one, documented variables can be missing, malformed, or used under the wrong name without an early error.',
+    description: 'Define an Astro env schema for documented variables used by the app.',
+    why: 'An env schema gives server and client imports types and validation. This audit looks for names from .env.example that the app reads through import.meta.env or process.env under its configured srcDir. An empty or partial schema triggers advice for each documented name the app reads that is missing from the schema. A computed schema is left alone if coverage cannot be determined. Variables used only by deployment scripts or tooling outside that directory do not trigger this advice.',
     bad: {
-      label: 'Documented variables without a schema',
+      label: 'The app reads two documented variables without a schema',
       language: 'text',
       code: `# .env.example
 DATABASE_URL=
-PUBLIC_API_URL=`
+PUBLIC_API_URL=
+
+# src/lib/settings.ts
+const database = import.meta.env.DATABASE_URL
+const api = import.meta.env.PUBLIC_API_URL`
     },
     good: {
       label: 'Validate documented variables in astro.config.ts',
@@ -637,7 +982,7 @@ export const server = {
     severity: 'warn',
     preset: 'recommended',
     description: 'Add a content config when src/content contains entries.',
-    why: 'A content config defines collections and their schemas so Astro can type and validate content entries. Content files without defineCollection() lose those guarantees and allow invalid frontmatter to reach a build or production page.',
+    why: 'A content config defines collections and schemas so Astro can type and validate entries. This check looks for content files such as Markdown, MDX, JSON, YAML or TOML under src/content. TypeScript modules and tests alone do not trigger it.',
     bad: {
       label: 'Content entries exist without src/content.config.ts',
       language: 'text',
@@ -690,6 +1035,66 @@ export default {
     return astro(new FetchState(request))
   },
 } satisfies Fetchable`
+    }
+  },
+  {
+    id: 'astro-doctor/require-server-adapter',
+    name: 'require-server-adapter',
+    slug: 'require-server-adapter',
+    category: 'best-practices',
+    severity: 'warn',
+    preset: 'strict',
+    description: 'Configure an adapter for on-demand rendering.',
+    why: 'Astro needs an adapter for server output, server islands using server:defer, and routes that export prerender = false. This check reports the first clear use in a project and skips integrations that might supply an adapter. If your hosting platform injects one during deployment, you can disable this rule.',
+    reference: {
+      label: 'Choosing a server adapter',
+      href: 'https://docs.astro.build/en/guides/on-demand-rendering/#server-adapters'
+    },
+    bad: {
+      label: 'Server output without a deployment adapter',
+      language: 'typescript',
+      code: `export default { output: 'server' }`
+    },
+    good: {
+      label: 'Standalone deployment with the Node.js adapter',
+      language: 'typescript',
+      code: `import node from '@astrojs/node'
+
+export default {
+  output: 'server',
+  adapter: node({ mode: 'standalone' }),
+}`
+    }
+  },
+  {
+    id: 'astro-doctor/require-sitemap-site',
+    name: 'require-sitemap-site',
+    slug: 'require-sitemap-site',
+    category: 'best-practices',
+    severity: 'warn',
+    preset: 'recommended',
+    description: 'Set an absolute site URL when using @astrojs/sitemap.',
+    why: 'The sitemap integration builds absolute links from your deployed site URL. If site is missing, the integration skips sitemap generation. Set site to a URL beginning with http:// or https://. Astro Doctor skips values it cannot resolve statically.',
+    reference: {
+      label: 'Configuring the Astro sitemap integration',
+      href: 'https://docs.astro.build/en/guides/integrations-guide/sitemap/#usage'
+    },
+    bad: {
+      label: 'Sitemap enabled without a site URL',
+      language: 'typescript',
+      code: `import sitemap from '@astrojs/sitemap'
+
+export default { integrations: [sitemap()] }`
+    },
+    good: {
+      label: 'Use the public URL of the deployed site',
+      language: 'typescript',
+      code: `import sitemap from '@astrojs/sitemap'
+
+export default {
+  site: 'https://example.com',
+  integrations: [sitemap()],
+}`
     }
   }
 ]

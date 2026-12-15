@@ -18,6 +18,25 @@ const ruleTester = new RuleTester({
 
 ruleTester.run('no-blocking-script', rule, {
   valid: [
+    ...[
+      'defer={true}',
+      'async={true}',
+      'async={false} defer',
+      'defer={false} async',
+      'defer="false"',
+      'defer={loadLater}'
+    ].map(attributes => ({
+      code: `<script src="/widget.js" ${attributes}></script>`,
+      filename: 'test.astro'
+    })),
+    {
+      code: '<script type="application/json" src="/data.json"></script>',
+      filename: 'test.astro'
+    },
+    {
+      code: '<script src="../scripts/local.ts"></script><script src="./counter.js"></script>',
+      filename: 'test.astro'
+    },
     // Inline script body — no src, doesn't block parser
     {
       code: "---\n---\n<script>console.log('hello')</script>",
@@ -50,6 +69,70 @@ ruleTester.run('no-blocking-script', rule, {
     }
   ],
   invalid: [
+    ...[
+      '<script defer src="/init.js"></script>',
+      '<script defer={true} src="/init.js"></script>',
+      '<script type="module" src="/init.js"></script>',
+      '<script type="module">initialize()</script>',
+      '<script src="./init.js"></script>',
+      '<script>initialize()</script>'
+    ].map(initializer => ({
+      code: `${initializer}<script is:inline src="/lib.js"></script>`,
+      filename: 'test.astro',
+      errors: [{ messageId: 'blockingScript', suggestions: 0 }]
+    })),
+    ...['defer={false}', 'async={false}', 'defer={null}', 'defer={false} async={false}'].map(attributes => ({
+      code: `<script src="/widget.js" ${attributes}></script>`,
+      filename: 'test.astro',
+      errors: [{ messageId: 'blockingScript', suggestions: 0 }]
+    })),
+    {
+      code: '<script async src="/init.js"></script><script src="/lib.js"></script>',
+      filename: 'test.astro',
+      errors: [{ messageId: 'blockingScript', suggestions: 1 }]
+    },
+    {
+      code: [
+        '<head><script is:inline src="/animation.js"></script><script is:inline src="/ease.js"></script></head>',
+        '<body><script is:inline set:html={timeline}></script></body>'
+      ].join('\n'),
+      filename: 'test.astro',
+      errors: [
+        { messageId: 'blockingScript', suggestions: 0 },
+        { messageId: 'blockingScript', suggestions: 0 }
+      ]
+    },
+    {
+      code: '<script src="/global.js"></script><script is:inline>global.run()</script>',
+      filename: 'test.astro',
+      errors: [{ messageId: 'blockingScript', suggestions: 0 }]
+    },
+    {
+      code: '<script src="/global.js"></script><script define:vars={{ theme }}>global.run(theme)</script>',
+      filename: 'test.astro',
+      errors: [{ messageId: 'blockingScript', suggestions: 0 }]
+    },
+    {
+      code: [
+        '<script is:inline>init()</script>',
+        '<script src="/widget.js"></script>',
+        '<script type="application/ld+json" set:html={json}></script>',
+        '<script type="module">run()</script>',
+        '<script src="./bundled.ts"></script>',
+        '<script src="/lazy.js" defer></script>',
+        '<script>bundled()</script>'
+      ].join('\n'),
+      filename: 'test.astro',
+      errors: [{ messageId: 'blockingScript', suggestions: 1 }]
+    },
+    {
+      code: '<script is:inline src="./counter.js"></script><script src="../scripts/local.js" data-id="counter"></script>',
+      filename: 'test.astro',
+      errors: [
+        { messageId: 'blockingScript', suggestions: 0 },
+        { messageId: 'blockingScript', suggestions: 1 }
+      ]
+    },
     // External script without any loading strategy — render-blocking
     {
       code: '---\n---\n<script src="https://cdn.example.com/widget.js"></script>',
@@ -77,7 +160,7 @@ ruleTester.run('no-blocking-script', rule, {
       code: ['---', '---', '<script src="/analytics.js"></script>', '<script src="/widget.js"></script>'].join('\n'),
       filename: 'test.astro',
       errors: [
-        { messageId: 'blockingScript', suggestions: 1 },
+        { messageId: 'blockingScript', suggestions: 0 },
         { messageId: 'blockingScript', suggestions: 1 }
       ]
     }

@@ -1,6 +1,9 @@
 import { RULE_DOCS_BASE_URL } from '../constants.js'
 import type { AstroAttributeNode } from '../utils/astro-ast.js'
 import { forEachAstroAttribute, reportAstroNode } from '../utils/astro-ast.js'
+import { getAstroComponentElements } from '../utils/get-astro-component-elements.js'
+import { getRuleOptions } from '../utils/get-rule-options.js'
+import { isAstroComponentElement } from '../utils/is-astro-component-element.js'
 import { createRule, isAstroFile } from '../utils/rule.js'
 
 const CLIENT_LOAD_ATTRIBUTE_NAME = 'client:load'
@@ -38,8 +41,8 @@ export default createRule({
   create(context) {
     if (!isAstroFile(context.filename)) return {}
 
-    const options = context.options[0] as { max?: number } | undefined
-    const max = options?.max ?? DEFAULT_MAX
+    const options = getRuleOptions(context)
+    const max = typeof options.max === 'number' ? options.max : DEFAULT_MAX
     const collected: AstroAttributeNode[] = []
 
     const reportExcessUsages = (): void => {
@@ -52,10 +55,7 @@ export default createRule({
 
         if (firstExcess) {
           context.report({
-            loc: {
-              column: Math.max(0, (firstExcess.position?.start?.column ?? 1) - 1),
-              line: firstExcess.position?.start?.line ?? 1
-            },
+            loc: firstExcess.loc.start,
             messageId: 'tooManyClientLoad',
             data: { count: String(collected.length), max: String(max) }
           })
@@ -65,8 +65,13 @@ export default createRule({
 
     return {
       Program() {
-        forEachAstroAttribute(context, attributeNode => {
-          if (attributeNode.name === CLIENT_LOAD_ATTRIBUTE_NAME) {
+        const astroComponents = getAstroComponentElements(context)
+
+        forEachAstroAttribute(context, (attributeNode, elementNode) => {
+          if (
+            attributeNode.name === CLIENT_LOAD_ATTRIBUTE_NAME &&
+            !isAstroComponentElement(elementNode, astroComponents)
+          ) {
             collected.push(attributeNode)
           }
         })

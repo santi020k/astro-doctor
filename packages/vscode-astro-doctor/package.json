@@ -55,7 +55,8 @@
     "commands": [
       {
         "command": "astro-doctor.scanWorkspace",
-        "title": "Astro Doctor: Scan Workspace"
+        "title": "Astro Doctor: Scan Workspace",
+        "icon": "$(refresh)"
       },
       {
         "command": "astro-doctor.scanFile",
@@ -71,7 +72,8 @@
       },
       {
         "command": "astro-doctor.showOutput",
-        "title": "Astro Doctor: Show Output"
+        "title": "Astro Doctor: Show Output",
+        "icon": "$(output)"
       },
       {
         "command": "astro-doctor.openDocs",
@@ -115,6 +117,23 @@
           "description": "Trace the communication between the editor and the Astro Doctor language server."
         }
       }
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "astro-doctor.scanWorkspace",
+          "when": "view == astroDoctor.sidebar && config.astroDoctor.enable",
+          "group": "navigation"
+        },
+        {
+          "command": "astro-doctor.showOutput",
+          "when": "view == astroDoctor.sidebar"
+        },
+        {
+          "command": "astro-doctor.restart",
+          "when": "view == astroDoctor.sidebar && config.astroDoctor.enable"
+        }
+      ]
     },
     "views": {
       "astro-doctor": [

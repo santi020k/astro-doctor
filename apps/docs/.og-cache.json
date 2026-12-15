@@ -81,14 +81,32 @@
     },
     "docs/rules/no-client-load-overuse.webp": {
       "baseDirectory": "public/og",
-      "digest": "2f85fb46a9ce86482cba85c18a5eeed097d766aaee6657c00dc7bcf58560fab4",
-      "fingerprint": "10c68153e2bad47f6d43cb1120673d0c0caf22e48db00e87a23a2f57cc36f641",
+      "digest": "1bad6d9d648ec22c5a6f916bc5124f252f8e4062ed376be04852c03361428f36",
+      "fingerprint": "aae022e215e43e8c9cf9186d39a9be925120d456eaebf28bf0577be37a740137",
       "output": "docs/rules/no-client-load-overuse.webp"
+    },
+    "docs/rules/no-hydration-in-loop.webp": {
+      "baseDirectory": "public/og",
+      "digest": "8ea5a78b336b5e3ec37befe9345b16c35177f0699d89779fc11645e2fe2c6ca5",
+      "fingerprint": "6d6c105e088775129041e705e494f4da63b08407abc20655dd51d844aa13015c",
+      "output": "docs/rules/no-hydration-in-loop.webp"
+    },
+    "docs/rules/no-fetch-waterfall.webp": {
+      "baseDirectory": "public/og",
+      "digest": "7c7133598d18da27e47c1428df076b4d8949e13a42a9a2d7e3e295400d14066e",
+      "fingerprint": "13b3e720b63acaa955c76b9a046637e1402994dcdca8181e8420d19d4136f6bc",
+      "output": "docs/rules/no-fetch-waterfall.webp"
+    },
+    "docs/rules/no-collection-refetch.webp": {
+      "baseDirectory": "public/og",
+      "digest": "1adcc5c3b08ec10ec2d9de753b6e40ae0808e5a54daf9b1a371bc202ce261abe",
+      "fingerprint": "da58b1faecf63799fa8e2a2271545b85a702f433f7695f2aa329d9120f2a0e5a",
+      "output": "docs/rules/no-collection-refetch.webp"
     },
     "docs/rules/use-astro-image.webp": {
       "baseDirectory": "public/og",
-      "digest": "4741f282e8a00335fa45c684edc82df57ea3893255b541f273309a717b102ea5",
-      "fingerprint": "2a566ebbacfe6be34ae1d63349b4a5e610bf70d92d082bd96385f2102a211bbc",
+      "digest": "7f85a17c1aee33db29381cb40a80e6a3d7634f450bb9f311e3159bb132c22f6d",
+      "fingerprint": "244fe9fb11d5cfdafc7bcbf19d24c8e8e2f2925a37a122e2a3294fee601b520e",
       "output": "docs/rules/use-astro-image.webp"
     },
     "docs/rules/require-image-dimensions.webp": {
@@ -96,6 +114,12 @@
       "digest": "c14711a598d24a6623c670bfed5276aac5309d0bd0bf8474568261682cf47544",
       "fingerprint": "e4014e5162af1926ccc11686027eef95195569fab055e144b1fea3c7e2b3f2d4",
       "output": "docs/rules/require-image-dimensions.webp"
+    },
+    "docs/rules/no-conflicting-image-priority.webp": {
+      "baseDirectory": "public/og",
+      "digest": "8c31a03e1f34faccc457b14220412e899ed09ddfe8c5b08a9504274070e75333",
+      "fingerprint": "5b7b3f9a950c5e1fa6329ed630477400fed21a9658dc9d5023c044cb7c25e8fc",
+      "output": "docs/rules/no-conflicting-image-priority.webp"
     },
     "docs/rules/no-missing-alt.webp": {
       "baseDirectory": "public/og",
@@ -117,14 +141,14 @@
     },
     "docs/rules/prefer-class-list.webp": {
       "baseDirectory": "public/og",
-      "digest": "7a134f01ac2325d42727da8e6ed88a64f03567da1870bc64712dd2b7667a74ac",
-      "fingerprint": "047bfe544d874221fe1b3a3ae61368d3d0fb5b2b0b48a20e2d89a6957dc6b833",
+      "digest": "2ddea6b772700759f1424334bc22039f48e0b31b23313da55b04aa705ba6bdeb",
+      "fingerprint": "c7ebbbc9d458dc323cfcf7e2af5351a6941f02a1c172852a4c277b879d48daee",
       "output": "docs/rules/prefer-class-list.webp"
     },
     "docs/rules/no-blocking-script.webp": {
       "baseDirectory": "public/og",
-      "digest": "24bc684494b86adea5701f675a46f45ce83b502bd1960971d7caed8ece04fafd",
-      "fingerprint": "3dd0b735938bed21b702ba289d5305b5d1f02c2a4d6d6a6a801e6c5e3e066c8c",
+      "digest": "7cf7477130d96798f5642b6612e3874739456c623aeec317d13773df1007c184",
+      "fingerprint": "ccf36494adff9237787364c92acc87a26b982a6a1439b4edd92bf1c7f7d28dce",
       "output": "docs/rules/no-blocking-script.webp"
     },
     "docs/rules/no-unprocessed-script-surprises.webp": {
@@ -145,6 +169,36 @@
       "fingerprint": "9358c5347c948aef06fc6a4b4abf44e9b05a8620c5fdfac8eff923899eafc8da",
       "output": "docs/rules/require-island-fallback.webp"
     },
+    "docs/rules/no-astro-component-hydration.webp": {
+      "baseDirectory": "public/og",
+      "digest": "b80ee9cba50666e80db0adec35781362dce9438de5ac66f9ddf5aa0332d19f90",
+      "fingerprint": "338e7a2b74218ea660f5bb841d9710859d8db79d8fe8bcfad2cfdfce035dc02a",
+      "output": "docs/rules/no-astro-component-hydration.webp"
+    },
+    "docs/rules/no-non-serializable-island-props.webp": {
+      "baseDirectory": "public/og",
+      "digest": "c709fb6c7e3ff30a688ffd8fb8fc90a2d5f809ae8d2d5188f50b976de0d7a56f",
+      "fingerprint": "ce03fe17467cc38f4db439677d79cd85703d37cd82a5da86117f0fe8b37b943b",
+      "output": "docs/rules/no-non-serializable-island-props.webp"
+    },
+    "docs/rules/no-prerender-mismatch.webp": {
+      "baseDirectory": "public/og",
+      "digest": "d3c92e3256a997517902ab5593970727f0538ed757679fbc4f647f2eb0576761",
+      "fingerprint": "27d2624aa78db30f877f27340f0f7b9cce30d5b2fba29883fc5aca99d54ba302",
+      "output": "docs/rules/no-prerender-mismatch.webp"
+    },
+    "docs/rules/no-browser-globals-in-frontmatter.webp": {
+      "baseDirectory": "public/og",
+      "digest": "f4cd10a7f7960f93bb180f086709aab1fc4c25bbebf773dd55decd15d5e02b7a",
+      "fingerprint": "d26de759ef6407ff5f107e02adca8f09f5503973b61d1bb15cc1a66ebed0a034",
+      "output": "docs/rules/no-browser-globals-in-frontmatter.webp"
+    },
+    "docs/rules/no-duplicate-navigation-listeners.webp": {
+      "baseDirectory": "public/og",
+      "digest": "fafd01b8fabaa2a482f5853c96b89c50fcd01620c2617456f21dc0cd7cfc11aa",
+      "fingerprint": "ce1ec087c39747cf030bc1238fd825cc4ecfb2c78c955979a3bd4009efebc79c",
+      "output": "docs/rules/no-duplicate-navigation-listeners.webp"
+    },
     "docs/rules/no-process-env.webp": {
       "baseDirectory": "public/og",
       "digest": "a69448b046e56610a70acb63826a36a6b8b47c315d6a531c1aa02cb29a7f73ad",
@@ -153,8 +207,8 @@
     },
     "docs/rules/prefer-content-collections.webp": {
       "baseDirectory": "public/og",
-      "digest": "e45786c4e6af654a104015874d80ca3323fc7ad08504b80718fec5ba9f820453",
-      "fingerprint": "2d8fb83a9beccc9334fc3f22fbfa6f029ad626b0babb23d1311ef30db87029ee",
+      "digest": "c5d19ca9ee02fdf1eb763d8657220e7f10e24b77f8f1c39a5b3c4731144f9fc2",
+      "fingerprint": "ed7ef43717b462e427b35be8b36ac646f6e11837947170a662690018cb8d512c",
       "output": "docs/rules/prefer-content-collections.webp"
     },
     "docs/rules/no-disabled-origin-check.webp": {
@@ -181,10 +235,22 @@
       "fingerprint": "ee63643990db67e4ce917ff9777a059f35d690d704a1cb3da5bcdd838a0f9904",
       "output": "docs/rules/no-legacy-astro-7-experimental-flags.webp"
     },
+    "docs/rules/no-legacy-astro-7-markdown.webp": {
+      "baseDirectory": "public/og",
+      "digest": "f42a881b2aa3fa2385bd40662aff63a4ef98f1dd1058c727370bacf75863a615",
+      "fingerprint": "4969270c03579014afbae7cbe213c17809cdaf1e6c62b51c2a12a17e3fec12dc",
+      "output": "docs/rules/no-legacy-astro-7-markdown.webp"
+    },
+    "docs/rules/no-removed-astro-db.webp": {
+      "baseDirectory": "public/og",
+      "digest": "ead35dcc5f0f695777a934aadd8ec5ae5d418bfa200e35b6ea095a5e015fc5e8",
+      "fingerprint": "0e969d385b86829997b3f85a9ba2a8df4c831fc4786e508cb17573fcae8a5743",
+      "output": "docs/rules/no-removed-astro-db.webp"
+    },
     "docs/rules/prefer-env-schema.webp": {
       "baseDirectory": "public/og",
-      "digest": "bf701bce28876f9ef3a5348ab1bd9a6e017d27495c1bbca87b0385972356548e",
-      "fingerprint": "5301ef925757d8d88da78b2f5687c755a5f8919cecf20be1cfa20b34ea225196",
+      "digest": "0cbc1095368f6ca7669c03f70960aa4d872c7d61d3d0e9415afd9e450c4d314f",
+      "fingerprint": "503a34fcca3d3c7e63c92f39d576dc91a4b2a98ed02ebc417f6fbe4137a69269",
       "output": "docs/rules/prefer-env-schema.webp"
     },
     "docs/rules/prefer-pnpm.webp": {
@@ -216,6 +282,18 @@
       "digest": "272c7dc6cc4676c006e7160caef7dbed8db6cb5656e4b720923d7279b8cc8d09",
       "fingerprint": "7ea3b69a847cc7dad8fe6b981d2dfb5691f88d38e95b851eb0e01f5bcc093997",
       "output": "docs/rules/require-fetch-default-export.webp"
+    },
+    "docs/rules/require-server-adapter.webp": {
+      "baseDirectory": "public/og",
+      "digest": "5426d16a00473ef6e0c41cc99c9d826aba59e4c69aacf1d011cbcbbcd41aaa5f",
+      "fingerprint": "ec5f31c274d8edf16b2b0bac3cbf01158f426a678ea8624a9d0911509fbfc92e",
+      "output": "docs/rules/require-server-adapter.webp"
+    },
+    "docs/rules/require-sitemap-site.webp": {
+      "baseDirectory": "public/og",
+      "digest": "2e23be850bf52c0b0c2f8f01215650c4aaa0404cc7909eb0c837c896cdcf818e",
+      "fingerprint": "c0525da26ae4021fd3cf82afadc3e6d0acada69df13733bac81aca4f6fddb2f9",
+      "output": "docs/rules/require-sitemap-site.webp"
     }
   },
   "generatorVersion": "1.2.0",

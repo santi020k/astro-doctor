@@ -32,6 +32,7 @@ if (!rule) {
 
 const isEslintRule = RULES.some(candidateRule => candidateRule.slug === rule.slug)
 const projectAuditRule = PROJECT_AUDITS.find(candidateRule => candidateRule.slug === rule.slug)
+const disabledByDefault = projectAuditRule !== undefined && projectAuditRule.preset !== 'recommended'
 
 const relatedRules = ALL_RULES.filter(
   candidateRule => candidateRule.category === rule.category && candidateRule.slug !== rule.slug
@@ -50,9 +51,13 @@ const relatedRules = ALL_RULES.filter(
       <Link href={`/docs/rules#${isEslintRule ? rule.category : 'project-audits'}`}>
         {CATEGORY_LABELS[rule.category]}
       </Link>
-      <Badge dot variant={rule.severity === 'error' ? 'destructive' : 'warning'}>
-        {rule.severity === 'warn' ? 'warning' : 'error'} by default
-      </Badge>
+      {disabledByDefault ?
+        <Badge variant="outline">Off by default</Badge> :
+        (
+          <Badge dot variant={rule.severity === 'error' ? 'destructive' : 'warning'}>
+            {rule.severity === 'warn' ? 'warning' : 'error'} by default
+          </Badge>
+        )}
       <Badge variant="secondary">{isEslintRule ? 'ESLint rule' : 'Project audit'}</Badge>
       {projectAuditRule && <Badge variant="outline">{projectAuditRule.preset} audit</Badge>}
     </div>
@@ -68,6 +73,7 @@ const relatedRules = ALL_RULES.filter(
 
   <h2>Why it matters</h2>
   <p>{rule.why}</p>
+  {rule.reference && <p><Link href={rule.reference.href} newTab>{rule.reference.label}</Link></p>}
 
   <h2>Examples</h2>
 
@@ -100,6 +106,12 @@ const relatedRules = ALL_RULES.filter(
   {!isEslintRule ?
     (
       <>
+        {projectAuditRule?.preset === 'strict' && (
+          <p>The <code>strict</code> and <code>all</code> presets report this audit as an error.</p>
+        )}
+        {projectAuditRule?.preset === 'opt-in' && (
+          <p>Enable this audit explicitly in any preset.</p>
+        )}
         <p>Set the severity of a project audit in <code>doctor.config.ts</code>.</p>
         <CodeBlock
           code={`export default {
@@ -121,6 +133,7 @@ const relatedRules = ALL_RULES.filter(
 export default [
   astroDoctorPlugin.configs.recommended,
   {
+    files: ['**/*.astro'],
     rules: {
       '${rule.id}': 'error',
     },

@@ -1,7 +1,7 @@
 import type { CodeAction, Diagnostic } from 'vscode-languageserver/node'
 import { CodeActionKind } from 'vscode-languageserver/node'
 
-import { getProjectRuleMeta } from '../project-rules.js'
+import { getRuleMetadata } from '../rule-catalog.js'
 
 import { isFrontmatterPosition } from './is-frontmatter-position.js'
 
@@ -13,7 +13,7 @@ export const getLineSuppressionAction = (
 ): CodeAction | undefined => {
   if (
     documentContent === undefined ||
-    getProjectRuleMeta(ruleId) !== undefined ||
+    getRuleMetadata(ruleId).source === 'project' ||
     !isFrontmatterPosition(documentContent, diagnostic.range.start)
   )
     return undefined

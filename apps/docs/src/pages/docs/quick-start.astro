@@ -6,6 +6,7 @@ import StepsItem from '@santi020k/lumen-astro/components/StepsItem'
 import CodeBlock from '@/components/code-block.astro'
 import PackageManagerTabs from '@/components/PackageManagerTabs.astro'
 import Docs from '@/layouts/Docs.astro'
+import { getGithubWorkflow } from '../../../../../packages/astro-doctor/src/utils/get-github-workflow'
 ---
 
 <Docs
@@ -36,13 +37,14 @@ import Docs from '@/layouts/Docs.astro'
       <p>
         Each finding includes a file, line, column, and rule name. Here the{' '}
         <Link href="/docs/rules/no-missing-alt">no-missing-alt</Link> rule flags an image on line 12.
+        The dashboard also hydrates two components immediately. The default limit is one per file.
       </p>
       <CodeBlock
-        code={`src/pages/blog.astro
-  12:5      error    Image elements must have an alt attribute. Provide a descriptive text for meaningful images, or alt="" for decorative ones.  (no-missing-alt)
+        code={`src/components/Dashboard.astro
+  3:10      warning  This file uses client:load 2 times (max: 1). Move non-critical components to client:idle or client:visible to reduce Time to Interactive.  (no-client-load-overuse)
 
-src/components/Counter.astro
-  3:1       warning  Avoid client:load for non-critical components. Prefer client:idle (after page load) or client:visible (on viewport entry) to reduce Time to Interactive.  (no-client-load-overuse)
+src/pages/blog.astro
+  12:5      error    Image elements must have an alt attribute. Provide a descriptive text for meaningful images, or alt="" for decorative ones.  (no-missing-alt)
 
 ✖ 2 problems (1 error, 1 warning) across 14 files
 Astro Doctor Score: 89/100 (B) 🟢
@@ -57,7 +59,7 @@ Astro Doctor Score: 89/100 (B) 🟢
     </StepsItem>
 
     <StepsItem title="Install the CLI and ESLint plugin" headingLevel={2}>
-      <p>Save the packages as development dependencies so your team uses the same versions.</p>
+      <p>The CLI works on its own. To use the plugin directly, add it to a project with ESLint 10.</p>
       <PackageManagerTabs
         pnpm="pnpm add -D @santi020k/astro-doctor @santi020k/eslint-plugin-astro-doctor"
         npm="npm install --save-dev @santi020k/astro-doctor @santi020k/eslint-plugin-astro-doctor"
@@ -91,32 +93,10 @@ export default [
     </StepsItem>
 
     <StepsItem title="Check pull requests (optional)" headingLevel={2}>
-      <p>Use the <Link href="/docs/github-action">GitHub Action</Link> to check changed files and report errors.</p>
+      <p>The <Link href="/docs/github-action">GitHub Action</Link> compares each pull request
+        with its base and reports new findings. Keep the full Git history for this comparison.</p>
       <CodeBlock
-        code={`name: Astro Doctor
-on:
-  pull_request:
-    paths:
-      - '**/*.astro'
-      - 'astro.config.*'
-      - 'package.json'
-      - '.env.example'
-      - 'src/content/**'
-
-jobs:
-  scan:
-    runs-on: ubuntu-latest
-    permissions:
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: santi020k/astro-doctor@v2
-        with:
-          diff-only: true
-          comment: true
-          fail-on: error`}
+        code={getGithubWorkflow().trimEnd()}
         label=".github/workflows/astro-doctor.yml"
         language="yaml"
       />

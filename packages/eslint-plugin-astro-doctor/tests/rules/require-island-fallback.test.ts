@@ -19,6 +19,17 @@ const ruleTester = new RuleTester({
 ruleTester.run('require-island-fallback', rule, {
   valid: [
     {
+      code: '{visible && <Chart client:only="react"><span slot="fallback">Loading</span></Chart>}',
+      filename: 'test.astro'
+    },
+    {
+      code: `---
+import Header from './Header.astro'
+---
+<Header client:only="react" />`,
+      filename: 'test.astro'
+    },
+    {
       code: `---
 import Chart from '../components/Chart.tsx'
 ---
@@ -42,6 +53,11 @@ import Avatar from '../components/Avatar.astro'
     }
   ],
   invalid: [
+    {
+      code: '{visible && <Chart client:only="react"><div><span slot="fallback" /></div></Chart>}',
+      filename: 'test.astro',
+      errors: [{ messageId: 'clientOnlyFallback' }]
+    },
     {
       code: `---
 import Chart from '../components/Chart.tsx'

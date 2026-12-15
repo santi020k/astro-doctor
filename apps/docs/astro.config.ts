@@ -1,8 +1,10 @@
+import { satteri } from '@astrojs/markdown-satteri'
 import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'astro/config'
 
 import { SITE_URL } from './src/site.config'
+import { changelogPlugin } from './src/utils/changelog-plugin'
 
 // https://astro.build/config
 export default defineConfig({
@@ -10,6 +12,7 @@ export default defineConfig({
   output: 'static',
   integrations: [sitemap()],
   markdown: {
+    processor: satteri({ hastPlugins: [changelogPlugin] }),
     shikiConfig: {
       themes: {
         light: 'catppuccin-latte',

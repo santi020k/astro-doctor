@@ -94,19 +94,17 @@ export const resolveDevelopmentServer = async (extensionPath: string): Promise<R
 export const resolveWorkspaceServer = async (): Promise<ResolvedServer | undefined> => {
   const binName = IS_WINDOWS ? 'astro-doctor.cmd' : 'astro-doctor'
 
-  for (const folder of vscode.workspace.workspaceFolders ?? []) {
+  const candidates = (vscode.workspace.workspaceFolders ?? []).map(async folder => {
     const localBin = path.join(folder.uri.fsPath, 'node_modules', '.bin', binName)
 
-    try {
-      await vscode.workspace.fs.stat(vscode.Uri.file(localBin))
+    await vscode.workspace.fs.stat(vscode.Uri.file(localBin))
 
-      return { args: ['experimental-lsp'], command: localBin, shell: IS_WINDOWS }
-    } catch {
-      // ignore
-    }
-  }
+    return { args: ['experimental-lsp'], command: localBin, shell: IS_WINDOWS }
+  })
 
-  return undefined
+  const results = await Promise.allSettled(candidates)
+
+  return results.find(result => result.status === 'fulfilled')?.value
 }
 
 export const resolveBundledServer = async (extensionPath: string): Promise<string | undefined> => {
@@ -221,7 +219,7 @@ export const renderStatus = (item: vscode.StatusBarItem, status: ServerStatusPar
   if (!status.quiescent) {
     item.text = '$(sync~spin) Astro Doctor'
 
-    item.tooltip = `${CLIENT_NAME}: scanning…`
+    item.tooltip = status.message ?? `${CLIENT_NAME}: scanning…`
 
     return
   }
@@ -270,7 +268,8 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 
   const statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, STATUS_BAR_PRIORITY)
 
-  statusBarItem.command = COMMAND_SHOW_OUTPUT
+  statusBarItem.name = CLIENT_NAME
+  statusBarItem.command = `${AstroDoctorSidebarProvider.VIEW_TYPE}.focus`
 
   renderStatus(statusBarItem, { health: 'ok', message: `${CLIENT_NAME}: starting…`, quiescent: false })
 
@@ -278,12 +277,12 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 
   let clientNotificationDisposables: vscode.Disposable[] = []
 
-  sidebarProvider.onOpenFile(({ filePath, line }) => {
+  sidebarProvider.onOpenFile(({ filePath, line, column }) => {
     const uri = vscode.Uri.file(filePath)
 
     Promise.resolve(vscode.window.showTextDocument(uri))
       .then(editor => {
-        const targetPosition = new vscode.Position(Math.max(0, line - 1), 0)
+        const targetPosition = new vscode.Position(Math.max(0, line - 1), Math.max(0, column - 1))
 
         editor.revealRange(new vscode.Range(targetPosition, targetPosition), vscode.TextEditorRevealType.InCenter)
 
@@ -314,7 +313,7 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 
       statusBarItem.tooltip = `${CLIENT_NAME}: disabled`
 
-      await sidebarProvider.setError('Astro Doctor is disabled in settings.')
+      await sidebarProvider.setDisabled()
 
       return
     }
@@ -324,6 +323,8 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
       message: `${CLIENT_NAME}: starting…`,
       quiescent: false
     })
+
+    await sidebarProvider.setLoading()
 
     const serverOptions = await createServerOptions(configuration, context.extensionPath, outputChannel, runtime)
 
@@ -380,31 +381,43 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 
     languageClient.registerFeature(createServerStatusFeature())
 
+    let hasScore = false
+
     clientNotificationDisposables = [
       languageClient.onNotification(SERVER_STATUS_METHOD, (status: ServerStatusParams) => {
+        if (status.quiescent && status.health === 'ok' && hasScore) return
+
+        hasScore = false
         renderStatus(statusBarItem, status)
 
         if (!status.quiescent) {
           sidebarProvider.setLoading().catch(noop)
-        } else if (status.health === 'error') {
+        } else if (status.health !== 'ok') {
           sidebarProvider.setError(status.message ?? 'Server error').catch(noop)
         }
       }),
       languageClient.onNotification(HEALTH_SCORE_METHOD, (data: HealthScoreData) => {
         sidebarProvider.update(data).catch(noop)
 
-        const label = data.scoreLabel
-        const score = data.score
+        hasScore = true
 
-        if (data.errorCount > 0) {
-          statusBarItem.text = `$(error) Astro Doctor ${score}/100`
-        } else if (data.warningCount > 0) {
-          statusBarItem.text = `$(warning) Astro Doctor ${score}/100`
-        } else {
-          statusBarItem.text = `$(check) Astro Doctor ${score}/100`
+        if (data.fileCount === 0) {
+          statusBarItem.text = '$(circle-slash) Astro Doctor'
+          statusBarItem.tooltip = 'No Astro files found. Open health report.'
+
+          return
         }
 
-        statusBarItem.tooltip = `Astro Doctor: Grade ${label} (${score}/100) — ${data.fileCount} files, ${data.errorCount} errors, ${data.warningCount} warnings`
+        let icon = 'check'
+        if (data.errorCount > 0) icon = 'error'
+        else if (data.warningCount > 0) icon = 'warning'
+
+        statusBarItem.text = `$(${icon}) Astro Doctor ${data.score}/100`
+        statusBarItem.tooltip = [
+          `Astro Doctor · Grade ${data.scoreLabel}`,
+          `Files scanned  ${data.fileCount}   ·   Errors  ${data.errorCount}   ·   Warnings  ${data.warningCount}`,
+          'Open health report'
+        ].join('\n')
       }),
       languageClient.onNotification(TOP_ISSUES_METHOD, (issues: TopIssueData[]) => {
         sidebarProvider.updateTopIssues(issues).catch(noop)
@@ -413,8 +426,6 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 
     try {
       await languageClient.start()
-
-      renderStatus(statusBarItem, { health: 'ok', quiescent: true })
     } catch (error) {
       client = undefined
 

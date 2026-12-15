@@ -6,6 +6,7 @@ import { createRule, isAstroFile } from '../utils/rule.js'
 const SCRIPT_ELEMENT_NAME = 'script'
 const SOURCE_ATTRIBUTE_NAME = 'src'
 const INLINE_DIRECTIVE_NAME = 'is:inline'
+const DEFINE_VARS_DIRECTIVE_NAME = 'define:vars'
 const TYPE_ATTRIBUTE_NAME = 'type'
 const JSON_LD_TYPE = 'application/ld+json'
 
@@ -20,7 +21,7 @@ export default createRule({
     },
     messages: {
       unprocessedScript:
-        '<script> tags with attributes other than src are not processed by Astro. Move attributes to the loaded script only when this opt-out is intentional.'
+        'Extra script attributes disable Astro bundling and deduplication. Remove unnecessary attributes or use is:inline to make the opt-out explicit.'
     },
     schema: []
   },
@@ -32,14 +33,15 @@ export default createRule({
         forEachAstroElement(context, elementNode => {
           if (elementNode.name !== SCRIPT_ELEMENT_NAME) return
 
-          const attributes = elementNode.attributes ?? []
+          const attributes = elementNode.attributes
 
           if (hasAstroAttribute(attributes, INLINE_DIRECTIVE_NAME)) return
 
           if (getAstroAttributeValue(attributes, TYPE_ATTRIBUTE_NAME) === JSON_LD_TYPE) return
 
           const hasProcessingOptOutAttribute = attributes.some(
-            attributeNode => attributeNode.name !== SOURCE_ATTRIBUTE_NAME
+            attributeNode =>
+              attributeNode.name !== SOURCE_ATTRIBUTE_NAME && attributeNode.name !== DEFINE_VARS_DIRECTIVE_NAME
           )
 
           if (!hasProcessingOptOutAttribute) return

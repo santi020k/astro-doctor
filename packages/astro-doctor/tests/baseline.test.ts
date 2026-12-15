@@ -9,6 +9,7 @@ import {
   createPersistentBaseline,
   filterIntroducedDiagnostics,
   filterPersistentBaselineDiagnostics,
+  prunePersistentBaseline,
   readPersistentBaseline,
   scanBaseline,
   writePersistentBaseline
@@ -17,6 +18,8 @@ import { resolveBaseRevision } from '../src/git.js'
 import { scan } from '../src/scanner/index.js'
 
 const ARCHIVE_REGRESSION_FILE_SIZE_BYTES = 2 * 1024 * 1024
+
+const migrationManifest = (astro: string) => JSON.stringify({ dependencies: { astro, '@astrojs/db': '^0.1.0' } })
 
 describe('baseline comparison', () => {
   let testDirectory: string
@@ -119,10 +122,10 @@ describe('baseline comparison', () => {
     const packageFilePath = join(testDirectory, 'package.json')
 
     mkdirSync(join(testDirectory, 'src'), { recursive: true })
-    writeFileSync(packageFilePath, JSON.stringify({ dependencies: { astro: '^6.0.0' } }))
+    writeFileSync(packageFilePath, migrationManifest('^6.0.0'))
     writeFileSync(
       join(testDirectory, 'astro.config.ts'),
-      'export default defineConfig({ experimental: { advancedRouting: true } })'
+      'export default defineConfig({ experimental: { advancedRouting: true }, markdown: { rehypePlugins: [slug] } })'
     )
     writeFileSync(join(testDirectory, 'src', 'fetch.ts'), 'export const fetchJson = () => null')
     execFileSync('git', ['add', '.'], { cwd: testDirectory })
@@ -130,7 +133,7 @@ describe('baseline comparison', () => {
 
     const baseRevision = resolveBaseRevision(testDirectory, 'HEAD')
 
-    writeFileSync(packageFilePath, JSON.stringify({ dependencies: { astro: '^7.0.0' } }))
+    writeFileSync(packageFilePath, migrationManifest('^7.0.0'))
 
     const currentResult = await scan({
       directory: testDirectory,
@@ -155,6 +158,8 @@ describe('baseline comparison', () => {
         expect.objectContaining({
           ruleId: 'astro-doctor/no-legacy-astro-7-experimental-flags'
         }),
+        expect.objectContaining({ ruleId: 'astro-doctor/no-legacy-astro-7-markdown' }),
+        expect.objectContaining({ ruleId: 'astro-doctor/no-removed-astro-db' }),
         expect.objectContaining({
           ruleId: 'astro-doctor/require-fetch-default-export'
         })
@@ -226,6 +231,87 @@ describe('baseline comparison', () => {
     expect(baseline.result.fileCount).toBe(1)
   })
 
+  test('matches wording changes without absorbing added occurrences, severity changes or different reasons', async () => {
+    writeFileSync(join(testDirectory, 'index.astro'), '<script is:inline src="/analytics.js"></script>')
+    const result = await scan({ directory: testDirectory })
+    expect(result.diagnostics).toHaveLength(1)
+    const previous = {
+      ...result,
+      diagnostics: result.diagnostics.map(item => ({ ...item, message: 'Previous wording', line: item.line + 1 }))
+    }
+    const baseline = createPersistentBaseline(previous, testDirectory)
+    expect(filterPersistentBaselineDiagnostics(result, baseline, testDirectory).diagnostics).toEqual([])
+    expect(filterIntroducedDiagnostics(result, previous, testDirectory, testDirectory).diagnostics).toEqual([])
+    const repeated = { ...result, diagnostics: [...result.diagnostics, ...result.diagnostics] }
+    expect(filterPersistentBaselineDiagnostics(repeated, baseline, testDirectory).diagnostics).toHaveLength(1)
+    const changedReason = {
+      ...result,
+      diagnostics: result.diagnostics.map(item => ({ ...item, messageId: 'differentReason' }))
+    }
+    expect(filterPersistentBaselineDiagnostics(changedReason, baseline, testDirectory).diagnostics).toHaveLength(1)
+    const strict = await scan({ directory: testDirectory, rules: { 'astro-doctor/no-blocking-script': 'error' } })
+    expect(filterPersistentBaselineDiagnostics(strict, baseline, testDirectory).diagnostics).toHaveLength(1)
+  })
+
+  test('reads and prunes v1 baselines after a wording change without accepting new debt', async () => {
+    writeFileSync(
+      join(testDirectory, 'index.astro'),
+      '<script is:inline src="/analytics.js"></script>\n<img src="/new.png" />'
+    )
+    const result = await scan({ directory: testDirectory })
+    const file = join(testDirectory, 'baseline.json')
+    const fingerprint = ['index.astro', 'astro-doctor/no-blocking-script', 'warning', 'Previous wording'].join('\0')
+    writeFileSync(
+      file,
+      JSON.stringify({ version: 1, generatedAt: new Date().toISOString(), entries: [{ fingerprint, count: 2 }] })
+    )
+    const legacy = readPersistentBaseline(file)
+    const filtered = filterPersistentBaselineDiagnostics(result, legacy, testDirectory)
+    expect(filtered.baselineProgress).toEqual({ existingCount: 1, newCount: 2, resolvedCount: 1 })
+    const migrated = prunePersistentBaseline(result, legacy, testDirectory)
+    expect(migrated.version).toBe(2)
+    expect(migrated.entries).toMatchObject([{ count: 1 }])
+    expect(filterPersistentBaselineDiagnostics(result, migrated, testDirectory).diagnostics).toEqual(
+      filtered.diagnostics
+    )
+  })
+
+  test('reports only new missing schema entries when a reader already used another documented key', async () => {
+    mkdirSync(join(testDirectory, 'src'))
+    const reader = join(testDirectory, 'src', 'settings.astro')
+    writeFileSync(
+      join(testDirectory, '.env.example'),
+      '# APP_URL and APP_PORT\nAPP_URL=value\nAPP_PORT=example\nAPP_DEBUG=off\n'
+    )
+    const options = { directory: testDirectory, files: [reader] }
+    writeFileSync(reader, '<p>{import.meta.env.APP_URL}</p>')
+    const previous = await scan(options)
+    writeFileSync(
+      reader,
+      '---\nconst {APP_URL,APP_PORT: port}=import.meta.env\n---\n<p>{APP_URL} {port} {import.meta.env.APP_PORT}</p>'
+    )
+    const current = await scan(options)
+    const introduced = filterIntroducedDiagnostics(current, previous, testDirectory, testDirectory)
+    expect(current.diagnostics).toHaveLength(2)
+    expect(introduced.diagnostics[0]?.message).toContain('APP_PORT')
+    expect(introduced.diagnostics).toMatchObject([
+      {
+        line: 3,
+        messageId: 'APP_PORT',
+        ruleId: 'astro-doctor/prefer-env-schema'
+      }
+    ])
+  })
+
+  test('does not hide a different public variable when the total is unchanged', async () => {
+    const file = join(testDirectory, '.env.example')
+    writeFileSync(file, 'PUBLIC_TOKEN=example')
+    const previous = await scan({ directory: testDirectory })
+    writeFileSync(file, 'PUBLIC_SECRET=example')
+    const current = await scan({ directory: testDirectory })
+    expect(filterIntroducedDiagnostics(current, previous, testDirectory, testDirectory).diagnostics).toHaveLength(1)
+  })
+
   test('writes and applies a persistent baseline', async () => {
     const astroFilePath = join(testDirectory, 'index.astro')
     const baselineFilePath = join(testDirectory, '.astro-doctor-baseline.json')
@@ -240,7 +326,7 @@ describe('baseline comparison', () => {
     const loadedBaseline = readPersistentBaseline(baselineFilePath)
     const filteredResult = filterPersistentBaselineDiagnostics(initialResult, loadedBaseline, testDirectory)
 
-    expect(loadedBaseline.version).toBe(1)
+    expect(loadedBaseline.version).toBe(2)
     expect(filteredResult.diagnostics).toEqual([])
     expect(filteredResult.score).toBe(100)
   })

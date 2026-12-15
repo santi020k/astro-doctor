@@ -29,7 +29,7 @@ import Docs from '@/layouts/Docs.astro'
 
   <h3>Features</h3>
   <ul>
-    <li><strong>Inline diagnostics</strong> — all 13 rules highlighted as you type</li>
+    <li><strong>Inline diagnostics</strong> — all 22 template rules highlighted as you type</li>
     <li><strong>Hover cards</strong> — rule name, category, description, and docs link on hover</li>
     <li><strong>Quick fixes</strong> — disable a rule for one line via the lightbulb menu</li>
     <li><strong>Status bar</strong> — shows health score and issue counts at a glance</li>
@@ -95,8 +95,8 @@ import Docs from '@/layouts/Docs.astro'
   <h2>Rule configuration</h2>
 
   <p>
-    The LSP server reads your <code>doctor.config.*</code> file from the workspace root, so all
-    rule overrides, ignore patterns, and thresholds defined there apply to editor diagnostics too.
+    The language server reads <code>doctor.config.*</code> for rule severities and file overrides.
+    Workspace scans respect ignore patterns. Score thresholds control CLI exit codes.
     Configuration and workspace manifest changes trigger a fresh scan automatically. Edits use
     incremental document synchronization and debounced scans so stale results cannot replace newer
     diagnostics.

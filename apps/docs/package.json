@@ -19,6 +19,7 @@
     "typecheck": "astro check"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "catalog:",
     "@astrojs/sitemap": "catalog:",
     "@santi020k/lumen-astro": "^6.1.0",
     "@santi020k/lumen-core": "^6.1.0",

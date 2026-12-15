@@ -1,10 +1,9 @@
 import type { Rule } from 'eslint'
 
 import { RULE_DOCS_BASE_URL } from '../constants.js'
+import { isPublicSecretEnv } from '../utils/is-public-secret-env.js'
 import { createRule, isAstroFile } from '../utils/rule.js'
 
-const PUBLIC_ENV_PREFIX = 'PUBLIC_'
-const SECRET_ENV_NAME_PARTS = new Set(['TOKEN', 'SECRET', 'PASSWORD', 'PRIVATE', 'KEY'])
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
 
 const getPropertyName = (node: unknown, computed: boolean): string | undefined => {
@@ -30,10 +29,6 @@ const isImportMetaEnv = (node: unknown): boolean => {
   )
 }
 
-const looksLikeSecret = (variableName: string): boolean =>
-  variableName.startsWith(PUBLIC_ENV_PREFIX) &&
-  variableName.split('_').some(namePart => SECRET_ENV_NAME_PARTS.has(namePart))
-
 export default createRule({
   meta: {
     type: 'problem',
@@ -54,7 +49,7 @@ export default createRule({
     if (!isAstroFile(context.filename)) return {}
 
     const reportSecret = (node: Rule.Node, variableName: string | undefined): void => {
-      if (variableName === undefined || !looksLikeSecret(variableName)) return
+      if (variableName === undefined || !isPublicSecretEnv(variableName)) return
 
       context.report({ node, messageId: 'publicSecretEnv', data: { variableName } })
     }

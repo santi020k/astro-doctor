@@ -34,7 +34,7 @@ export default createRule({
 
           const isJsonLdScript =
             elementNode.name === SCRIPT_ELEMENT_NAME &&
-            getAstroAttributeValue(elementNode.attributes ?? [], TYPE_ATTRIBUTE_NAME) === JSON_LD_TYPE
+            getAstroAttributeValue(elementNode.attributes, TYPE_ATTRIBUTE_NAME) === JSON_LD_TYPE
 
           if (isJsonLdScript) return
 

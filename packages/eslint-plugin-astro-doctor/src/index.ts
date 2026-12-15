@@ -84,4 +84,5 @@ export {
   getAstroRuleDocUrl
 } from './astro-rules.js'
 export type { AstroDoctorRule, RuleCategory } from './types.js'
+export { isPublicSecretEnv } from './utils/is-public-secret-env.js'
 export { RECOMMENDED_RULES, rules }

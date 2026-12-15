@@ -48,22 +48,22 @@ const getMatchingOverrides = async (
   filePath: string,
   config: AstroDoctorConfig
 ): Promise<number[]> => {
-  const matches: number[] = []
+  const matches = await Promise.all(
+    (config.overrides ?? []).map(async (override, overrideIndex) => {
+      const probe = new ESLint({
+        cwd: directory,
+        overrideConfigFile: true,
+        overrideConfig: [{ files: [...override.files], rules: { 'no-debugger': 'off' } }],
+        ignore: false
+      })
 
-  for (const [overrideIndex, override] of (config.overrides ?? []).entries()) {
-    const probe = new ESLint({
-      cwd: directory,
-      overrideConfigFile: true,
-      overrideConfig: [{ files: [...override.files], rules: { 'no-debugger': 'off' } }],
-      ignore: false
+      const matchingConfig: unknown = await probe.calculateConfigForFile(filePath)
+
+      return getConfigRules(matchingConfig)['no-debugger'] === undefined ? [] : [overrideIndex]
     })
+  )
 
-    const matchingConfig: unknown = await probe.calculateConfigForFile(filePath)
-
-    if (getConfigRules(matchingConfig)['no-debugger'] !== undefined) matches.push(overrideIndex)
-  }
-
-  return matches
+  return matches.flat()
 }
 
 const isDiscoveryExcluded = async (
@@ -103,7 +103,9 @@ export const explainConfig = async (
   const matchedOverrides = isAstroFile ? await getMatchingOverrides(directory, absolutePath, config) : []
 
   const projectRules = Object.fromEntries(
-    Object.entries(config.rules ?? {}).filter(([ruleId]) => getProjectRuleMeta(ruleId) !== undefined)
+    Object.entries(config.rules ?? {})
+      .filter(([ruleId]) => getProjectRuleMeta(ruleId) !== undefined)
+      .map(([ruleId, value]) => [ruleId, normalizeSeverity(value)])
   )
 
   return {

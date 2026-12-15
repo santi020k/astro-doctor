@@ -15,23 +15,8 @@
       "playwright/no-conditional-expect": 1,
       "playwright/no-conditional-in-test": 4
     },
-    "packages/astro-doctor/src/cli.ts": {
-      "no-await-in-loop": 1
-    },
-    "packages/astro-doctor/src/config.ts": {
-      "no-await-in-loop": 1
-    },
-    "packages/astro-doctor/src/explain-config.ts": {
-      "no-await-in-loop": 1
-    },
     "packages/astro-doctor/src/lsp.ts": {
       "no-await-in-loop": 2
-    },
-    "packages/astro-doctor/src/multi-project.ts": {
-      "no-await-in-loop": 2
-    },
-    "packages/astro-doctor/src/rules-explain.ts": {
-      "biome:suspicious/noTemplateCurlyInString": 1
     },
     "packages/astro-doctor/src/utils/get-github-workflow.ts": {
       "biome:suspicious/noTemplateCurlyInString": 1

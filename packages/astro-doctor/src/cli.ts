@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { isAbsolute, resolve } from 'node:path'
 
 import type { RuleCategory } from '@santi020k/eslint-plugin-astro-doctor'
+import { runEnvironment, runRepositories, runRuntime, runSiteAudit, runSourceAnalysis } from './analysis/commands.js'
 import {
   createPersistentBaseline,
   filterIntroducedDiagnostics,
@@ -27,8 +28,8 @@ import type { WorkspacePackage } from './multi-project.js'
 import {
   aggregateResults,
   autoDiscoverAstroProjects,
-  mergeConfigs,
   resolveProjectDirectories,
+  resolveProjectScope,
   scanProjects
 } from './multi-project.js'
 import type { PresetName } from './presets.js'
@@ -42,8 +43,10 @@ import { scan } from './scanner/index.js'
 import { isProjectAuditRelevantPath } from './scanner/project-audit.js'
 import { trackRun } from './telemetry.js'
 import type { AstroDoctorConfig, ProjectScanResult, ScanOptions, ScanResult } from './types.js'
+import { createPresetReporter } from './utils/create-preset-reporter.js'
 import { getPackageVersion } from './utils/get-package-version.js'
 import { isFileInDirectory } from './utils/is-file-in-directory.js'
+import { parseRuleCategory } from './utils/parse-rule-category.js'
 import { runWhy } from './why.js'
 
 type OutputFormat = 'console' | 'github' | 'sarif'
@@ -66,6 +69,7 @@ interface CliOptions {
   readonly format: OutputFormat
   readonly threshold: number
   readonly thresholdProvided: boolean
+  readonly requireFiles: boolean
   readonly changedFilesFrom?: string
   readonly staged: boolean
   readonly diff: string | boolean
@@ -82,8 +86,6 @@ interface CliOptions {
   readonly cache: boolean
 }
 
-const VALID_CATEGORIES: RuleCategory[] = ['performance', 'accessibility', 'security', 'best-practices']
-
 const BOOLEAN_OPTIONS = new Set([
   '--fix',
   '--fix-dry-run',
@@ -95,6 +97,7 @@ const BOOLEAN_OPTIONS = new Set([
   '--no-score',
   '--no-telemetry',
   '--quiet',
+  '--require-files',
   '--score',
   '--staged',
   '--verbose',
@@ -315,20 +318,8 @@ const readChangedFiles = (filePath: string): string[] =>
     .map(changedFilePath => changedFilePath.trim())
     .filter(Boolean)
 
-const parseCategories = (argv: readonly string[]): RuleCategory[] => {
-  const values = getAllOptionValues(argv, '--category')
-  const valid: RuleCategory[] = []
-
-  for (const value of values) {
-    if (VALID_CATEGORIES.includes(value as RuleCategory)) {
-      valid.push(value as RuleCategory)
-    } else {
-      throw new Error(`Unknown category "${value}". Valid values: ${VALID_CATEGORIES.join(', ')}.`)
-    }
-  }
-
-  return valid
-}
+const parseCategories = (argv: readonly string[]): RuleCategory[] =>
+  getAllOptionValues(argv, '--category').map(parseRuleCategory)
 
 const parsePreset = (argv: readonly string[]): PresetName | undefined => {
   const presetValue = getOptionValue(argv, '--preset')
@@ -447,6 +438,7 @@ const parseArguments = (argv: string[]): CliOptions => {
     format: parseFormat(argv),
     threshold: parseThreshold(argv),
     thresholdProvided: thresholdValue !== undefined,
+    requireFiles: argv.includes('--require-files'),
     changedFilesFrom: getOptionValue(argv, '--changed-files-from'),
     staged: argv.includes('--staged'),
     diff: getDiffOption(argv),
@@ -473,11 +465,21 @@ Usage:
 
 Commands:
   (no command)             Scan the current directory
+  audit                    Check built links, SEO, and island budgets together
+  repos                    Review Astro apps and CI settings across Git repositories
+  islands                  Inspect built pages, hydration strategies, and JavaScript budgets
+  links                    Check built links, anchors, assets and redirects
+  seo                      Audit metadata, sitemaps and robots.txt in the build
+  runtime <url>            Measure a running page in Chromium and optionally save a trace
+  dead-code                Find potentially unused components, layouts, and assets
+  duplicates               Locate repeated Astro template sections
+  env                      Check installed Node.js, Astro, and integration compatibility
   init                     Create starter config, ESLint config, and GitHub Action
   install                  Set up GitHub Actions, agent skills, and hooks
   why <file>:<line>        Explain the issue at a specific file location
-  rules                    List all rules
-  rules explain <rule-id>  Explain a rule in detail
+  rules [list]             List rules, filter by --category or show active rules with --preset
+  rules explain <rule-id>  Explain an Astro Doctor or upstream Astro rule
+                           Both rules commands accept --preset <name> and --json
   baseline create          Save current findings as a persistent baseline
   baseline update          Replace an existing persistent baseline
   baseline prune           Remove resolved findings without accepting new ones
@@ -516,6 +518,7 @@ Exit / threshold options:
       --fail-on <level>             Exit 1 on severity: error | warning | off (default: error)
       --blocking <level>            Alias for --fail-on
       --threshold <score>           Exit 1 when health score is below this (0–100)
+      --require-files               Exit 1 when a full scan finds no .astro files
 
 Other:
       --no-telemetry                Opt out of anonymous usage telemetry
@@ -535,14 +538,21 @@ Configuration:
   Add a doctor.config.ts (or .js, .mjs, .cjs, .json, .jsonc) to your project root.
   Supports: preset, rules, overrides, ignore, projects, failOn, threshold
 
-Rules checked:
-  Performance:    no-blocking-script, no-client-load-overuse, no-unprocessed-script-surprises,
-                  require-image-dimensions, use-astro-image
-  Accessibility:  no-missing-alt, no-missing-lang, require-island-fallback
-  Security:       no-insecure-session-cookie, no-public-secret-env, no-set-html,
-                  require-action-input-schema
-  Best Practices: no-process-env, prefer-class-list, prefer-content-collections
-  Strict audits:  require-client-router-script-lifecycle
+Optional analyses (use --help on any command for details):
+  astro-doctor islands --max-eager 2 --max-js-kb 150
+  astro-doctor audit --max-eager 2 --format github
+  astro-doctor repos --dir .. --json
+  astro-doctor links --site https://example.org --json
+  astro-doctor seo --fail-on warning
+  astro-doctor runtime http://localhost:4321 --trace trace.json
+  astro-doctor dead-code --dir apps/site --json
+  astro-doctor duplicates --ignore "examples/**"
+
+Rule discovery:
+  astro-doctor rules list --preset recommended --json
+  astro-doctor rules list --category performance
+  astro-doctor rules explain no-astro-component-hydration
+  astro-doctor rules explain astro/jsx-a11y/alt-text --preset all
   `)
 }
 
@@ -550,7 +560,7 @@ const handleJsonOutput = (
   scanResult: ScanResult,
   options: CliOptions,
   projects?: readonly ProjectScanResult[]
-): boolean => {
+): void => {
   const report = formatJsonReport(scanResult, options.directory, projects, options.scope)
   const reportJson = serializeJsonReport(report, options.jsonCompact)
 
@@ -559,23 +569,37 @@ const handleJsonOutput = (
 
     console.log(`JSON report written to ${options.json}`)
 
-    return false
+    return
   }
 
   console.log(reportJson)
+}
 
-  return true
+const checkRequiredFiles = (result: ScanResult, options: CliOptions): boolean => {
+  if (!options.requireFiles || result.astroFileCount !== 0) return true
+
+  const message =
+    'No .astro files found. Check the checkout, selected projects and ignore patterns, or remove --require-files.'
+
+  if (options.format === 'github' && options.json === false) console.log(`::error title=require-files::${message}`)
+  else console.error(message)
+
+  process.exitCode = 1
+
+  return false
 }
 
 const printReport = (scanResult: ScanResult, options: CliOptions, projects?: readonly ProjectScanResult[]): boolean => {
+  const missingFiles = isFullFileSelection(options) && !checkRequiredFiles(scanResult, options)
+
   if (options.scoreOnly) {
-    console.log(formatScoreOnly(scanResult))
+    if (!missingFiles) console.log(formatScoreOnly(scanResult))
 
     return true
   }
 
   if (options.json !== false) {
-    if (handleJsonOutput(scanResult, options, projects)) return true
+    handleJsonOutput(scanResult, options, projects)
   } else if (options.format === 'github') {
     const githubOutput = formatGithubReport(scanResult)
 
@@ -587,12 +611,15 @@ const printReport = (scanResult: ScanResult, options: CliOptions, projects?: rea
       ? { ...scanResult, diagnostics: scanResult.diagnostics.filter(d => d.severity === 'error') }
       : scanResult
 
-    const report = formatConsoleReport(displayResult, options.directory, !options.noScore, options.verbose)
+    if (missingFiles && displayResult.diagnostics.length === 0) return true
+
+    const showScore = !missingFiles && !options.noScore
+    const report = formatConsoleReport(displayResult, options.directory, showScore, options.verbose)
 
     console.log(report)
 
     if (projects && projects.length > 0) {
-      console.log(formatProjectScoreTable(projects, scanResult, !options.noScore))
+      console.log(formatProjectScoreTable(projects, scanResult, showScore))
     }
   }
 
@@ -630,7 +657,7 @@ const getEffectiveThreshold = (options: CliOptions, config: AstroDoctorConfig | 
 const getEffectiveRules = (
   config: AstroDoctorConfig | null,
   preset: PresetName | undefined
-): Record<string, 'error' | 'warn' | 'off'> => ({
+): NonNullable<AstroDoctorConfig['rules']> => ({
   ...getPresetRules(preset ?? 'recommended'),
   ...config?.rules
 })
@@ -644,7 +671,7 @@ const resolveFilesToScan = (options: CliOptions): string[] | undefined => {
   if (options.staged) {
     const files = getStagedAstroFiles(options.directory)
 
-    if (files.length === 0) {
+    if (files.length === 0 && shouldPrintProgress(options)) {
       console.log('No staged Astro Doctor files found — nothing to scan.\n')
     }
 
@@ -652,13 +679,13 @@ const resolveFilesToScan = (options: CliOptions): string[] | undefined => {
   }
 
   if (options.changedFilesFrom) {
-    return readChangedFiles(options.changedFilesFrom)
+    return [...new Set(readChangedFiles(options.changedFilesFrom).map(file => resolve(options.directory, file)))]
   }
 
   if (options.scope !== 'full' || options.diff !== false) {
     const files = getDiffAstroFiles(options.directory, getBaseOption(options))
 
-    if (files.length === 0) {
+    if (files.length === 0 && shouldPrintProgress(options)) {
       console.log('No changed Astro Doctor files found in diff — nothing to scan.\n')
     }
 
@@ -695,11 +722,9 @@ const shouldPrintProgress = (options: CliOptions): boolean =>
   options.json !== true && options.format === 'console' && !options.scoreOnly
 
 const shouldSkipIrrelevantFiles = (options: CliOptions, files: string[] | undefined): boolean => {
-  if (!hasOnlyIrrelevantChangedFiles(files)) return false
+  if (!hasOnlyIrrelevantChangedFiles(files) || options.json !== false || !shouldPrintProgress(options)) return false
 
-  if (options.json !== true) {
-    console.log('No Astro Doctor files found in the changed files list — nothing to scan.\n')
-  }
+  console.log('No Astro Doctor files found in the changed files list — nothing to scan.\n')
 
   return true
 }
@@ -718,14 +743,11 @@ const tryScan = async (scanOptions: ScanOptions): Promise<ScanResult | null> => 
   }
 }
 
+const isFullFileSelection = (options: CliOptions): boolean =>
+  options.scope === 'full' && options.diff === false && !options.staged && options.changedFilesFrom === undefined
+
 const isFullBaselineComparison = (options: CliOptions): boolean =>
-  options.scope === 'full' &&
-  options.diff === false &&
-  !options.staged &&
-  options.changedFilesFrom === undefined &&
-  options.categories.length === 0 &&
-  !options.noLint &&
-  options.projects.length === 0
+  isFullFileSelection(options) && options.categories.length === 0 && !options.noLint && options.projects.length === 0
 
 const applyPersistentBaseline = (result: ScanResult, options: CliOptions): ScanResult => {
   if (options.baseline === undefined) return result
@@ -755,7 +777,7 @@ const tryApplyPersistentBaseline = (result: ScanResult, options: CliOptions): Sc
   }
 }
 
-const filterIntroducedProjectResults = async (
+const filterIntroducedProjectResults = (
   options: CliOptions,
   config: AstroDoctorConfig | null,
   projectResults: readonly ProjectScanResult[],
@@ -763,17 +785,22 @@ const filterIntroducedProjectResults = async (
   baseScanOptions: BaseScanOptions
 ): Promise<ProjectScanResult[]> => {
   const baseRevision = resolveBaseRevision(options.directory, getBaseOption(options))
-  const introducedResults: ProjectScanResult[] = []
 
-  for (const projectResult of projectResults) {
-    const projectFiles = filesToScan.filter(filePath => isFileInDirectory(filePath, projectResult.directory))
-    const projectConfig = await loadConfig(projectResult.directory)
-    const mergedConfig = mergeConfigs(config, projectConfig)
+  return Array.fromAsync(projectResults, async projectResult => {
+    const { config: mergedConfig, files } = await resolveProjectScope(
+      projectResult,
+      projectResults,
+      options.directory,
+      config,
+      filesToScan
+    )
+
+    if (!files?.length) return projectResult
 
     const baseline = await scanBaseline({
       repositoryDirectory: options.directory,
       projectDirectory: projectResult.directory,
-      files: projectFiles,
+      files,
       baseRevision,
       scanOptions: {
         ...baseScanOptions,
@@ -790,14 +817,12 @@ const filterIntroducedProjectResults = async (
       baseline.rootDirectory
     )
 
-    introducedResults.push({
+    return {
       ...introducedResult,
       name: projectResult.name,
       directory: projectResult.directory
-    })
-  }
-
-  return introducedResults
+    }
+  })
 }
 
 const tryScanProjects = async (options: Parameters<typeof scanProjects>[0]): Promise<ProjectScanResult[] | null> => {
@@ -875,6 +900,7 @@ const executeMultiProjectScan = async (
     projectArgs: effectiveProjects,
     rootConfig: effectiveConfig,
     preset: options.preset,
+    onPreset: createPresetReporter(options, console.warn),
     scanOptions: {
       ...baseScanOptions,
       files: filesToScan
@@ -883,7 +909,7 @@ const executeMultiProjectScan = async (
 
   if (!projectResults) return
 
-  if (options.scope === 'changed' && filesToScan) {
+  if (options.scope === 'changed' && filesToScan?.length) {
     projectResults = await tryFilterIntroducedProjectResults(
       options,
       effectiveConfig,
@@ -968,7 +994,7 @@ const resolveReportedScanResult = async (
   scanResult: ScanResult
 ): Promise<ScanResult | null> => {
   const introducedResult =
-    options.scope === 'changed' && filesToScan
+    options.scope === 'changed' && filesToScan?.length
       ? await tryFilterIntroducedScanResult(options, config, effectivePreset, baseScanOptions, filesToScan, scanResult)
       : scanResult
 
@@ -978,7 +1004,7 @@ const resolveReportedScanResult = async (
 const executeSingleDirectoryScan = async (
   options: CliOptions,
   config: AstroDoctorConfig | null,
-  effectivePreset: PresetName | undefined,
+  effectivePreset: PresetName,
   effectiveFailOn: string,
   effectiveThreshold: number,
   baseScanOptions: BaseScanOptions
@@ -1005,6 +1031,7 @@ const executeSingleDirectoryScan = async (
   const scanResult = await tryScan(scanOptions)
 
   if (!scanResult) return
+  if (scanResult.astroFileCount) createPresetReporter(options, console.warn)(effectivePreset)
 
   const effectiveScanResult = await resolveReportedScanResult(
     options,
@@ -1096,6 +1123,7 @@ const createBaselineResult = async (options: CliOptions): Promise<ScanResult | n
   const config = await loadConfig(options.directory)
   const effectivePreset = getEffectivePreset(options, config)
   const effectiveProjects = await resolveProjectsWithDiscovery(options, config)
+  const reportPreset = createPresetReporter(options, console.warn)
 
   const scanOptions: BaseScanOptions = {
     categories: options.categories.length > 0 ? options.categories : undefined,
@@ -1115,19 +1143,22 @@ const createBaselineResult = async (options: CliOptions): Promise<ScanResult | n
         preset: effectivePreset
       },
       preset: options.preset,
+      onPreset: reportPreset,
       scanOptions
     })
 
     return projectResults ? aggregateResults(projectResults) : null
   }
 
-  return tryScan({
+  const result = await tryScan({
     ...scanOptions,
     directory: options.directory,
     ignore: config?.ignore,
     overrides: config?.overrides,
     rules: getEffectiveRules(config, effectivePreset)
   })
+  if (result?.astroFileCount) reportPreset(effectivePreset)
+  return result
 }
 
 const validatePruneOptions = async (options: CliOptions): Promise<void> => {
@@ -1163,7 +1194,7 @@ const runBaselineCommand = async (argv: string[]): Promise<void> => {
   const previousBaseline = readBaselineForPruning(action, outputPath)
   const result = await createBaselineResult(options)
 
-  if (!result) return
+  if (!result || !checkRequiredFiles(result, options)) return
 
   const baseline =
     previousBaseline === undefined
@@ -1282,7 +1313,10 @@ const handleExplainConfig = async (argv: string[]): Promise<void> => {
     const absolutePath = resolve(options.directory, filePath)
     const project = selectExplanationProject(absolutePath, projects, projectArgs.length > 0)
     const directory = project?.directory ?? options.directory
-    const config = project === undefined ? effectiveConfig : mergeConfigs(effectiveConfig, await loadConfig(directory))
+    const config =
+      project === undefined
+        ? effectiveConfig
+        : (await resolveProjectScope(project, projects, options.directory, effectiveConfig)).config
     const selectedPreset = options.preset ?? config.preset ?? preset
 
     const explanation = await explainConfig(
@@ -1301,7 +1335,22 @@ const handleExplainConfig = async (argv: string[]): Promise<void> => {
   }
 }
 
+const handleAnalysis =
+  (analyze: (argv: string[]) => Promise<string>) =>
+  async (argv: string[]): Promise<void> => {
+    console.log(await analyze(argv))
+  }
+
 const commandRunners: Record<string, (argv: string[], noTelemetry: boolean) => Promise<void> | void> = {
+  audit: handleAnalysis(runSiteAudit),
+  repos: handleAnalysis(runRepositories),
+  islands: handleAnalysis(runSiteAudit),
+  links: handleAnalysis(runSiteAudit),
+  seo: handleAnalysis(runSiteAudit),
+  runtime: handleAnalysis(runRuntime),
+  'dead-code': handleAnalysis(runSourceAnalysis),
+  duplicates: handleAnalysis(runSourceAnalysis),
+  env: handleAnalysis(runEnvironment),
   init: handleInit,
   install: handleInstall,
   why: handleWhy,
@@ -1311,7 +1360,7 @@ const commandRunners: Record<string, (argv: string[], noTelemetry: boolean) => P
   'explain-config': handleExplainConfig
 }
 
-export const runCli = async (argv: string[] = process.argv.slice(2)): Promise<void> => {
+const executeCommand = async (argv: string[]): Promise<void> => {
   const subcommand = argv[0]
   const noTelemetry = argv.includes('--no-telemetry') || process.env.ASTRO_DOCTOR_NO_TELEMETRY === '1'
   const runner = subcommand ? commandRunners[subcommand] : undefined
@@ -1351,6 +1400,7 @@ export const runCli = async (argv: string[] = process.argv.slice(2)): Promise<vo
       command: 'scan',
       flags: {
         staged: options.staged,
+        requireFiles: options.requireFiles,
         diff: options.diff !== false,
         project: options.projects.length > 0,
         preset: options.preset !== undefined,
@@ -1363,4 +1413,13 @@ export const runCli = async (argv: string[] = process.argv.slice(2)): Promise<vo
     },
     options.noTelemetry
   )
+}
+
+export const runCli = async (argv: string[] = process.argv.slice(2)): Promise<void> => {
+  try {
+    await executeCommand(argv)
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error))
+    process.exitCode = 1
+  }
 }

@@ -4,7 +4,6 @@ import type { Mock } from 'vitest'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import * as vscode from 'vscode'
 import { LanguageClient } from 'vscode-languageclient/node'
-
 import {
   activate,
   createServerOptions,
@@ -180,19 +179,19 @@ describe('resolveDevelopmentServer', () => {
 describe('resolveWorkspaceServer', () => {
   afterEach(() => {
     resetWorkspaceFileSystemMock()
-    vscode.workspace.workspaceFolders = []
+    vi.restoreAllMocks()
   })
 
   test('returns undefined when there are no workspace folders', async () => {
-    vscode.workspace.workspaceFolders = []
-
     const result = await resolveWorkspaceServer()
 
     expect(result).toBeUndefined()
   })
 
   test('returns a ResolvedServer when a workspace bin is found', async () => {
-    vscode.workspace.workspaceFolders = [{ uri: { fsPath: '/my-project' } }]
+    vi.spyOn(vscode.workspace, 'workspaceFolders', 'get').mockReturnValue([
+      { index: 0, name: 'my-project', uri: vscode.Uri.file('/my-project') }
+    ])
 
     mockExistingWorkspaceFile()
 
@@ -206,7 +205,9 @@ describe('resolveWorkspaceServer', () => {
   })
 
   test('returns undefined when no workspace bin matches', async () => {
-    vscode.workspace.workspaceFolders = [{ uri: { fsPath: '/my-project' } }]
+    vi.spyOn(vscode.workspace, 'workspaceFolders', 'get').mockReturnValue([
+      { index: 0, name: 'my-project', uri: vscode.Uri.file('/my-project') }
+    ])
 
     mockMissingWorkspaceFile()
 
@@ -240,7 +241,6 @@ describe('resolveBundledServer', () => {
 
 describe('createServerOptions', () => {
   beforeEach(() => {
-    vscode.workspace.workspaceFolders = []
     delete process.env.ASTRO_DOCTOR_EXTENSION_ENV
   })
 
@@ -418,6 +418,41 @@ describe('configuration lifecycle', () => {
     vi.mocked(vscode.workspace.getConfiguration).mockReset()
     vi.mocked(vscode.workspace.onDidChangeConfiguration).mockClear()
     resetWorkspaceFileSystemMock()
+  })
+
+  test('keeps the score visible when the scan finishes and opens the sidebar from the status bar', async () => {
+    vi.mocked(vscode.workspace.getConfiguration).mockReturnValue(
+      makeMockConfig({ serverPath: '/bin/astro-doctor' }) as unknown as vscode.WorkspaceConfiguration
+    )
+
+    await activate({ ...makeMockContext(vscode.ExtensionMode.Production), subscriptions: [] })
+
+    const activeClient = vi.mocked(LanguageClient).mock.instances.at(-1)
+    if (!activeClient) throw new Error('Missing language client')
+
+    const notifications = vi.mocked(activeClient, true).onNotification.mock.calls
+    const status = notifications.find(([method]) => method === 'experimental/serverStatus')?.[1]
+    const health = notifications.find(([method]) => method === 'experimental/healthScore')?.[1]
+    const result = vi.mocked(vscode.window.createStatusBarItem).mock.results.at(-1)
+    if (result?.type !== 'return') throw new Error('Missing status bar')
+
+    const item = result.value
+
+    status?.({ health: 'ok', quiescent: false })
+    health?.({ score: 89, scoreLabel: 'B', fileCount: 8, errorCount: 1, warningCount: 0 })
+    status?.({ health: 'ok', quiescent: true })
+
+    expect(item).toMatchObject({
+      command: 'astroDoctor.sidebar.focus',
+      text: '$(error) Astro Doctor 89/100'
+    })
+    expect(item.tooltip).toContain('Grade B')
+
+    status?.({ health: 'ok', quiescent: false })
+    expect(item).toMatchObject({ text: '$(sync~spin) Astro Doctor' })
+
+    health?.({ score: 100, fileCount: 0 })
+    expect(item).toMatchObject({ text: '$(circle-slash) Astro Doctor' })
   })
 
   test('starts, stops, and rebuilds the client when settings change', async () => {

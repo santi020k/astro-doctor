@@ -18,6 +18,10 @@ const ruleTester = new RuleTester({
 
 ruleTester.run('no-set-html', rule, {
   valid: [
+    {
+      code: '{ready && <script type="application/ld+json" set:html={structuredData}></script>}',
+      filename: 'test.astro'
+    },
     // No set:html — safe
     {
       code: "---\nconst message = '<b>Hello</b>'\n---\n<p>{message}</p>",
@@ -44,6 +48,20 @@ ruleTester.run('no-set-html', rule, {
     }
   ],
   invalid: [
+    {
+      code: [
+        '<main>',
+        '  {body && <p set:html={body} />}',
+        '  {items.map(item => item.html ? <div set:html={item.html} /> : <span set:html={fallback} />)}',
+        '</main>'
+      ].join('\n'),
+      filename: 'test.astro',
+      errors: [
+        { messageId: 'dangerousHtml', line: 2, column: 15 },
+        { messageId: 'dangerousHtml', line: 3 },
+        { messageId: 'dangerousHtml', line: 3 }
+      ]
+    },
     // set:html with a dynamic expression — XSS risk
     {
       code: '---\nconst html = await fetchContent()\n---\n<div set:html={html} />',
